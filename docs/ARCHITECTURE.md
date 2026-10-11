@@ -1,0 +1,361 @@
+# Architecture – OTP Analyzer
+
+## 1. Overview
+
+```
+Angular SPA  ──HTTP/SSE──►  NestJS API  ──►  PostgreSQL + pgvector
+                               │
+                               ├──►  File storage (local disk in dev)
+                               └──►  LLM provider (chat + embeddings)
+```
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | Angular (latest stable), standalone, signals, SCSS |
+| Backend | NestJS, TypeScript |
+| ORM | Prisma |
+| Database | PostgreSQL with the `pgvector` extension |
+| Auth | JWT access token, password hashing with argon2 |
+| AI | Multilingual embedding model + chat model, behind provider interfaces |
+| Dev infra | Docker Compose for the database |
+
+The LLM and embedding vendors are **not fixed** in the design. They are chosen through
+environment variables and accessed only through the interfaces in section 6.
+
+## 2. Backend modules
+
+| Module | Responsibility |
+| --- | --- |
+| `health` | `GET /api/health` |
+| `auth` | Register, login, JWT strategy, auth guard |
+| `users` | User lookup, usage limits |
+| `documents` | Upload, list, get, delete, serve file |
+| `ingestion` | PDF text extraction, chunking, embedding, status updates |
+| `chat` | Conversations, retrieval, prompt building, streaming answers |
+| `metrics` | Metric extraction, storage, query, manual correction |
+| `llm` | `ChatProvider` and `EmbeddingProvider` interfaces and implementations |
+| `prisma` | `PrismaService` shared by all modules |
+
+Global setup in `main.ts`: prefix `api`, `ValidationPipe({ whitelist: true, transform: true })`,
+exception filter, CORS for the frontend origin.
+
+## 3. Data model
+
+Prisma schema outline (field lists are the contract; exact syntax is written during implementation).
+
+```prisma
+enum DocumentType   { QUARTERLY_REPORT ANNUAL_REPORT INVESTOR_PRESENTATION ANNOUNCEMENT OTHER }
+enum DocumentStatus { UPLOADED PROCESSING READY FAILED }
+enum MessageRole    { USER ASSISTANT }
+enum UsageKind      { CHAT_MESSAGE DOCUMENT_UPLOAD }
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model Document {
+  id            String         @id @default(uuid())
+  userId        String
+  title         String
+  type          DocumentType
+  periodYear    Int
+  periodQuarter Int?           // 1-4, null for annual
+  language      String         // "hu" | "en"
+  fileName      String
+  storagePath   String
+  pageCount     Int?
+  status        DocumentStatus @default(UPLOADED)
+  errorMessage  String?
+  createdAt     DateTime       @default(now())
+}
+
+model Chunk {
+  id         String @id @default(uuid())
+  documentId String
+  pageNumber Int
+  chunkIndex Int
+  content    String
+  embedding  Unsupported("vector(N)")   // N = dimension of the chosen embedding model
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id             String      @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  citations      Json?       // [{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }]
+  createdAt      DateTime    @default(now())
+}
+
+model MetricValue {
+  id            String   @id @default(uuid())
+  documentId    String
+  key           String   // e.g. "ROE", see SPEC.md 5.4
+  value         Decimal? // null = not found in the document
+  unit          String
+  sourcePage    Int?
+  sourceSnippet String?
+  manuallyEdited Boolean @default(false)
+
+  @@unique([documentId, key])
+}
+
+model UsageEvent {
+  id        String    @id @default(uuid())
+  userId    String
+  kind      UsageKind
+  createdAt DateTime  @default(now())
+}
+```
+
+Notes:
+
+- Deleting a `Document` cascades to its `Chunk` and `MetricValue` rows; deleting a `Conversation` cascades to its `Message` rows.
+- Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `UsageEvent(userId, kind, createdAt)`, an HNSW index on `Chunk.embedding`.
+- `MetricValue` has no period columns of its own; its period is the period of its `Document`. Queries already join
+  `Document` for the `userId` filter, so a copy would only add a way for the two to disagree.
+- Daily limits count `UsageEvent` rows, not `Document` or `Message` rows. Counting existing rows would let a user
+  reset the limit by deleting documents or conversations, while the LLM cost was already spent. A `UsageEvent` is
+  written when the work starts (upload accepted, message sent) and is never deleted with the user's data.
+- Prisma does not natively support the `vector` type. The column is declared as `Unsupported`, the extension and the vector index are created in a hand-edited SQL migration, and inserts/searches on `embedding` use `prisma.$executeRaw` / `prisma.$queryRaw`.
+- The embedding dimension `N` depends on the chosen embedding model. Changing the model means re-embedding all chunks.
+- pgvector's HNSW index supports at most 2000 dimensions for the `vector` type. Choose an embedding model with `N <= 2000` (or one that allows reducing the output dimension).
+- `MetricValue` and `Chunk` have no `userId` column. Every query on them must join `Document` and filter by `Document.userId`.
+- Prisma returns `Decimal` as a `Decimal.js` object, which serializes to a JSON **string**. The metrics API converts `value` to `number | null` before responding, so the frontend type is `number | null`.
+
+## 4. REST API
+
+All routes are prefixed with `/api`. All except `health`, `auth/register` and `auth/login` require a Bearer token.
+
+### Auth
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | `{ email, password }` | `{ accessToken, user }` |
+| POST | `/auth/login` | `{ email, password }` | `{ accessToken, user }` |
+| GET | `/auth/me` | – | `{ id, email, isDemo }` |
+
+### Documents
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/documents?type=&year=&quarter=` | List the user's documents |
+| POST | `/documents` | `multipart/form-data`: `file`, `title`, `type`, `periodYear`, `periodQuarter?`, `language` |
+| GET | `/documents/:id` | Metadata and status |
+| GET | `/documents/:id/file` | Streams the PDF |
+| DELETE | `/documents/:id` | Removes file, chunks, metrics |
+
+### Chat
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/conversations` | List |
+| POST | `/conversations` | Create, returns `{ id, title }` |
+| GET | `/conversations/:id` | Conversation with messages |
+| DELETE | `/conversations/:id` | Delete |
+| POST | `/conversations/:id/messages` | Body `{ content, filters? }`; response is a Server-Sent Events stream |
+
+SSE event types for the message stream:
+
+| Event | Data |
+| --- | --- |
+| `token` | `{ text }` – next part of the answer |
+| `citations` | `[{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }]` |
+| `done` | `{ messageId }` |
+| `error` | `{ message }` |
+
+### Metrics
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/metrics?granularity=quarter\|year&keys=ROE,NIM&fromYear=&toYear=` | Time series for the dashboard; `granularity` defaults to `quarter` |
+| PATCH | `/metrics/:id` | Manual correction: `{ value }`, sets `manuallyEdited` |
+
+`granularity=quarter` returns only values whose document has a `periodQuarter`; `granularity=year` returns only
+full-year values (`periodQuarter = null`, i.e. annual reports). The two are never mixed in one series, because a
+full-year profit and a quarterly profit are not comparable on the same axis.
+
+`GET /metrics` returns **one value per (key, period)**. The same period can have several values, for example
+when a report is uploaded in both Hungarian and English, or when a Q4 quarterly report and an annual report cover
+the same year. In that case the value is picked in this order:
+
+1. a manually edited value,
+2. a non-null value from a `QUARTERLY_REPORT` (for quarterly points) or an `ANNUAL_REPORT` (for annual points),
+3. the value from the most recently created document.
+
+All values stay stored; only the response is de-duplicated. The response includes the chosen value's
+`documentId`, `sourcePage` and `sourceSnippet`.
+
+### Demo user restrictions
+
+Requests from a user with `isDemo = true`:
+
+- cannot upload or delete documents and cannot correct metrics (403 with a clear message),
+- can create conversations and send messages within a stricter daily message limit (`DEMO_DAILY_MESSAGE_LIMIT`).
+
+The demo account is shared, so visitors can see each other's conversations. To limit this, a scheduled cleanup
+deletes the demo user's conversations older than 24 hours. The README lists this as a known limitation.
+
+### Errors
+
+Consistent shape: `{ statusCode, message, error }`. Not-owned resources return 404, not 403.
+
+## 5. Pipelines
+
+### 5.1 Ingestion (after upload)
+
+1. Save the file, create `Document` with status `UPLOADED`, return immediately.
+2. Background job sets `PROCESSING`.
+3. Extract text **per page**. If there is no text layer, set `FAILED` with a reason.
+4. Chunk each page's text (target roughly 500–800 tokens with overlap). Keep tables intact where possible; never merge chunks across pages, so every chunk has exactly one `pageNumber`.
+5. Embed chunks in batches and insert them.
+6. For quarterly and annual reports, run metric extraction (5.3).
+7. Set `READY`, or `FAILED` with `errorMessage` on any error.
+
+For the MVP the background job can be an in-process async task. A queue (e.g. BullMQ) is a later improvement.
+
+Because the job lives in the server process, a restart or crash loses it. On application start the ingestion
+module sets every `UPLOADED` or `PROCESSING` document to `FAILED` with the message "Processing was interrupted.
+Please delete and upload the document again." This keeps the status honest without adding a queue.
+
+**Known hard part:** the reports' figures are mostly in tables, and plain PDF text extraction scrambles them.
+Evaluate 2–3 extraction approaches on a real quarterly report before building the rest of the pipeline
+(see ROADMAP M3).
+
+### 5.2 Question answering (RAG)
+
+1. Embed the user's question.
+2. Vector search over the user's `READY` documents, applying period/type filters, top K chunks (start with K = 8).
+3. Build the prompt: system rules (see CLAUDE.md "Product rules"), retrieved chunks numbered `[1]`…`[K]` and each labelled with document title, period and page, recent conversation history, the question. The system prompt tells the model to mark every fact with the number of its source chunk, e.g. `[2]`.
+4. Stream the answer to the client as `token` events.
+5. Parse the `[n]` markers from the full answer and map them back to the retrieved chunks. Send the `citations` event with **only the referenced chunks** (in marker order), save the assistant message, send `done`. An answer with no markers (e.g. "not found in the documents" or an advice refusal) has an empty citation list.
+
+The user message and the assistant message are saved together, in one transaction, only after the answer is
+complete. If the client disconnects (closes the tab, navigates away) or the LLM call fails, the server aborts the
+LLM request through an `AbortSignal` so no more tokens are paid for, and saves nothing. The conversation stays in
+its previous consistent state, with no question left without an answer. The frontend keeps the question text in the
+input after an error, so retry simply sends it again. The `UsageEvent` for the message is still recorded when the
+request starts, because the cost has already been spent.
+
+Known limitation: if the same report is uploaded in two languages, retrieval can return near-duplicate chunks.
+This is accepted for the MVP; hybrid search and reranking in v2 can address it.
+
+Similarity query sketch:
+
+```sql
+SELECT c.id, c.content, c."pageNumber", d.id AS "documentId", d.title, d."periodYear", d."periodQuarter"
+FROM "Chunk" c
+JOIN "Document" d ON d.id = c."documentId"
+WHERE d."userId" = $1 AND d.status = 'READY'
+ORDER BY c.embedding <=> $2::vector
+LIMIT 8;
+```
+
+### 5.3 Metric extraction
+
+1. For each metric definition (key, names in HU and EN, unit, basis), retrieve the most relevant chunks of the document. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
+2. Ask the chat model for structured JSON: `{ key, value | null, unit, pageNumber, snippet }`.
+3. Validate the response (schema, plausible range, snippet actually present on that page).
+4. Store as `MetricValue`. Not found or failed validation is stored with `value = null`.
+
+Metric definitions live in one configuration file so they can be changed or replaced for another domain.
+
+## 6. LLM abstraction
+
+```ts
+export interface EmbeddingProvider {
+  readonly dimension: number;
+  embed(texts: string[]): Promise<number[][]>;
+}
+
+export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: string; }
+
+export interface ChatProvider {
+  stream(messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string>;
+  completeJson<T>(messages: ChatMessage[], schema: unknown): Promise<T>;
+}
+```
+
+Implementations are selected by environment variables. A fake provider with canned responses is used in tests
+so that tests never call a paid API.
+
+## 7. Frontend structure
+
+```
+src/app/
+├── core/
+│   ├── api/            API services and DTO types
+│   ├── auth/           auth store (signals), guard, token interceptor
+│   └── layout/         shell, navigation
+├── shared/             reusable UI components, pipes
+└── features/
+    ├── auth/           login, register
+    ├── documents/      list, upload dialog, PDF viewer
+    ├── chat/           conversation list, message thread, citations panel
+    └── dashboard/      metric charts, source popover
+```
+
+Routes: `/login`, `/register`, `/documents`, `/chat`, `/chat/:id`, `/dashboard`. Feature routes are lazy-loaded.
+
+State: one signal-based store service per feature. No global state library.
+
+Streaming: the chat stream is a POST request, so the browser's `EventSource` (GET only) does not fit.
+Read the response with `fetch` and a `ReadableStream` reader, parse SSE events, and append tokens to a signal.
+Angular HTTP interceptors do **not** run for `fetch`, so the chat stream service adds the `Authorization` header
+itself and handles a 401 response the same way the error interceptor does (log out, redirect to login).
+
+PDF viewing: `GET /documents/:id/file` requires a Bearer token, and a plain `<iframe src>`, `<a href>` or new
+browser tab cannot send one. The viewer loads the file through `HttpClient` with `responseType: 'blob'`
+(so the interceptor adds the token), creates an object URL with `URL.createObjectURL`, and revokes it when the
+viewer is destroyed. Opening at a page uses the `#page=N` fragment on the object URL.
+
+Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
+
+## 8. Configuration
+
+`backend/.env.example`:
+
+```
+PORT=3000
+FRONTEND_ORIGIN=http://localhost:4200
+DATABASE_URL=postgresql://otp:otp@localhost:5432/otp_analyzer
+JWT_SECRET=change-me
+JWT_EXPIRES_IN=1d
+UPLOAD_DIR=./uploads
+MAX_UPLOAD_MB=50
+LLM_PROVIDER=
+LLM_API_KEY=
+LLM_CHAT_MODEL=
+EMBEDDING_PROVIDER=
+EMBEDDING_API_KEY=
+EMBEDDING_MODEL=
+EMBEDDING_DIMENSION=
+DAILY_MESSAGE_LIMIT=50
+DAILY_UPLOAD_LIMIT=10
+DEMO_DAILY_MESSAGE_LIMIT=10
+```
+
+`EMBEDDING_DIMENSION` must be at most 2000 (HNSW index limit, see section 3).
+
+Environment variables are validated at startup (`backend/src/config/env.validation.ts`); the app refuses to start
+with a missing or malformed value. Each feature adds its variables to that class when it starts using them.
+
+The root `.gitignore` covers at least `.env`, `uploads/`, `node_modules/`, `dist/` and `.angular/`.
+
+## 9. Deployment (target)
+
+- Frontend: static hosting.
+- Backend: a container host.
+- Database: managed PostgreSQL that supports `pgvector`.
+- File storage: object storage instead of local disk; hide it behind a small `StorageService` from the start so the switch is a single implementation change.

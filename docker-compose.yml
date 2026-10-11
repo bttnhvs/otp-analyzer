@@ -1,0 +1,24 @@
+services:
+  db:
+    # Official PostgreSQL image with the pgvector extension preinstalled.
+    # The extension itself is enabled later by a Prisma migration (CREATE EXTENSION vector).
+    image: pgvector/pgvector:pg17
+    container_name: otp-analyzer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: otp
+      POSTGRES_PASSWORD: otp
+      POSTGRES_DB: otp_analyzer
+    ports:
+      - '5432:5432'
+    volumes:
+      # Named volume: data survives `docker compose down` (removed only with `down -v`).
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U otp -d otp_analyzer']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

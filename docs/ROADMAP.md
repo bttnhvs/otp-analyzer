@@ -16,7 +16,7 @@ Tick items off as they are completed.
 - [x] Frontend: `proxy.conf.json`, app shell with navigation
 - [x] Frontend: home page calls `/api/health` and shows the result
 - [x] Linting (oxlint in backend, angular-eslint in frontend), Prettier and Vitest in both apps
-- [ ] README with run instructions
+- [x] README with run instructions
 - [ ] GitHub Actions CI: build, test, lint (backend with `npm run lint:types`)
 
 **Done when:** one command starts the database, two start the apps, and the browser shows the backend's health response.

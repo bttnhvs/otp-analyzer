@@ -15,7 +15,7 @@ Tick items off as they are completed.
 - [x] Backend: `GET /api/health` returns `{ status: 'ok' }`
 - [x] Frontend: `proxy.conf.json`, app shell with navigation
 - [x] Frontend: home page calls `/api/health` and shows the result
-- [ ] Linting (oxlint in backend, angular-eslint in frontend), Prettier and Vitest in both apps
+- [x] Linting (oxlint in backend, angular-eslint in frontend), Prettier and Vitest in both apps
 - [ ] README with run instructions
 - [ ] GitHub Actions CI: build, test, lint (backend with `npm run lint:types`)
 

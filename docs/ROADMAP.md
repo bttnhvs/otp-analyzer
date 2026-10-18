@@ -7,7 +7,7 @@ Tick items off as they are completed.
 
 ## M0 – Project setup (week 1)
 
-- [ ] Create repo, `frontend/` (Angular) and `backend/` (NestJS)
+- [x] Create repo, `frontend/` (Angular) and `backend/` (NestJS)
 - [x] `docker-compose.yml` with PostgreSQL + pgvector; database starts
 - [x] Move `CLAUDE.md` to the root and the three spec files to `docs/`
 - [x] Root `.gitignore` (`.env`, `uploads/`, `node_modules/`, `dist/`, `.angular/`) before the first commit
@@ -17,7 +17,7 @@ Tick items off as they are completed.
 - [ ] Frontend: home page calls `/api/health` and shows the result
 - [ ] Linting (oxlint in backend, angular-eslint in frontend), Prettier and Vitest in both apps
 - [ ] README with run instructions
-- [ ] GitHub Actions CI: build, test, lint (backend with `npm run lint:types`, which Windows Smart App Control blocks locally)
+- [ ] GitHub Actions CI: build, test, lint (backend with `npm run lint:types`)
 
 **Done when:** one command starts the database, two start the apps, and the browser shows the backend's health response.
 

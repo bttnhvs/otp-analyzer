@@ -1,0 +1,40 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.5rem;
+  height: 3.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.brand {
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+
+  a {
+    text-decoration: none;
+    color: #555;
+
+    &.active {
+      color: #000;
+      font-weight: 600;
+    }
+  }
+}
+
+.content {
+  flex: 1;
+  padding: 1.5rem;
+}

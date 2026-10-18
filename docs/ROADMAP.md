@@ -13,7 +13,7 @@ Tick items off as they are completed.
 - [x] Root `.gitignore` (`.env`, `uploads/`, `node_modules/`, `dist/`, `.angular/`) before the first commit
 - [x] Backend: global `/api` prefix, `ValidationPipe`, `ConfigModule`, `.env.example`
 - [x] Backend: `GET /api/health` returns `{ status: 'ok' }`
-- [ ] Frontend: `proxy.conf.json`, app shell with navigation
+- [x] Frontend: `proxy.conf.json`, app shell with navigation
 - [ ] Frontend: home page calls `/api/health` and shows the result
 - [ ] Linting (oxlint in backend, angular-eslint in frontend), Prettier and Vitest in both apps
 - [ ] README with run instructions

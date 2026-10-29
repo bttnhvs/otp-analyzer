@@ -1,19 +1,21 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { DocumentType } from '../../core/api/documents';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
+import { UploadDialog } from './upload-dialog';
 
 @Component({
   selector: 'app-documents-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, StatusBadge],
+  imports: [DatePipe, StatusBadge, UploadDialog],
   templateUrl: './documents-list.html',
   styleUrl: './documents-list.scss',
 })
 export class DocumentsList {
   protected readonly store = inject(DocumentsStore);
+  protected readonly uploadOpen = signal(false);
 
   protected readonly typeOptions = Object.entries(DOCUMENT_TYPE_LABELS) as [DocumentType, string][];
   protected readonly typeLabels = DOCUMENT_TYPE_LABELS;

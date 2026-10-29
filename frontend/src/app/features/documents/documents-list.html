@@ -1,4 +1,11 @@
-<h1>Documents</h1>
+<div class="page-header">
+  <h1>Documents</h1>
+  <button type="button" (click)="uploadOpen.set(true)">Upload document</button>
+</div>
+
+@if (uploadOpen()) {
+  <app-upload-dialog (uploaded)="store.documents.reload()" (closed)="uploadOpen.set(false)" />
+}
 
 <div class="filters">
   <label>

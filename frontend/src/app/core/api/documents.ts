@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, type HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -28,6 +28,16 @@ export interface DocumentFilters {
   quarter?: number;
 }
 
+// Fields of the multipart upload (backend CreateDocumentDto plus the file).
+export interface UploadDocumentForm {
+  file: File;
+  title: string;
+  type: DocumentType;
+  periodYear: number;
+  periodQuarter: number | null;
+  language: 'hu' | 'en';
+}
+
 @Injectable({ providedIn: 'root' })
 export class DocumentsApi {
   private readonly http = inject(HttpClient);
@@ -41,5 +51,23 @@ export class DocumentsApi {
       }
     }
     return this.http.get<DocumentDto[]>('/api/documents', { params });
+  }
+
+  // Emits progress events while the file is sent, then the response with the created document.
+  upload(form: UploadDocumentForm): Observable<HttpEvent<DocumentDto>> {
+    const body = new FormData();
+    body.append('file', form.file);
+    body.append('title', form.title);
+    body.append('type', form.type);
+    body.append('periodYear', String(form.periodYear));
+    if (form.periodQuarter !== null) {
+      body.append('periodQuarter', String(form.periodQuarter));
+    }
+    body.append('language', form.language);
+
+    return this.http.post<DocumentDto>('/api/documents', body, {
+      reportProgress: true,
+      observe: 'events',
+    });
   }
 }

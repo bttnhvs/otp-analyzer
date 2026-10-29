@@ -41,7 +41,7 @@ Tick items off as they are completed.
 - [x] `GET /documents`, `GET /documents/:id`, `GET /documents/:id/file`, `DELETE /documents/:id`
 - [x] All queries scoped by `userId`; test that user A cannot access user B's document
 - [x] Frontend: document list with filters and status badges
-- [ ] Frontend: upload dialog with metadata form and progress
+- [x] Frontend: upload dialog with metadata form and progress
 - [ ] Frontend: PDF viewer that can open at a given page (loads the file as a blob with the auth token, see ARCHITECTURE.md 7)
 
 **Done when:** a user can upload an OTP quarterly report, see it in the list, open it and delete it.

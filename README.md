@@ -7,7 +7,7 @@ reports are shown on a dashboard.
 
 > Not investment advice. Not affiliated with OTP Bank.
 
-**Status:** early development – project setup (milestone M0). See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** early development – project setup (M0) done, database and authentication (M1) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Tech stack
 

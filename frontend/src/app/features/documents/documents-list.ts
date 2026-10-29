@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { DocumentType } from '../../core/api/documents';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
@@ -9,7 +10,7 @@ import { UploadDialog } from './upload-dialog';
 @Component({
   selector: 'app-documents-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, StatusBadge, UploadDialog],
+  imports: [DatePipe, RouterLink, StatusBadge, UploadDialog],
   templateUrl: './documents-list.html',
   styleUrl: './documents-list.scss',
 })

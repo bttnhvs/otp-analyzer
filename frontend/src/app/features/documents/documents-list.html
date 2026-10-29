@@ -75,7 +75,9 @@
     <tbody>
       @for (document of documents.value(); track document.id) {
         <tr>
-          <td>{{ document.title }}</td>
+          <td>
+            <a [routerLink]="document.id">{{ document.title }}</a>
+          </td>
           <td>{{ typeLabels[document.type] }}</td>
           <td>{{ formatPeriod(document) }}</td>
           <td>{{ document.language.toUpperCase() }}</td>

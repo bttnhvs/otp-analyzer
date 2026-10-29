@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { DocumentDto } from '../../core/api/documents';
 import { DocumentsList } from './documents-list';
 
@@ -24,7 +25,7 @@ describe('DocumentsList', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DocumentsList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     httpTesting = TestBed.inject(HttpTestingController);
   });

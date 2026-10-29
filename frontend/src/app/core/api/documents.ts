@@ -53,6 +53,16 @@ export class DocumentsApi {
     return this.http.get<DocumentDto[]>('/api/documents', { params });
   }
 
+  get(id: string): Observable<DocumentDto> {
+    return this.http.get<DocumentDto>(`/api/documents/${id}`);
+  }
+
+  // The PDF as a Blob. Loaded through HttpClient so the auth interceptor adds the token,
+  // which a plain <iframe src> could not do.
+  file(id: string): Observable<Blob> {
+    return this.http.get(`/api/documents/${id}/file`, { responseType: 'blob' });
+  }
+
   // Emits progress events while the file is sent, then the response with the created document.
   upload(form: UploadDocumentForm): Observable<HttpEvent<DocumentDto>> {
     const body = new FormData();

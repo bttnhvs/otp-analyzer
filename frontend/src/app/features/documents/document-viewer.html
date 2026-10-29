@@ -1,0 +1,26 @@
+<p class="back"><a routerLink="/documents">← Documents</a></p>
+
+@if (notFound()) {
+  <p class="message" role="alert">This document does not exist or was deleted.</p>
+} @else if (document.error() || file.error()) {
+  <p class="message error" role="alert">Could not load the document.</p>
+} @else {
+  @if (document.value(); as doc) {
+    <header>
+      <h1>{{ doc.title }}</h1>
+      <p class="meta">
+        {{ typeLabels[doc.type] }} · {{ formatPeriod(doc) }} · {{ doc.language.toUpperCase() }}
+        <app-status-badge [status]="doc.status" [reason]="doc.errorMessage" />
+        @if (objectUrl(); as url) {
+          <a [href]="url" [attr.download]="doc.fileName">Download</a>
+        }
+      </p>
+    </header>
+  }
+
+  @if (viewerUrl(); as url) {
+    <iframe [src]="url" [title]="document.value()?.title ?? 'PDF document'"></iframe>
+  } @else {
+    <p class="message">Loading the PDF…</p>
+  }
+}

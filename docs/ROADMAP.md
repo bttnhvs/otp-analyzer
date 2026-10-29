@@ -34,7 +34,7 @@ Tick items off as they are completed.
 
 ## M2 – Document library (weeks 2–3)
 
-- [ ] `Document` model and migration
+- [x] `Document` model and migration
 - [ ] `StorageService` (local disk implementation)
 - [ ] `POST /documents` with file validation (PDF only, size limit)
 - [ ] `UsageEvent` model; per-user daily upload limit counted from it

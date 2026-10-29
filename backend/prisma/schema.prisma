@@ -9,10 +9,49 @@ datasource db {
   provider = "postgresql"
 }
 
+enum DocumentType {
+  QUARTERLY_REPORT
+  ANNUAL_REPORT
+  INVESTOR_PRESENTATION
+  ANNOUNCEMENT
+  OTHER
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
   passwordHash String
   isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
+
+  documents Document[]
+}
+
+model Document {
+  id            String         @id @default(uuid())
+  userId        String
+  title         String
+  type          DocumentType
+  periodYear    Int
+  periodQuarter Int? // 1-4, null for annual
+  language      String // "hu" | "en"
+  fileName      String // original name of the uploaded file
+  storagePath   String // where StorageService keeps the file
+  pageCount     Int? // known after ingestion
+  status        DocumentStatus @default(UPLOADED)
+  errorMessage  String? // set when status is FAILED
+  createdAt     DateTime       @default(now())
+
+  // Deleting a user deletes their documents too.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The document list is always filtered by user, and often by period.
+  @@index([userId, periodYear, periodQuarter])
 }

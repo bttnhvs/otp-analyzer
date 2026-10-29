@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { StorageService } from '../storage/storage.service.js';
@@ -21,8 +21,15 @@ function makeFile(content: string): Express.Multer.File {
   } as Express.Multer.File;
 }
 
-describe('DocumentsService.create', () => {
-  let prisma: { document: { create: ReturnType<typeof vi.fn> } };
+describe('DocumentsService', () => {
+  let prisma: {
+    document: {
+      create: ReturnType<typeof vi.fn>;
+      findMany: ReturnType<typeof vi.fn>;
+      findFirst: ReturnType<typeof vi.fn>;
+      delete: ReturnType<typeof vi.fn>;
+    };
+  };
   let storage: {
     save: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
@@ -41,6 +48,9 @@ describe('DocumentsService.create', () => {
             ...data,
           }),
         ),
+        findMany: vi.fn().mockResolvedValue([]),
+        findFirst: vi.fn().mockResolvedValue(null),
+        delete: vi.fn().mockResolvedValue({}),
       },
     };
     storage = {
@@ -108,5 +118,59 @@ describe('DocumentsService.create', () => {
       service.create('user-1', dto, makeFile('%PDF-1.7')),
     ).rejects.toThrow('db down');
     expect(storage.delete).toHaveBeenCalledWith('stored.pdf');
+  });
+
+  describe('reading and deleting', () => {
+    const stored = {
+      id: 'doc-1',
+      userId: 'user-1',
+      storagePath: 'stored.pdf',
+      fileName: 'report.pdf',
+    };
+
+    it('always filters the list by the user', async () => {
+      await service.list('user-1', { year: 2026 });
+
+      expect(prisma.document.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            userId: 'user-1',
+            periodYear: 2026,
+          }),
+        }),
+      );
+    });
+
+    it('looks a document up by id and user together', async () => {
+      prisma.document.findFirst.mockResolvedValue(stored);
+
+      await service.findOne('user-1', 'doc-1');
+
+      expect(prisma.document.findFirst).toHaveBeenCalledWith({
+        where: { id: 'doc-1', userId: 'user-1' },
+      });
+    });
+
+    it('answers 404 when the document is not the user’s', async () => {
+      await expect(service.findOne('user-2', 'doc-1')).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(service.remove('user-2', 'doc-1')).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(prisma.document.delete).not.toHaveBeenCalled();
+    });
+
+    it('deletes the row first, then the file', async () => {
+      prisma.document.findFirst.mockResolvedValue(stored);
+      const calls: string[] = [];
+      prisma.document.delete.mockImplementation(() => calls.push('row'));
+      storage.delete.mockImplementation(() => calls.push('file'));
+
+      await service.remove('user-1', 'doc-1');
+
+      expect(calls).toEqual(['row', 'file']);
+      expect(storage.delete).toHaveBeenCalledWith('stored.pdf');
+    });
   });
 });

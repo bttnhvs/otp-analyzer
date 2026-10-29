@@ -1,10 +1,16 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Document } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { UsageService } from '../users/usage.service.js';
+import type { Readable } from 'node:stream';
 import { CreateDocumentDto } from './dto/create-document.dto.js';
+import { ListDocumentsQueryDto } from './dto/list-documents-query.dto.js';
 
 // What the API shows about a document. storagePath and userId stay internal.
 export type DocumentResponse = Omit<Document, 'storagePath' | 'userId'>;
@@ -70,5 +76,63 @@ export class DocumentsService {
       await this.storage.delete(storagePath);
       throw error;
     }
+  }
+
+  list(
+    userId: string,
+    query: ListDocumentsQueryDto,
+  ): Promise<DocumentResponse[]> {
+    return this.prisma.document
+      .findMany({
+        // Filters left undefined are ignored by Prisma; userId is always there.
+        where: {
+          userId,
+          type: query.type,
+          periodYear: query.year,
+          periodQuarter: query.quarter,
+        },
+        // Newest period first; annual reports (no quarter) after the quarters of their year.
+        orderBy: [
+          { periodYear: 'desc' },
+          { periodQuarter: { sort: 'desc', nulls: 'last' } },
+          { createdAt: 'desc' },
+        ],
+      })
+      .then((documents) => documents.map(toDocumentResponse));
+  }
+
+  async findOne(userId: string, id: string): Promise<DocumentResponse> {
+    return toDocumentResponse(await this.findOwned(userId, id));
+  }
+
+  async openFile(
+    userId: string,
+    id: string,
+  ): Promise<{ stream: Readable; fileName: string }> {
+    const document = await this.findOwned(userId, id);
+    return {
+      stream: this.storage.openReadStream(document.storagePath),
+      fileName: document.fileName,
+    };
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    const document = await this.findOwned(userId, id);
+    // Row first, then file: if the file delete fails, an unused file is left behind,
+    // which is harmless. The other order could leave a row that points to a missing file.
+    await this.prisma.document.delete({ where: { id: document.id } });
+    await this.storage.delete(document.storagePath);
+  }
+
+  // The one place that loads a document by id. Filtering by userId means another user's document
+  // looks exactly like a missing one (404), so ids of other users' documents cannot be probed.
+  private async findOwned(userId: string, id: string): Promise<Document> {
+    const document = await this.prisma.document.findFirst({
+      where: { id, userId },
+    });
+    if (!document) {
+      throw new NotFoundException('Document not found');
+    }
+    return document;
   }
 }

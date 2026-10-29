@@ -30,4 +30,8 @@ export class AuthApi {
   login(credentials: Credentials): Observable<AuthResponse> {
     return this.http.post<AuthResponse>('/api/auth/login', credentials);
   }
+
+  me(): Observable<PublicUser> {
+    return this.http.get<PublicUser>('/api/auth/me');
+  }
 }

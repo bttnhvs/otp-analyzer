@@ -27,7 +27,7 @@ Tick items off as they are completed.
 - [x] `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
 - [x] Password hashing, JWT auth guard applied globally with a `@Public()` decorator for open routes
 - [x] Frontend: login and register pages with typed reactive forms
-- [ ] Frontend: auth store (signals), token interceptor, route guard, logout
+- [x] Frontend: auth store (signals), token interceptor, route guard, logout
 - [x] Backend tests: register, login, wrong password, protected route without token
 
 **Done when:** a user can register, log in, reload the page and stay logged in, and log out.

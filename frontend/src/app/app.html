@@ -1,11 +1,16 @@
 <header class="header">
   <a class="brand" routerLink="/">OTP Analyzer</a>
-  <nav aria-label="Main">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-  </nav>
+  @if (authStore.isLoggedIn()) {
+    <nav aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Home</a
+      >
+    </nav>
+  }
   <div class="account">
     @if (authStore.isLoggedIn()) {
       <span>{{ authStore.user()?.email }}</span>
+      <button type="button" (click)="logout()">Log out</button>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Log in</a>
       <a routerLink="/register" routerLinkActive="active">Register</a>

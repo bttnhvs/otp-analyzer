@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from './core/auth/auth-store';
 
 @Component({
@@ -11,4 +11,10 @@ import { AuthStore } from './core/auth/auth-store';
 })
 export class App {
   protected readonly authStore = inject(AuthStore);
+  private readonly router = inject(Router);
+
+  protected logout(): void {
+    this.authStore.logout();
+    void this.router.navigateByUrl('/login');
+  }
 }

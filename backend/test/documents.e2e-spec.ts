@@ -106,6 +106,14 @@ describe('Documents (e2e)', () => {
     expect(res.body.periodQuarter).toBeNull();
   });
 
+  it('rejects uploads over the daily limit (2 in the e2e config)', async () => {
+    await upload(pdf).expect(201);
+    await upload(pdf).expect(201);
+
+    const res = await upload(pdf).expect(429);
+    expect(res.body.message).toContain('Daily limit reached');
+  });
+
   it('requires a token', async () => {
     await request(app.getHttpServer())
       .post('/api/documents')

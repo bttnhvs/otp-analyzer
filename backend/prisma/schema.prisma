@@ -24,6 +24,11 @@ enum DocumentStatus {
   FAILED
 }
 
+enum UsageKind {
+  CHAT_MESSAGE
+  DOCUMENT_UPLOAD
+}
+
 model User {
   id           String   @id @default(uuid())
   email        String   @unique
@@ -31,7 +36,8 @@ model User {
   isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
 
-  documents Document[]
+  documents   Document[]
+  usageEvents UsageEvent[]
 }
 
 model Document {
@@ -54,4 +60,18 @@ model Document {
 
   // The document list is always filtered by user, and often by period.
   @@index([userId, periodYear, periodQuarter])
+}
+
+// One row per costly action (upload, chat message). Daily limits count these rows, not documents or
+// messages, so deleting a document does not give the user their quota back. Never deleted with documents.
+model UsageEvent {
+  id        String    @id @default(uuid())
+  userId    String
+  kind      UsageKind
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The limit check counts one user's events of one kind in a time window.
+  @@index([userId, kind, createdAt])
 }

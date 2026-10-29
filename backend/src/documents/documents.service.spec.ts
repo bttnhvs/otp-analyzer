@@ -1,6 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { StorageService } from '../storage/storage.service.js';
+import type { UsageService } from '../users/usage.service.js';
 import { DocumentsService } from './documents.service.js';
 import type { CreateDocumentDto } from './dto/create-document.dto.js';
 
@@ -25,6 +27,7 @@ describe('DocumentsService.create', () => {
     save: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
   };
+  let usage: { consume: ReturnType<typeof vi.fn> };
   let service: DocumentsService;
 
   beforeEach(() => {
@@ -44,9 +47,13 @@ describe('DocumentsService.create', () => {
       save: vi.fn().mockResolvedValue('stored.pdf'),
       delete: vi.fn().mockResolvedValue(undefined),
     };
+    usage = { consume: vi.fn().mockResolvedValue(undefined) };
+    const config = { getOrThrow: () => 10 } as unknown as ConfigService;
     service = new DocumentsService(
       prisma as unknown as PrismaService,
       storage as unknown as StorageService,
+      usage as unknown as UsageService,
+      config,
     );
   });
 
@@ -57,6 +64,7 @@ describe('DocumentsService.create', () => {
       makeFile('%PDF-1.7 content'),
     );
 
+    expect(usage.consume).toHaveBeenCalledWith('user-1', 'DOCUMENT_UPLOAD', 10);
     expect(storage.save).toHaveBeenCalledWith(expect.any(Buffer), '.pdf');
     expect(prisma.document.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
@@ -74,6 +82,16 @@ describe('DocumentsService.create', () => {
     await expect(
       service.create('user-1', dto, makeFile('just text, named .pdf')),
     ).rejects.toThrow(new BadRequestException('Only PDF files are accepted'));
+    expect(storage.save).not.toHaveBeenCalled();
+    expect(usage.consume).not.toHaveBeenCalled();
+  });
+
+  it('stores nothing when the daily limit is reached', async () => {
+    usage.consume.mockRejectedValue(new Error('limit'));
+
+    await expect(
+      service.create('user-1', dto, makeFile('%PDF-1.7')),
+    ).rejects.toThrow('limit');
     expect(storage.save).not.toHaveBeenCalled();
   });
 

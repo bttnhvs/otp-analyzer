@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Document } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
+import { UsageService } from '../users/usage.service.js';
 import { CreateDocumentDto } from './dto/create-document.dto.js';
 
 // What the API shows about a document. storagePath and userId stay internal.
@@ -23,6 +25,8 @@ export class DocumentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
+    private readonly usage: UsageService,
+    private readonly config: ConfigService,
   ) {}
 
   async create(
@@ -39,6 +43,12 @@ export class DocumentsService {
     ) {
       throw new BadRequestException('Only PDF files are accepted');
     }
+    // Only a valid upload counts towards the limit; it counts even if a later step fails.
+    await this.usage.consume(
+      userId,
+      'DOCUMENT_UPLOAD',
+      this.config.getOrThrow<number>('DAILY_UPLOAD_LIMIT'),
+    );
 
     const storagePath = await this.storage.save(file.buffer, '.pdf');
     try {

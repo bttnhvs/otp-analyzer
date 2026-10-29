@@ -45,6 +45,10 @@ class EnvironmentVariables {
   @IsInt()
   @Min(1)
   MAX_UPLOAD_MB: number = 50;
+
+  @IsInt()
+  @Min(1)
+  DAILY_UPLOAD_LIMIT: number = 10;
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

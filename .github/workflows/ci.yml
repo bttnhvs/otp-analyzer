@@ -11,8 +11,24 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      # Database for the e2e tests; same image and credentials as docker-compose.yml.
+      # The e2e setup creates and migrates its own otp_analyzer_test database on it.
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: otp
+          POSTGRES_PASSWORD: otp
+          POSTGRES_DB: otp_analyzer
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U otp -d otp_analyzer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      # Required by the config validation. Nothing connects to it yet; a database service comes with the auth e2e tests.
+      # Required by the config validation; the e2e tests override it with the test database.
       DATABASE_URL: postgresql://otp:otp@localhost:5432/otp_analyzer
       # Test-only value; real secrets never go into the repo.
       JWT_SECRET: ci-only-secret-that-is-at-least-32-characters-long

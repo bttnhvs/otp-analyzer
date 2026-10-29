@@ -10,6 +10,10 @@ class EnvironmentVariables {
 
   @IsUrl({ require_tld: false })
   FRONTEND_ORIGIN: string = 'http://localhost:4200';
+
+  // No default: the app should not start against a database nobody configured.
+  @IsUrl({ protocols: ['postgresql'], require_tld: false })
+  DATABASE_URL!: string;
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

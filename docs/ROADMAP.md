@@ -23,7 +23,7 @@ Tick items off as they are completed.
 
 ## M1 – Database and authentication (weeks 1–2)
 
-- [ ] Prisma installed, `PrismaService`, first migration with `User`
+- [x] Prisma installed, `PrismaService`, first migration with `User`
 - [ ] `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
 - [ ] Password hashing, JWT strategy, auth guard applied globally with a `@Public()` decorator for open routes
 - [ ] Frontend: login and register pages with typed reactive forms

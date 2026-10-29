@@ -30,6 +30,7 @@ docker compose up -d
 cd backend
 cp .env.example .env
 npm install
+npx prisma generate
 npm run start:dev
 
 # 3. Frontend – http://localhost:4200, /api is proxied to the backend

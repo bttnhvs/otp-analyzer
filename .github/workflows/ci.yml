@@ -11,6 +11,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      # Required by the config validation. Nothing connects to it yet; a database service comes with the auth e2e tests.
+      DATABASE_URL: postgresql://otp:otp@localhost:5432/otp_analyzer
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +22,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - run: npx prisma generate
       - run: npm run lint:types
       - run: npm test
       - run: npm run test:e2e

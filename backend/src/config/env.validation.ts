@@ -1,5 +1,17 @@
 import { plainToInstance } from 'class-transformer';
-import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsInt,
+  IsString,
+  IsUrl,
+  Matches,
+  Max,
+  Min,
+  MinLength,
+  validateSync,
+} from 'class-validator';
+
+// A duration like '15m' or '1d', in the format the JWT library accepts.
+export type Duration = `${number}${'s' | 'm' | 'h' | 'd'}`;
 
 // Environment variables the app needs. Extend this class when a feature adds a new variable.
 class EnvironmentVariables {
@@ -14,6 +26,16 @@ class EnvironmentVariables {
   // No default: the app should not start against a database nobody configured.
   @IsUrl({ protocols: ['postgresql'], require_tld: false })
   DATABASE_URL!: string;
+
+  // Signs the access tokens. Long and random, so it cannot be guessed by brute force.
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string;
+
+  @Matches(/^\d+[smhd]$/, {
+    message: "JWT_EXPIRES_IN must look like '15m' or '1d'",
+  })
+  JWT_EXPIRES_IN: Duration = '1d';
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

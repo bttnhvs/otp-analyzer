@@ -14,6 +14,8 @@ jobs:
     env:
       # Required by the config validation. Nothing connects to it yet; a database service comes with the auth e2e tests.
       DATABASE_URL: postgresql://otp:otp@localhost:5432/otp_analyzer
+      # Test-only value; real secrets never go into the repo.
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters-long
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

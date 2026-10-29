@@ -28,7 +28,7 @@ docker compose up -d
 
 # 2. Backend – http://localhost:3000, all routes under /api
 cd backend
-cp .env.example .env
+cp .env.example .env   # then set JWT_SECRET, e.g. openssl rand -base64 48
 npm install
 npx prisma generate
 npm run start:dev

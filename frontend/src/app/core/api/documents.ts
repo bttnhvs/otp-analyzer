@@ -63,6 +63,10 @@ export class DocumentsApi {
     return this.http.get(`/api/documents/${id}/file`, { responseType: 'blob' });
   }
 
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`/api/documents/${id}`);
+  }
+
   // Emits progress events while the file is sent, then the response with the created document.
   upload(form: UploadDocumentForm): Observable<HttpEvent<DocumentDto>> {
     const body = new FormData();

@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import type { DocumentDto } from '../../core/api/documents';
 import { DocumentViewer } from './document-viewer';
 
@@ -38,6 +38,12 @@ describe('DocumentViewer', () => {
     element = fixture.nativeElement;
   });
 
+  // The viewer uses the documents store (to refresh the list after a delete), and creating
+  // the store loads the list once.
+  function flushListRequest() {
+    httpTesting.expectOne('/api/documents').flush([]);
+  }
+
   async function open(page?: string) {
     fixture.componentRef.setInput('id', 'doc-1');
     fixture.componentRef.setInput('page', page);
@@ -46,6 +52,7 @@ describe('DocumentViewer', () => {
     const fileRequest = httpTesting.expectOne('/api/documents/doc-1/file');
     expect(fileRequest.request.responseType).toBe('blob');
     fileRequest.flush(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
+    flushListRequest();
     await fixture.whenStable();
   }
 
@@ -84,9 +91,56 @@ describe('DocumentViewer', () => {
     httpTesting
       .expectOne('/api/documents/missing/file')
       .flush(new Blob(), { status: 404, statusText: 'Not Found' });
+    flushListRequest();
     await fixture.whenStable();
 
     expect(element.querySelector('[role="alert"]')!.textContent).toContain('does not exist');
     expect(element.querySelector('iframe')).toBeNull();
+  });
+
+  describe('deleting', () => {
+    function clickDelete() {
+      element.querySelector<HTMLButtonElement>('button.danger')!.click();
+      fixture.detectChanges();
+    }
+
+    it('does nothing when the user cancels', async () => {
+      await open();
+      vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+      clickDelete();
+
+      httpTesting.expectNone({ method: 'DELETE' });
+    });
+
+    it('deletes after confirmation and goes back to the list', async () => {
+      await open();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+      clickDelete();
+      const request = httpTesting.expectOne('/api/documents/doc-1');
+      expect(request.request.method).toBe('DELETE');
+      request.flush(null, { status: 204, statusText: 'No Content' });
+
+      expect(navigate).toHaveBeenCalledWith(['/documents']);
+      // The list store refreshes itself after the delete (the resource starts the request on the next tick).
+      TestBed.tick();
+      flushListRequest();
+    });
+
+    it('shows an error and stays when the delete fails', async () => {
+      await open();
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+      clickDelete();
+      httpTesting
+        .expectOne('/api/documents/doc-1')
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      await fixture.whenStable();
+
+      expect(element.querySelector('[role="alert"]')!.textContent).toContain('Could not delete');
+      expect(element.querySelector<HTMLButtonElement>('button.danger')!.disabled).toBe(false);
+    });
   });
 });

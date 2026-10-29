@@ -14,7 +14,13 @@
         @if (objectUrl(); as url) {
           <a [href]="url" [attr.download]="doc.fileName">Download</a>
         }
+        <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDocument()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
       </p>
+      @if (deleteError(); as message) {
+        <p class="message error" role="alert">{{ message }}</p>
+      }
     </header>
   }
 

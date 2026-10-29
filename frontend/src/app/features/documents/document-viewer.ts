@@ -2,17 +2,19 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DocumentsApi } from '../../core/api/documents';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
+import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
 
 // Shows one document's PDF in the browser's built-in viewer. Route: /documents/:id?page=N
@@ -26,6 +28,9 @@ import { StatusBadge } from './status-badge';
 export class DocumentViewer {
   private readonly api = inject(DocumentsApi);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly router = inject(Router);
+  private readonly store = inject(DocumentsStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Bound from the route by withComponentInputBinding(): :id and the optional ?page= query param.
   readonly id = input.required<string>();
@@ -43,6 +48,9 @@ export class DocumentViewer {
     params: () => this.id(),
     stream: ({ params }) => this.api.file(params),
   });
+
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal<string | null>(null);
 
   // A blob: URL pointing at the downloaded PDF in browser memory.
   protected readonly objectUrl = signal<string | null>(null);
@@ -78,5 +86,28 @@ export class DocumentViewer {
       this.objectUrl.set(url);
       onCleanup(() => URL.revokeObjectURL(url));
     });
+  }
+
+  protected deleteDocument(): void {
+    const title = this.document.value()?.title ?? 'this document';
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) {
+      return;
+    }
+    this.deleting.set(true);
+    this.deleteError.set(null);
+    this.api
+      .remove(this.id())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          // The list lives in a root store and keeps its last result, so refresh it before going back.
+          this.store.documents.reload();
+          void this.router.navigate(['/documents']);
+        },
+        error: () => {
+          this.deleting.set(false);
+          this.deleteError.set('Could not delete the document. Try again.');
+        },
+      });
   }
 }

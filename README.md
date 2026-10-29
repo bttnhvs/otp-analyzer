@@ -7,13 +7,18 @@ reports are shown on a dashboard.
 
 > Not investment advice. Not affiliated with OTP Bank.
 
-**Status:** early development – authentication (M1) done, document library (M2) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** early development – authentication (M1) and document library (M2) done, ingestion (M3) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What works so far
 
 - Register, log in and log out; the session survives a page reload
 - Every API route requires a JWT unless it is explicitly marked public; every page except login and register requires a logged-in user
 - Passwords are hashed with argon2 and never returned by the API
+- Upload PDF reports with metadata (title, type, year, quarter, language), with a progress bar
+- Uploads are checked on the server: PDF signature, 50 MB size limit, daily upload limit per user
+- Document list with filters by type, year and quarter, and a status badge per document
+- Open a document in the browser's PDF viewer, optionally at a given page (`/documents/:id?page=N`); download or delete it
+- Every document query is scoped to its owner; another user's document answers 404
 
 ## Tech stack
 
@@ -46,7 +51,8 @@ npm install
 npm start
 ```
 
-Open http://localhost:4200 and register an account. The home page shows the backend health status.
+Open http://localhost:4200 and register an account. The home page shows the backend health status; uploaded PDFs
+are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 
 ## Scripts
 

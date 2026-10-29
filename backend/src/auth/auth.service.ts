@@ -49,6 +49,15 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
+  async getProfile(userId: string): Promise<PublicUser> {
+    const user = await this.users.findById(userId);
+    // The token can outlive the user (e.g. account deleted), so a valid token alone is not enough.
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
+    }
+    return toPublicUser(user);
+  }
+
   private async createAuthResponse(user: User): Promise<AuthResponse> {
     // `sub` (subject) is the standard JWT claim for "who this token belongs to".
     const accessToken = await this.jwt.signAsync({ sub: user.id });

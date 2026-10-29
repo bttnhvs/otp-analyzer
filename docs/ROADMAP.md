@@ -24,8 +24,8 @@ Tick items off as they are completed.
 ## M1 – Database and authentication (weeks 1–2)
 
 - [x] Prisma installed, `PrismaService`, first migration with `User`
-- [ ] `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
-- [ ] Password hashing, JWT strategy, auth guard applied globally with a `@Public()` decorator for open routes
+- [x] `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
+- [x] Password hashing, JWT auth guard applied globally with a `@Public()` decorator for open routes
 - [ ] Frontend: login and register pages with typed reactive forms
 - [ ] Frontend: auth store (signals), token interceptor, route guard, logout
 - [ ] Backend tests: register, login, wrong password, protected route without token

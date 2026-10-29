@@ -26,6 +26,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     users = {
+      findById: vi.fn().mockResolvedValue(null),
       findByEmail: vi.fn().mockResolvedValue(null),
       create: vi.fn((data: { email: string; passwordHash: string }) =>
         Promise.resolve(makeUser(data)),
@@ -135,6 +136,24 @@ describe('AuthService', () => {
           password: 'secret-password',
         }),
       ).rejects.toThrow(new UnauthorizedException('Invalid email or password'));
+    });
+  });
+
+  describe('getProfile', () => {
+    it('returns the user without the password hash', async () => {
+      users.findById.mockResolvedValue(makeUser());
+
+      await expect(service.getProfile('user-1')).resolves.toEqual({
+        id: 'user-1',
+        email: 'anna@example.com',
+        isDemo: false,
+      });
+    });
+
+    it('rejects a token whose user no longer exists', async () => {
+      await expect(service.getProfile('deleted-user')).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
   });
 });

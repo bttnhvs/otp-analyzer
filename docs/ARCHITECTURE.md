@@ -27,7 +27,7 @@ environment variables and accessed only through the interfaces in section 6.
 | Module | Responsibility |
 | --- | --- |
 | `health` | `GET /api/health` |
-| `auth` | Register, login, JWT strategy, auth guard |
+| `auth` | Register, login, JWT auth guard (no Passport) |
 | `users` | User lookup, usage limits |
 | `documents` | Upload, list, get, delete, serve file |
 | `ingestion` | PDF text extraction, chunking, embedding, status updates |

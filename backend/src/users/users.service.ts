@@ -18,6 +18,10 @@ export function toPublicUser(user: User): PublicUser {
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  findById(id: string): Promise<User | null> {
+    return this.prisma.user.findUnique({ where: { id } });
+  }
+
   findByEmail(email: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { email } });
   }

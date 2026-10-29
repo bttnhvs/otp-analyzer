@@ -40,7 +40,7 @@ Tick items off as they are completed.
 - [x] `UsageEvent` model; per-user daily upload limit counted from it
 - [x] `GET /documents`, `GET /documents/:id`, `GET /documents/:id/file`, `DELETE /documents/:id`
 - [x] All queries scoped by `userId`; test that user A cannot access user B's document
-- [ ] Frontend: document list with filters and status badges
+- [x] Frontend: document list with filters and status badges
 - [ ] Frontend: upload dialog with metadata form and progress
 - [ ] Frontend: PDF viewer that can open at a given page (loads the file as a blob with the auth token, see ARCHITECTURE.md 7)
 

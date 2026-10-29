@@ -1,0 +1,81 @@
+<h1>Documents</h1>
+
+<div class="filters">
+  <label>
+    Type
+    <select [value]="store.filters().type ?? ''" (change)="onTypeChange($any($event.target).value)">
+      <option value="">All types</option>
+      @for (option of typeOptions; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Year
+    <input
+      type="number"
+      min="1990"
+      max="2100"
+      placeholder="Any"
+      [value]="store.filters().year ?? ''"
+      (change)="onYearChange($any($event.target).value)"
+    />
+  </label>
+
+  <label>
+    Quarter
+    <select
+      [value]="store.filters().quarter ?? ''"
+      (change)="onQuarterChange($any($event.target).value)"
+    >
+      <option value="">Any</option>
+      @for (quarter of [1, 2, 3, 4]; track quarter) {
+        <option [value]="quarter">Q{{ quarter }}</option>
+      }
+    </select>
+  </label>
+
+  @if (hasFilters()) {
+    <button type="button" (click)="store.clearFilters()">Clear filters</button>
+  }
+</div>
+
+@let documents = store.documents;
+@if (documents.error()) {
+  <p class="message error" role="alert">
+    Could not load the documents.
+    <button type="button" (click)="documents.reload()">Retry</button>
+  </p>
+} @else if (documents.isLoading() && !documents.hasValue()) {
+  <p class="message">Loading…</p>
+} @else if (documents.value()?.length === 0) {
+  <p class="message">
+    {{ hasFilters() ? 'No documents match the filters.' : 'No documents yet.' }}
+  </p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Title</th>
+        <th scope="col">Type</th>
+        <th scope="col">Period</th>
+        <th scope="col">Language</th>
+        <th scope="col">Status</th>
+        <th scope="col">Uploaded</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (document of documents.value(); track document.id) {
+        <tr>
+          <td>{{ document.title }}</td>
+          <td>{{ typeLabels[document.type] }}</td>
+          <td>{{ formatPeriod(document) }}</td>
+          <td>{{ document.language.toUpperCase() }}</td>
+          <td><app-status-badge [status]="document.status" [reason]="document.errorMessage" /></td>
+          <td>{{ document.createdAt | date: 'yyyy-MM-dd' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

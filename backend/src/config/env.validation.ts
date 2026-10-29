@@ -41,6 +41,10 @@ class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   UPLOAD_DIR: string = './uploads';
+
+  @IsInt()
+  @Min(1)
+  MAX_UPLOAD_MB: number = 50;
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

@@ -36,7 +36,7 @@ Tick items off as they are completed.
 
 - [x] `Document` model and migration
 - [x] `StorageService` (local disk implementation)
-- [ ] `POST /documents` with file validation (PDF only, size limit)
+- [x] `POST /documents` with file validation (PDF only, size limit)
 - [ ] `UsageEvent` model; per-user daily upload limit counted from it
 - [ ] `GET /documents`, `GET /documents/:id`, `GET /documents/:id/file`, `DELETE /documents/:id`
 - [ ] All queries scoped by `userId`; test that user A cannot access user B's document

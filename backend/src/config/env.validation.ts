@@ -36,6 +36,11 @@ class EnvironmentVariables {
     message: "JWT_EXPIRES_IN must look like '15m' or '1d'",
   })
   JWT_EXPIRES_IN: Duration = '1d';
+
+  // Folder for uploaded files, relative to where the backend is started.
+  @IsString()
+  @MinLength(1)
+  UPLOAD_DIR: string = './uploads';
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

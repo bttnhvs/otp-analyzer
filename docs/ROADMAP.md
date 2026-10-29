@@ -26,7 +26,7 @@ Tick items off as they are completed.
 - [x] Prisma installed, `PrismaService`, first migration with `User`
 - [x] `POST /auth/register`, `POST /auth/login`, `GET /auth/me`
 - [x] Password hashing, JWT auth guard applied globally with a `@Public()` decorator for open routes
-- [ ] Frontend: login and register pages with typed reactive forms
+- [x] Frontend: login and register pages with typed reactive forms
 - [ ] Frontend: auth store (signals), token interceptor, route guard, logout
 - [x] Backend tests: register, login, wrong password, protected route without token
 

@@ -3,6 +3,14 @@
   <nav aria-label="Main">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
   </nav>
+  <div class="account">
+    @if (authStore.isLoggedIn()) {
+      <span>{{ authStore.user()?.email }}</span>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Log in</a>
+      <a routerLink="/register" routerLinkActive="active">Register</a>
+    }
+  </div>
 </header>
 
 <main class="content">

@@ -19,7 +19,8 @@
   color: inherit;
 }
 
-nav {
+nav,
+.account {
   display: flex;
   gap: 1rem;
 
@@ -32,6 +33,10 @@ nav {
       font-weight: 600;
     }
   }
+}
+
+.account {
+  margin-left: auto;
 }
 
 .content {

@@ -9,7 +9,5 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
-    // No unit tests yet (health is covered by e2e); remove once services with logic arrive.
-    passWithNoTests: true,
   },
 });

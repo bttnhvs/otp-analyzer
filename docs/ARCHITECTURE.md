@@ -253,6 +253,11 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
   filtered out if needed.
 - A multi-line table label puts the label lines first and the values on the line of its last part.
 - Tables are not converted into a structured format; metric extraction (5.3) relies on the LLM reading table rows.
+- Chunking (`ingestion/chunker.ts`) cuts between lines, about 3000 characters (~750 tokens) per chunk with
+  400 characters of overlap, never across pages. When a table continues in the next chunk of the same page, that
+  chunk has no column header (`1H 2025 1H 2026 …`), so its values lose their period. On the test report 51 of 78
+  pages produce more than one chunk. Revisit if answers in M4 mix up periods (e.g. carry the last header line into
+  the next chunk).
 
 ### 5.2 Question answering (RAG)
 

@@ -233,6 +233,27 @@ Please delete and upload the document again." This keeps the status honest witho
 Evaluate 2–3 extraction approaches on a real quarterly report before building the rest of the pipeline
 (see ROADMAP M3).
 
+**Extraction spike result (2026-10-30).** Test document: OTP Bank half-year report 1H 2026 (English, 78 pages,
+`OTP_20262Q_e_final.pdf` from bet.hu). Its layout is typical for OTP reports: two-column narrative pages and
+wide tables with 9 period columns (1H, 2Q, Q-o-Q, Y-o-Y …). Approaches compared on the same pages:
+
+| Approach | Two-column text | Tables | Notes |
+| --- | --- | --- | --- |
+| `pdfjs-dist` `getTextContent()`, items joined in content order, newline on `hasEOL` | correct reading order | one table row per line: label followed by all its values | footnote markers stick to the word before them (`Corporate taxes3`) |
+| `pdfjs-dist` items regrouped into lines by y coordinate, sorted by x | left and right columns interleaved line by line | aligned like on the page | splits words (`202 6`); unusable for narrative text |
+| Poppler `pdftotext -layout` | columns interleaved, like the line-regrouping approach | best visual alignment | needs a system package (`poppler-utils`) on every machine and in the Docker image |
+| Poppler `pdftotext` (default mode) | correct reading order | labels and values end up in separate blocks | table rows are lost |
+
+**Decision:** `pdfjs-dist` with plain `getTextContent()` (first row). It is the only approach that keeps both the
+narrative text and the table rows usable for retrieval, it is a pure npm dependency (no system package), it works
+page by page, and a page with no text items is easy to detect (text layer check). The whole 78-page report is
+extracted in about 1.5 seconds. Known limitations, handled later if they hurt answer quality:
+
+- Footnote markers glued to words. Superscripts have a smaller font height in `getTextContent()`, so they can be
+  filtered out if needed.
+- A multi-line table label puts the label lines first and the values on the line of its last part.
+- Tables are not converted into a structured format; metric extraction (5.3) relies on the LLM reading table rows.
+
 ### 5.2 Question answering (RAG)
 
 1. Embed the user's question.

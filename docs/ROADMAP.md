@@ -48,7 +48,7 @@ Tick items off as they are completed.
 
 ## M3 – Ingestion (weeks 4–5)
 
-- [ ] **Spike first:** try 2–3 PDF extraction approaches on one real quarterly report; compare how tables come out; write the result and decision into `docs/ARCHITECTURE.md`
+- [x] **Spike first:** try 2–3 PDF extraction approaches on one real quarterly report; compare how tables come out; write the result and decision into `docs/ARCHITECTURE.md`
 - [ ] Per-page text extraction; detect PDFs without a text layer
 - [ ] Chunking with page numbers; unit tests
 - [ ] `llm` module with `EmbeddingProvider` interface, one real implementation (dimension <= 2000), one fake for tests

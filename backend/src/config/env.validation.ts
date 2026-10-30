@@ -1,5 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsString,
   IsUrl,
@@ -7,6 +8,7 @@ import {
   Max,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
@@ -49,11 +51,37 @@ class EnvironmentVariables {
   @IsInt()
   @Min(1)
   DAILY_UPLOAD_LIMIT: number = 10;
+
+  // 'fake' needs no API key: deterministic vectors for tests and for running the app offline.
+  @IsIn(['openai', 'fake'])
+  EMBEDDING_PROVIDER: 'openai' | 'fake' = 'fake';
+
+  // Only required when a real provider is selected.
+  @ValidateIf(
+    (env: EnvironmentVariables) => env.EMBEDDING_PROVIDER === 'openai',
+  )
+  @IsString()
+  @MinLength(1)
+  EMBEDDING_API_KEY?: string;
+
+  @IsString()
+  @MinLength(1)
+  EMBEDDING_MODEL: string = 'text-embedding-3-small';
+
+  // pgvector's HNSW index supports at most 2000 dimensions (ARCHITECTURE.md 3).
+  @IsInt()
+  @Min(1)
+  @Max(2000)
+  EMBEDDING_DIMENSION: number = 1536;
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.
 export function validateEnv(config: Record<string, unknown>) {
-  const validated = plainToInstance(EnvironmentVariables, config, {
+  // A line like "EMBEDDING_MODEL=" in .env means "not set", so the default above applies.
+  const provided = Object.fromEntries(
+    Object.entries(config).filter(([, value]) => value !== ''),
+  );
+  const validated = plainToInstance(EnvironmentVariables, provided, {
     enableImplicitConversion: true,
   });
   const errors = validateSync(validated, { skipMissingProperties: false });

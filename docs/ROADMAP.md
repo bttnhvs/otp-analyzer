@@ -51,7 +51,7 @@ Tick items off as they are completed.
 - [x] **Spike first:** try 2–3 PDF extraction approaches on one real quarterly report; compare how tables come out; write the result and decision into `docs/ARCHITECTURE.md`
 - [x] Per-page text extraction; detect PDFs without a text layer
 - [x] Chunking with page numbers; unit tests
-- [ ] `llm` module with `EmbeddingProvider` interface, one real implementation (dimension <= 2000), one fake for tests
+- [x] `llm` module with `EmbeddingProvider` interface, one real implementation (dimension <= 2000), one fake for tests
 - [ ] `Chunk` model, pgvector extension and HNSW index via SQL migration
 - [ ] Background processing with status transitions and error handling
 - [ ] On startup, mark interrupted `UPLOADED` / `PROCESSING` documents as `FAILED`

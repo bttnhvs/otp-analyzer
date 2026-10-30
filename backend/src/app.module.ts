@@ -5,6 +5,7 @@ import { validateEnv } from './config/env.validation.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IngestionModule } from './ingestion/ingestion.module.js';
+import { LlmModule } from './llm/llm.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     DocumentsModule,
     IngestionModule,
+    LlmModule,
   ],
 })
 export class AppModule {}

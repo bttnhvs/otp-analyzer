@@ -23,7 +23,8 @@ reports are shown on a dashboard.
 ## Tech stack
 
 - **Frontend:** Angular (standalone components, signals, typed reactive forms), Vitest, angular-eslint
-- **Backend:** NestJS, Prisma, JWT auth guard, argon2, Vitest, oxlint
+- **Backend:** NestJS, Prisma, JWT auth guard, argon2, pdfjs-dist (PDF text), Vitest, oxlint
+- **AI:** OpenAI embeddings (`text-embedding-3-small`) behind a provider interface
 - **Database:** PostgreSQL with pgvector (Docker)
 
 ## Prerequisites
@@ -50,6 +51,10 @@ cd frontend
 npm install
 npm start
 ```
+
+Embeddings: without further setup the backend uses a fake embedding provider (no API key, no cost, but search
+results are not meaningful). For real embeddings set `EMBEDDING_PROVIDER=openai` and `EMBEDDING_API_KEY` in
+`backend/.env`.
 
 Open http://localhost:4200 and register an account. The home page shows the backend health status; uploaded PDFs
 are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).

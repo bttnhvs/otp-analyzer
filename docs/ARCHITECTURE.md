@@ -316,6 +316,13 @@ export interface ChatProvider {
 Implementations are selected by environment variables. A fake provider with canned responses is used in tests
 so that tests never call a paid API.
 
+Embeddings (`backend/src/llm/`): `EmbeddingProvider` is an abstract class, so it doubles as the Nest DI token.
+`LlmModule` picks the implementation from `EMBEDDING_PROVIDER`:
+
+- `openai`: `text-embedding-3-small` with 1536 dimensions, called with `fetch` on the REST endpoint (no SDK).
+- `fake` (default): feature hashing of the words, unit-length vectors. Texts that share words come out similar,
+  which is enough for retrieval tests; a startup warning says search results are not meaningful.
+
 ## 7. Frontend structure
 
 ```
@@ -363,16 +370,17 @@ MAX_UPLOAD_MB=50
 LLM_PROVIDER=
 LLM_API_KEY=
 LLM_CHAT_MODEL=
-EMBEDDING_PROVIDER=
-EMBEDDING_API_KEY=
-EMBEDDING_MODEL=
-EMBEDDING_DIMENSION=
+EMBEDDING_PROVIDER=fake          # openai | fake
+EMBEDDING_API_KEY=               # required for openai
+EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_DIMENSION=1536
 DAILY_MESSAGE_LIMIT=50
 DAILY_UPLOAD_LIMIT=10
 DEMO_DAILY_MESSAGE_LIMIT=10
 ```
 
-`EMBEDDING_DIMENSION` must be at most 2000 (HNSW index limit, see section 3).
+`EMBEDDING_DIMENSION` must be at most 2000 (HNSW index limit, see section 3). An empty value in `.env`
+(e.g. `EMBEDDING_MODEL=`) counts as not set, so the default applies.
 
 Environment variables are validated at startup (`backend/src/config/env.validation.ts`); the app refuses to start
 with a missing or malformed value. Each feature adds its variables to that class when it starts using them.

@@ -129,6 +129,12 @@ Notes:
   reset the limit by deleting documents or conversations, while the LLM cost was already spent. A `UsageEvent` is
   written when the work starts (upload accepted, message sent) and is never deleted with the user's data.
 - Prisma does not natively support the `vector` type. The column is declared as `Unsupported`, the extension and the vector index are created in a hand-edited SQL migration, and inserts/searches on `embedding` use `prisma.$executeRaw` / `prisma.$queryRaw`.
+- The schema still declares `@@index([embedding])` on `Chunk`. Prisma cannot express the HNSW index type; without
+  the declaration it sees an unknown index and adds `DROP INDEX "Chunk_embedding_idx"` to every new migration. With
+  it, Prisma matches the index by name and leaves it alone. The migration SQL defines how the index is built.
+  Check new migrations for an unexpected `DROP INDEX` anyway.
+- The column is `vector(1536)`, matching the default `EMBEDDING_DIMENSION`. Another dimension needs a new migration
+  and re-embedding every chunk.
 - The embedding dimension `N` depends on the chosen embedding model. Changing the model means re-embedding all chunks.
 - pgvector's HNSW index supports at most 2000 dimensions for the `vector` type. Choose an embedding model with `N <= 2000` (or one that allows reducing the output dimension).
 - `MetricValue` and `Chunk` have no `userId` column. Every query on them must join `Document` and filter by `Document.userId`.

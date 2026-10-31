@@ -52,7 +52,7 @@ Tick items off as they are completed.
 - [x] Per-page text extraction; detect PDFs without a text layer
 - [x] Chunking with page numbers; unit tests
 - [x] `llm` module with `EmbeddingProvider` interface, one real implementation (dimension <= 2000), one fake for tests
-- [ ] `Chunk` model, pgvector extension and HNSW index via SQL migration
+- [x] `Chunk` model, pgvector extension and HNSW index via SQL migration
 - [ ] Background processing with status transitions and error handling
 - [ ] On startup, mark interrupted `UPLOADED` / `PROCESSING` documents as `FAILED`
 - [ ] Frontend: status updates without reload (polling is fine)

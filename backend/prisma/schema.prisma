@@ -56,7 +56,8 @@ model Document {
   createdAt     DateTime       @default(now())
 
   // Deleting a user deletes their documents too.
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks Chunk[]
 
   // The document list is always filtered by user, and often by period.
   @@index([userId, periodYear, periodQuarter])
@@ -74,4 +75,27 @@ model UsageEvent {
 
   // The limit check counts one user's events of one kind in a time window.
   @@index([userId, kind, createdAt])
+}
+
+// A piece of a document's text with its embedding: the unit of vector search (ARCHITECTURE.md 5.1).
+// No userId column: every query joins Document and filters by Document.userId.
+model Chunk {
+  id         String                      @id @default(uuid())
+  documentId String
+  pageNumber Int // 1-based page the text comes from; cited in answers
+  chunkIndex Int // order within the document, 0-based
+  content    String
+  // pgvector column. Prisma has no vector type, so it is Unsupported: rows are inserted and searched
+  // with raw SQL. The size must equal EMBEDDING_DIMENSION; changing it needs a migration and re-embedding.
+  // The HNSW index on it is created in the hand-edited migration add_chunk.
+  embedding  Unsupported("vector(1536)")
+
+  // Deleting a document deletes its chunks.
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  // Declares the HNSW index created by the add_chunk migration. Prisma cannot express the HNSW type, but
+  // without this line it would see an unknown index and generate DROP INDEX in every new migration.
+  // The migration SQL, not this line, defines how the index is built.
+  @@index([embedding])
 }

@@ -64,7 +64,7 @@ Tick items off as they are completed.
 - [x] `Conversation` and `Message` models
 - [x] Retrieval service: vector search with user, status, period and type filters
 - [x] `ChatProvider` interface, one real implementation, one fake
-- [ ] System prompt implementing the product rules (grounded, cited, no advice, period shown)
+- [x] System prompt implementing the product rules (grounded, cited, no advice, period shown)
 - [ ] `POST /conversations/:id/messages` with SSE streaming and the `citations` event
 - [ ] Client disconnect aborts the LLM call; question and answer are saved together only when the answer completes
 - [ ] Citation markers (`[n]`) in answers mapped back to chunks; only referenced chunks are cited; unit tests

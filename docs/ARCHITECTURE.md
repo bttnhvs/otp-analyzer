@@ -122,7 +122,7 @@ model UsageEvent {
 Notes:
 
 - Deleting a `Document` cascades to its `Chunk` and `MetricValue` rows; deleting a `Conversation` cascades to its `Message` rows.
-- Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `UsageEvent(userId, kind, createdAt)`, an HNSW index on `Chunk.embedding`.
+- Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `Conversation(userId, createdAt)`, `Message(conversationId, createdAt)`, `UsageEvent(userId, kind, createdAt)`, an HNSW index on `Chunk.embedding`.
 - `MetricValue` has no period columns of its own; its period is the period of its `Document`. Queries already join
   `Document` for the `userId` filter, so a copy would only add a way for the two to disagree.
 - Daily limits count `UsageEvent` rows, not `Document` or `Message` rows. Counting existing rows would let a user

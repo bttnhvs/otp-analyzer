@@ -24,6 +24,11 @@ enum DocumentStatus {
   FAILED
 }
 
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
 enum UsageKind {
   CHAT_MESSAGE
   DOCUMENT_UPLOAD
@@ -36,8 +41,9 @@ model User {
   isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
 
-  documents   Document[]
-  usageEvents UsageEvent[]
+  documents     Document[]
+  conversations Conversation[]
+  usageEvents   UsageEvent[]
 }
 
 model Document {
@@ -98,4 +104,38 @@ model Chunk {
   // without this line it would see an unknown index and generate DROP INDEX in every new migration.
   // The migration SQL, not this line, defines how the index is built.
   @@index([embedding])
+}
+
+// A chat thread of one user. The title is shown in the conversation list.
+model Conversation {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+
+  // Deleting a user deletes their conversations too.
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  // The conversation list shows one user's conversations, newest first.
+  @@index([userId, createdAt])
+}
+
+// One question (USER) or answer (ASSISTANT) in a conversation.
+// No userId column: every query goes through Conversation and filters by Conversation.userId.
+model Message {
+  id             String      @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  // Only on ASSISTANT messages: [{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }].
+  // Copied at answer time, so the answer keeps its sources even if a document is deleted later.
+  citations      Json?
+  createdAt      DateTime    @default(now())
+
+  // Deleting a conversation deletes its messages.
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // A conversation's messages are read in order.
+  @@index([conversationId, createdAt])
 }

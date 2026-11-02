@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import type { IngestionService } from '../ingestion/ingestion.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { StorageService } from '../storage/storage.service.js';
 import type { UsageService } from '../users/usage.service.js';
@@ -35,6 +36,7 @@ describe('DocumentsService', () => {
     delete: ReturnType<typeof vi.fn>;
   };
   let usage: { consume: ReturnType<typeof vi.fn> };
+  let ingestion: { start: ReturnType<typeof vi.fn> };
   let service: DocumentsService;
 
   beforeEach(() => {
@@ -58,12 +60,14 @@ describe('DocumentsService', () => {
       delete: vi.fn().mockResolvedValue(undefined),
     };
     usage = { consume: vi.fn().mockResolvedValue(undefined) };
+    ingestion = { start: vi.fn() };
     const config = { getOrThrow: () => 10 } as unknown as ConfigService;
     service = new DocumentsService(
       prisma as unknown as PrismaService,
       storage as unknown as StorageService,
       usage as unknown as UsageService,
       config,
+      ingestion as unknown as IngestionService,
     );
   });
 
@@ -86,6 +90,7 @@ describe('DocumentsService', () => {
     });
     expect(result).not.toHaveProperty('storagePath');
     expect(result).not.toHaveProperty('userId');
+    expect(ingestion.start).toHaveBeenCalledWith('doc-1');
   });
 
   it('rejects a file that is not a PDF, without storing it', async () => {
@@ -118,6 +123,7 @@ describe('DocumentsService', () => {
       service.create('user-1', dto, makeFile('%PDF-1.7')),
     ).rejects.toThrow('db down');
     expect(storage.delete).toHaveBeenCalledWith('stored.pdf');
+    expect(ingestion.start).not.toHaveBeenCalled();
   });
 
   describe('reading and deleting', () => {

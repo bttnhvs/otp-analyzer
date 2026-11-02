@@ -5,10 +5,16 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
+import { IngestionService } from './../src/ingestion/ingestion.service.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { makePdf } from './make-pdf.js';
 import { TEST_UPLOAD_DIR } from './test-database.js';
 
-const pdf = Buffer.from('%PDF-1.7\n% minimal test file\n');
+// A real PDF, so the background processing started by each upload succeeds.
+const pdf = makePdf([
+  ['OTP Bank half-year report', 'Consolidated profit after tax 482,738'],
+  ['Net interest income 1,068,678', 'ROE 17.5%'],
+]);
 const fields = {
   title: 'Q1 2026 report',
   type: 'QUARTERLY_REPORT',
@@ -20,6 +26,7 @@ const fields = {
 describe('Documents (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let ingestion: IngestionService;
   let token: string;
 
   beforeAll(async () => {
@@ -31,6 +38,7 @@ describe('Documents (e2e)', () => {
     configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
+    ingestion = app.get(IngestionService);
   });
 
   beforeEach(async () => {
@@ -45,6 +53,11 @@ describe('Documents (e2e)', () => {
       .send({ email: 'anna@example.com', password: 'secret-password' })
       .expect(201);
     token = body.accessToken;
+  });
+
+  // Each upload starts processing in the background; let it finish before the next test wipes the data.
+  afterEach(async () => {
+    await ingestion.whenIdle();
   });
 
   afterAll(async () => {
@@ -193,17 +206,67 @@ describe('Documents (e2e)', () => {
       await get(`/api/documents/${created.id}`, token).expect(200);
     });
 
-    it('deletes the document and its file', async () => {
+    it('deletes the document, its chunks and its file', async () => {
       const { body: created } = await upload(pdf).expect(201);
+      await ingestion.whenIdle();
+      expect(await prisma.chunk.count()).toBeGreaterThan(0);
 
       await del(`/api/documents/${created.id}`, token).expect(204);
 
       await get(`/api/documents/${created.id}`, token).expect(404);
+      expect(await prisma.chunk.count()).toBe(0);
       expect(await readdir(TEST_UPLOAD_DIR)).toEqual([]);
     });
 
     it('rejects a malformed id with 400', async () => {
       await get('/api/documents/not-a-uuid', token).expect(400);
+    });
+  });
+
+  describe('processing', () => {
+    async function uploadAndProcess(file: Buffer) {
+      const { body } = await upload(file).expect(201);
+      expect(body.status).toBe('UPLOADED');
+      await ingestion.whenIdle();
+      const { body: document } = await request(app.getHttpServer())
+        .get(`/api/documents/${body.id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      return document as {
+        id: string;
+        status: string;
+        pageCount: number;
+        errorMessage: string;
+      };
+    }
+
+    it('makes an uploaded PDF READY with embedded chunks per page', async () => {
+      const document = await uploadAndProcess(pdf);
+
+      expect(document).toMatchObject({
+        status: 'READY',
+        pageCount: 2,
+        errorMessage: null,
+      });
+      const chunks = await prisma.$queryRaw<
+        { pageNumber: number; dims: number }[]
+      >`
+        SELECT "pageNumber", vector_dims("embedding") AS dims
+        FROM "Chunk" WHERE "documentId" = ${document.id} ORDER BY "chunkIndex"`;
+      expect(chunks).toEqual([
+        { pageNumber: 1, dims: 1536 },
+        { pageNumber: 2, dims: 1536 },
+      ]);
+    });
+
+    it('fails a scanned PDF with "no extractable text"', async () => {
+      const document = await uploadAndProcess(makePdf([[], []]));
+
+      expect(document).toMatchObject({
+        status: 'FAILED',
+        errorMessage: 'no extractable text',
+      });
+      expect(await prisma.chunk.count()).toBe(0);
     });
   });
 });

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Document } from '../generated/prisma/client.js';
+import { IngestionService } from '../ingestion/ingestion.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
 import { UsageService } from '../users/usage.service.js';
@@ -33,6 +34,7 @@ export class DocumentsService {
     private readonly storage: StorageService,
     private readonly usage: UsageService,
     private readonly config: ConfigService,
+    private readonly ingestion: IngestionService,
   ) {}
 
   async create(
@@ -70,6 +72,8 @@ export class DocumentsService {
           storagePath,
         },
       });
+      // Processing runs in the background; the response already returns the UPLOADED document.
+      this.ingestion.start(document.id);
       return toDocumentResponse(document);
     } catch (error) {
       // No database row means nobody would ever find or delete the file, so remove it now.

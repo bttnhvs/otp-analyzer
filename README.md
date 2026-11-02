@@ -29,7 +29,7 @@ reports are shown on a dashboard.
 
 - **Frontend:** Angular (standalone components, signals, typed reactive forms), Vitest, angular-eslint
 - **Backend:** NestJS, Prisma, JWT auth guard, argon2, pdfjs-dist (PDF text), Vitest, oxlint
-- **AI:** OpenAI embeddings (`text-embedding-3-small`) behind a provider interface
+- **AI:** OpenAI embeddings (`text-embedding-3-small`) and chat model (`gpt-5-mini`) behind provider interfaces
 - **Database:** PostgreSQL with pgvector (Docker)
 
 ## Prerequisites
@@ -57,9 +57,9 @@ npm install
 npm start
 ```
 
-Embeddings: without further setup the backend uses a fake embedding provider (no API key, no cost, but search
-results are not meaningful). For real embeddings set `EMBEDDING_PROVIDER=openai` and `EMBEDDING_API_KEY` in
-`backend/.env`.
+AI providers: without further setup the backend uses fake providers (no API key, no cost). Search results are not
+meaningful and every chat answer is the same test text. For real results set `EMBEDDING_PROVIDER=openai`,
+`EMBEDDING_API_KEY`, `LLM_PROVIDER=openai` and `LLM_API_KEY` in `backend/.env` (the two keys can be the same).
 
 Open http://localhost:4200 and register an account. The home page shows the backend health status; uploaded PDFs
 are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).

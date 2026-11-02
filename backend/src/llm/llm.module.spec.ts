@@ -1,6 +1,8 @@
 import type { ConfigService } from '@nestjs/config';
+import { FakeChatProvider } from './fake-chat-provider.js';
 import { FakeEmbeddingProvider } from './fake-embedding-provider.js';
-import { createEmbeddingProvider } from './llm.module.js';
+import { createChatProvider, createEmbeddingProvider } from './llm.module.js';
+import { OpenAiChatProvider } from './openai-chat-provider.js';
 import { OpenAiEmbeddingProvider } from './openai-embedding-provider.js';
 
 function configWith(values: Record<string, unknown>): ConfigService {
@@ -34,5 +36,25 @@ describe('createEmbeddingProvider', () => {
 
     expect(provider).toBeInstanceOf(FakeEmbeddingProvider);
     expect(provider.dimension).toBe(8);
+  });
+});
+
+describe('createChatProvider', () => {
+  it('creates the OpenAI provider when it is configured', () => {
+    const provider = createChatProvider(
+      configWith({
+        LLM_PROVIDER: 'openai',
+        LLM_API_KEY: 'key',
+        LLM_CHAT_MODEL: 'gpt-5-mini',
+      }),
+    );
+
+    expect(provider).toBeInstanceOf(OpenAiChatProvider);
+  });
+
+  it('falls back to the fake provider', () => {
+    const provider = createChatProvider(configWith({ LLM_PROVIDER: 'fake' }));
+
+    expect(provider).toBeInstanceOf(FakeChatProvider);
   });
 });

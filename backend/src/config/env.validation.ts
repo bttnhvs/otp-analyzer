@@ -52,6 +52,20 @@ class EnvironmentVariables {
   @Min(1)
   DAILY_UPLOAD_LIMIT: number = 10;
 
+  // 'fake' needs no API key: a fixed test answer, for tests and for running the app offline.
+  @IsIn(['openai', 'fake'])
+  LLM_PROVIDER: 'openai' | 'fake' = 'fake';
+
+  // Only required when a real provider is selected.
+  @ValidateIf((env: EnvironmentVariables) => env.LLM_PROVIDER === 'openai')
+  @IsString()
+  @MinLength(1)
+  LLM_API_KEY?: string;
+
+  @IsString()
+  @MinLength(1)
+  LLM_CHAT_MODEL: string = 'gpt-5-mini';
+
   // 'fake' needs no API key: deterministic vectors for tests and for running the app offline.
   @IsIn(['openai', 'fake'])
   EMBEDDING_PROVIDER: 'openai' | 'fake' = 'fake';

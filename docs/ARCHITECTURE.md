@@ -337,6 +337,16 @@ Embeddings (`backend/src/llm/`): `EmbeddingProvider` is an abstract class, so it
 - `fake` (default): feature hashing of the words, unit-length vectors. Texts that share words come out similar,
   which is enough for retrieval tests; a startup warning says search results are not meaningful.
 
+Chat: `ChatProvider` is also an abstract class. `LlmModule` picks the implementation from `LLM_PROVIDER`:
+
+- `openai`: Chat Completions with `stream: true`, called with `fetch` (no SDK). The Server-Sent Events response
+  is parsed line by line; a line can be split across network chunks, so the unfinished part is buffered. The model
+  is `LLM_CHAT_MODEL` (default `gpt-5-mini`). A 30 second timeout covers the start of the response; the caller's
+  `AbortSignal` stops the request when the client disconnects.
+- `fake` (default): streams a fixed answer word by word; a startup warning says so.
+
+`completeJson()` is added with metric extraction (M5).
+
 ## 7. Frontend structure
 
 ```
@@ -381,9 +391,9 @@ JWT_SECRET=change-me
 JWT_EXPIRES_IN=1d
 UPLOAD_DIR=./uploads
 MAX_UPLOAD_MB=50
-LLM_PROVIDER=
-LLM_API_KEY=
-LLM_CHAT_MODEL=
+LLM_PROVIDER=fake                # openai | fake
+LLM_API_KEY=                     # required for openai
+LLM_CHAT_MODEL=gpt-5-mini
 EMBEDDING_PROVIDER=fake          # openai | fake
 EMBEDDING_API_KEY=               # required for openai
 EMBEDDING_MODEL=text-embedding-3-small

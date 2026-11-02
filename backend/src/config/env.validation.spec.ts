@@ -13,10 +13,14 @@ describe('validateEnv', () => {
       ...required,
       EMBEDDING_PROVIDER: '',
       EMBEDDING_DIMENSION: '',
+      LLM_PROVIDER: '',
+      LLM_CHAT_MODEL: '',
     });
 
     expect(env.EMBEDDING_PROVIDER).toBe('fake');
     expect(env.EMBEDDING_DIMENSION).toBe(1536);
+    expect(env.LLM_PROVIDER).toBe('fake');
+    expect(env.LLM_CHAT_MODEL).toBe('gpt-5-mini');
   });
 
   it('requires an API key for the OpenAI provider', () => {
@@ -29,6 +33,16 @@ describe('validateEnv', () => {
         EMBEDDING_PROVIDER: 'openai',
         EMBEDDING_API_KEY: 'key',
       }).EMBEDDING_PROVIDER,
+    ).toBe('openai');
+  });
+
+  it('requires an API key for the OpenAI chat provider', () => {
+    expect(() => validateEnv({ ...required, LLM_PROVIDER: 'openai' })).toThrow(
+      'LLM_API_KEY',
+    );
+    expect(
+      validateEnv({ ...required, LLM_PROVIDER: 'openai', LLM_API_KEY: 'key' })
+        .LLM_PROVIDER,
     ).toBe('openai');
   });
 

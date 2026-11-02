@@ -1,7 +1,10 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ChatProvider } from './chat-provider.js';
 import { EmbeddingProvider } from './embedding-provider.js';
+import { FakeChatProvider } from './fake-chat-provider.js';
 import { FakeEmbeddingProvider } from './fake-embedding-provider.js';
+import { OpenAiChatProvider } from './openai-chat-provider.js';
 import { OpenAiEmbeddingProvider } from './openai-embedding-provider.js';
 
 // Picks the implementation named by EMBEDDING_PROVIDER. Exported for the unit test.
@@ -22,6 +25,20 @@ export function createEmbeddingProvider(
   return new FakeEmbeddingProvider(dimension);
 }
 
+// Picks the implementation named by LLM_PROVIDER. Exported for the unit test.
+export function createChatProvider(config: ConfigService): ChatProvider {
+  if (config.getOrThrow<string>('LLM_PROVIDER') === 'openai') {
+    return new OpenAiChatProvider({
+      apiKey: config.getOrThrow<string>('LLM_API_KEY'),
+      model: config.getOrThrow<string>('LLM_CHAT_MODEL'),
+    });
+  }
+  new Logger('LlmModule').warn(
+    'Using the fake chat provider: every answer is the same test text. Set LLM_PROVIDER=openai.',
+  );
+  return new FakeChatProvider();
+}
+
 // The only place that knows which AI vendor is used. Other modules inject the provider classes.
 @Module({
   providers: [
@@ -31,7 +48,12 @@ export function createEmbeddingProvider(
       inject: [ConfigService],
       useFactory: createEmbeddingProvider,
     },
+    {
+      provide: ChatProvider,
+      inject: [ConfigService],
+      useFactory: createChatProvider,
+    },
   ],
-  exports: [EmbeddingProvider],
+  exports: [EmbeddingProvider, ChatProvider],
 })
 export class LlmModule {}

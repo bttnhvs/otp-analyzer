@@ -170,7 +170,7 @@ All routes are prefixed with `/api`. All except `health`, `auth/register` and `a
 | POST | `/conversations` | Create, returns `{ id, title }` |
 | GET | `/conversations/:id` | Conversation with messages |
 | DELETE | `/conversations/:id` | Delete |
-| POST | `/conversations/:id/messages` | Body `{ content, filters? }`; response is a Server-Sent Events stream |
+| POST | `/conversations/:id/messages` | Body `{ content, filters? }`, `filters` = `{ type?, fromYear?, toYear? }` (inclusive year range); response is a Server-Sent Events stream |
 
 SSE event types for the message stream:
 
@@ -293,6 +293,14 @@ WHERE d."userId" = $1 AND d.status = 'READY'
 ORDER BY c.embedding <=> $2::vector
 LIMIT 8;
 ```
+
+Implemented in `chat/retrieval.service.ts`. Unset filters are passed as `NULL` and written as
+`($x IS NULL OR column = $x)`, so the SQL text stays fixed and every value is a query parameter.
+
+The HNSW index returns only about 40 nearest chunks (`hnsw.ef_search`) across all users, and the `WHERE` filters
+run after it. With many users, a user could get fewer than K chunks or none. The search therefore runs
+`SET LOCAL hnsw.iterative_scan = strict_order` (pgvector 0.8) in the same transaction: the index scan continues
+until K rows pass the filters, and results stay in exact distance order.
 
 ### 5.3 Metric extraction
 

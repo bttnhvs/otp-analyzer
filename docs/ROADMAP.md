@@ -62,7 +62,7 @@ Tick items off as they are completed.
 ## M4 – Chat with citations (weeks 6–7)
 
 - [x] `Conversation` and `Message` models
-- [ ] Retrieval service: vector search with user, status, period and type filters
+- [x] Retrieval service: vector search with user, status, period and type filters
 - [ ] `ChatProvider` interface, one real implementation, one fake
 - [ ] System prompt implementing the product rules (grounded, cited, no advice, period shown)
 - [ ] `POST /conversations/:id/messages` with SSE streaming and the `citations` event

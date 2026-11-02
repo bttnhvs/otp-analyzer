@@ -7,6 +7,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { EmbeddingProvider } from '../llm/embedding-provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { toVectorLiteral } from '../prisma/vector.js';
 import { StorageService } from '../storage/storage.service.js';
 import { chunkPages } from './chunker.js';
 import { NoTextLayerError, PdfTextExtractor } from './pdf-text-extractor.js';
@@ -154,9 +155,4 @@ export class IngestionService
       );
     }
   }
-}
-
-// pgvector's text format is the same as a JSON array: [0.1,0.2,...]
-function toVectorLiteral(vector: number[]): string {
-  return JSON.stringify(vector);
 }

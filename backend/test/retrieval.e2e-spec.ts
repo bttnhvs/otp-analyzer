@@ -1,0 +1,177 @@
+import { Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { AppModule } from './../src/app.module.js';
+import { RetrievalService } from './../src/chat/retrieval.service.js';
+import type { Prisma } from './../src/generated/prisma/client.js';
+import { EmbeddingProvider } from './../src/llm/embedding-provider.js';
+import { PrismaService } from './../src/prisma/prisma.service.js';
+import { toVectorLiteral } from './../src/prisma/vector.js';
+
+// Runs the real vector search on the test database. The tests use the fake embedding provider:
+// the same text always gets the same vector, so a question equal to a chunk's text finds that chunk first.
+describe('RetrievalService (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let embeddings: EmbeddingProvider;
+  let retrieval: RetrievalService;
+  let annaId: string;
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+    prisma = app.get(PrismaService);
+    embeddings = app.get(EmbeddingProvider);
+    retrieval = app.get(RetrievalService);
+  });
+
+  beforeEach(async () => {
+    // Deleting the users also deletes their documents and chunks (onDelete: Cascade).
+    await prisma.user.deleteMany();
+    annaId = await createUser('anna@example.com');
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  async function createUser(email: string): Promise<string> {
+    const user = await prisma.user.create({
+      data: { email, passwordHash: 'not-used' },
+    });
+    return user.id;
+  }
+
+  // A document with one chunk per text, on pages 1, 2, 3 …
+  async function addDocument(
+    userId: string,
+    texts: string[],
+    data: Partial<Prisma.DocumentUncheckedCreateInput> = {},
+  ): Promise<string> {
+    const document = await prisma.document.create({
+      data: {
+        userId,
+        title: 'Q1 2026 report',
+        type: 'QUARTERLY_REPORT',
+        periodYear: 2026,
+        periodQuarter: 1,
+        language: 'en',
+        fileName: 'report.pdf',
+        storagePath: 'not-used',
+        status: 'READY',
+        ...data,
+      },
+    });
+    const vectors = await embeddings.embed(texts);
+    for (const [i, text] of texts.entries()) {
+      await prisma.$executeRaw`
+        INSERT INTO "Chunk" ("id", "documentId", "pageNumber", "chunkIndex", "content", "embedding")
+        VALUES (${randomUUID()}, ${document.id}, ${i + 1}, ${i}, ${text}, ${toVectorLiteral(vectors[i])}::vector)`;
+    }
+    return document.id;
+  }
+
+  it('returns the most similar chunk first, with its document and page', async () => {
+    const documentId = await addDocument(annaId, [
+      'Net interest margin was 4.1 percent in the first quarter',
+      'Consolidated profit after tax grew by 12 percent',
+      'The bank opened new branches in Serbia',
+    ]);
+
+    const chunks = await retrieval.search(
+      annaId,
+      'Consolidated profit after tax grew by 12 percent',
+    );
+
+    expect(chunks).toHaveLength(3);
+    expect(chunks[0]).toEqual({
+      id: expect.any(String),
+      content: 'Consolidated profit after tax grew by 12 percent',
+      pageNumber: 2,
+      documentId,
+      title: 'Q1 2026 report',
+      periodYear: 2026,
+      periodQuarter: 1,
+    });
+  });
+
+  it('returns at most topK chunks', async () => {
+    await addDocument(annaId, ['first chunk', 'second chunk', 'third chunk']);
+
+    const chunks = await retrieval.search(annaId, 'chunk', {}, 2);
+
+    expect(chunks).toHaveLength(2);
+  });
+
+  it("never returns another user's chunks", async () => {
+    const bobId = await createUser('bob@example.com');
+    await addDocument(bobId, ['Net interest margin was 4.1 percent']);
+    const annasDocument = await addDocument(annaId, [
+      'Dividend per share was 371 forints',
+    ]);
+
+    const chunks = await retrieval.search(
+      annaId,
+      'Net interest margin was 4.1 percent',
+    );
+
+    expect(chunks.map((chunk) => chunk.documentId)).toEqual([annasDocument]);
+  });
+
+  it('only searches READY documents', async () => {
+    await addDocument(annaId, ['Net interest margin was 4.1 percent'], {
+      status: 'PROCESSING',
+    });
+    await addDocument(annaId, ['Net interest margin was 3.9 percent'], {
+      status: 'FAILED',
+    });
+
+    const chunks = await retrieval.search(annaId, 'Net interest margin');
+
+    expect(chunks).toEqual([]);
+  });
+
+  it('applies the type and year filters', async () => {
+    const q1Report = await addDocument(annaId, [
+      'Net interest margin in 2026 Q1',
+    ]);
+    await addDocument(annaId, ['Net interest margin in 2025'], {
+      type: 'ANNUAL_REPORT',
+      periodYear: 2025,
+      periodQuarter: null,
+    });
+    const report2024 = await addDocument(
+      annaId,
+      ['Net interest margin in 2024 Q4'],
+      {
+        periodYear: 2024,
+        periodQuarter: 4,
+      },
+    );
+
+    const byType = await retrieval.search(annaId, 'Net interest margin', {
+      type: 'QUARTERLY_REPORT',
+    });
+    expect(byType.map((chunk) => chunk.documentId).sort()).toEqual(
+      [q1Report, report2024].sort(),
+    );
+
+    const byYears = await retrieval.search(annaId, 'Net interest margin', {
+      fromYear: 2025,
+      toYear: 2026,
+    });
+    expect(
+      byYears.map((chunk) => chunk.periodYear).sort((a, b) => a - b),
+    ).toEqual([2025, 2026]);
+
+    const both = await retrieval.search(annaId, 'Net interest margin', {
+      type: 'QUARTERLY_REPORT',
+      toYear: 2025,
+    });
+    expect(both.map((chunk) => chunk.documentId)).toEqual([report2024]);
+  });
+});

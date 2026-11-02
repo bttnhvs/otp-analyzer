@@ -55,7 +55,7 @@ Tick items off as they are completed.
 - [x] `Chunk` model, pgvector extension and HNSW index via SQL migration
 - [x] Background processing with status transitions and error handling
 - [x] On startup, mark interrupted `UPLOADED` / `PROCESSING` documents as `FAILED`
-- [ ] Frontend: status updates without reload (polling is fine)
+- [x] Frontend: status updates without reload (polling is fine)
 
 **Done when:** an uploaded report reaches `READY` and its chunks with embeddings are in the database.
 

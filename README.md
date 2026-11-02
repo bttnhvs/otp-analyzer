@@ -7,7 +7,7 @@ reports are shown on a dashboard.
 
 > Not investment advice. Not affiliated with OTP Bank.
 
-**Status:** early development – authentication (M1) and document library (M2) done, ingestion (M3) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** early development – authentication (M1), document library (M2) and ingestion (M3) done, chat with citations (M4) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What works so far
 
@@ -19,6 +19,11 @@ reports are shown on a dashboard.
 - Document list with filters by type, year and quarter, and a status badge per document
 - Open a document in the browser's PDF viewer, optionally at a given page (`/documents/:id?page=N`); download or delete it
 - Every document query is scoped to its owner; another user's document answers 404
+- Uploaded PDFs are processed in the background: text is extracted per page, split into chunks that keep their
+  page number, embedded and stored in pgvector
+- Scanned PDFs without a text layer end as `FAILED` ("no extractable text"); documents interrupted by a server restart
+  are marked `FAILED` on startup
+- The document list refreshes itself every few seconds while a document is still being processed
 
 ## Tech stack
 

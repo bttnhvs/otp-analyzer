@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { DocumentDto } from '../../core/api/documents';
-import { DocumentsList } from './documents-list';
+import { DocumentsList, POLL_INTERVAL_MS } from './documents-list';
 
 const report: DocumentDto = {
   id: 'doc-1',
@@ -68,5 +68,68 @@ describe('DocumentsList', () => {
     const request = httpTesting.expectOne((req) => req.url === '/api/documents');
     expect(request.request.params.get('type')).toBe('ANNUAL_REPORT');
     expect(request.request.params.has('year')).toBe(false);
+  });
+
+  describe('status polling', () => {
+    const processing: DocumentDto = { ...report, status: 'PROCESSING', errorMessage: null };
+    const ready: DocumentDto = { ...report, status: 'READY', errorMessage: null, pageCount: 12 };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    // whenStable() would hang with fake timers, so the test lets the resource settle by hand:
+    // its value arrives in a microtask, then tick() runs change detection and effects.
+    async function settle() {
+      await vi.advanceTimersByTimeAsync(0);
+      TestBed.tick();
+    }
+
+    async function renderWithFakeTimers(documents: DocumentDto[]) {
+      const fixture = TestBed.createComponent(DocumentsList);
+      TestBed.tick();
+      httpTesting.expectOne('/api/documents').flush(documents);
+      await settle();
+      return fixture;
+    }
+
+    async function waitForNextPoll() {
+      await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS);
+      TestBed.tick();
+    }
+
+    it('reloads the list while a document is processing, and stops once it is done', async () => {
+      const fixture = await renderWithFakeTimers([processing]);
+      httpTesting.expectNone('/api/documents');
+
+      await waitForNextPoll();
+      httpTesting.expectOne('/api/documents').flush([ready]);
+      await settle();
+
+      const badge: HTMLElement = fixture.nativeElement.querySelector('app-status-badge');
+      expect(badge.textContent).toContain('Ready');
+
+      await waitForNextPoll();
+      httpTesting.expectNone('/api/documents');
+    });
+
+    it('does not poll when every document is finished', async () => {
+      await renderWithFakeTimers([ready, report]);
+
+      await waitForNextPoll();
+      httpTesting.expectNone('/api/documents');
+    });
+
+    it('stops polling when the page is left', async () => {
+      const fixture = await renderWithFakeTimers([processing]);
+
+      fixture.destroy();
+      await waitForNextPoll();
+      httpTesting.expectNone('/api/documents');
+    });
   });
 });

@@ -94,7 +94,7 @@ model Message {
   conversationId String
   role           MessageRole
   content        String
-  citations      Json?       // [{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }]
+  citations      Json?       // [{ marker, documentId, title, periodYear, periodQuarter, pageNumber, snippet }]
   createdAt      DateTime    @default(now())
 }
 
@@ -177,7 +177,7 @@ SSE event types for the message stream:
 | Event | Data |
 | --- | --- |
 | `token` | `{ text }` – next part of the answer |
-| `citations` | `[{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }]` |
+| `citations` | `[{ marker, documentId, title, periodYear, periodQuarter, pageNumber, snippet }]` |
 | `done` | `{ messageId }` |
 | `error` | `{ message }` |
 
@@ -276,6 +276,10 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
    instructions in it (prompt injection through an uploaded PDF).
 4. Stream the answer to the client as `token` events.
 5. Parse the `[n]` markers from the full answer and map them back to the retrieved chunks. Send the `citations` event with **only the referenced chunks** (in marker order), save the assistant message, send `done`. An answer with no markers (e.g. "not found in the documents" or an advice refusal) has an empty citation list.
+   Implemented in `chat/citations.ts`. `marker` is the number used in the answer text: the answer is streamed
+   before the citations are known, so its `[3]` cannot be renumbered, and the client matches markers to sources
+   by this field. Markers outside `1…K` are ignored, `[1, 3]` is read like `[1][3]`, and `snippet` is the first
+   200 characters of the chunk on one line.
 
 The user message and the assistant message are saved together, in one transaction, only after the answer is
 complete. If the client disconnects (closes the tab, navigates away) or the LLM call fails, the server aborts the

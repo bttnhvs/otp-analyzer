@@ -128,7 +128,7 @@ model Message {
   conversationId String
   role           MessageRole
   content        String
-  // Only on ASSISTANT messages: [{ documentId, title, periodYear, periodQuarter, pageNumber, snippet }].
+  // Only on ASSISTANT messages: [{ marker, documentId, title, periodYear, periodQuarter, pageNumber, snippet }].
   // Copied at answer time, so the answer keeps its sources even if a document is deleted later.
   citations      Json?
   createdAt      DateTime    @default(now())

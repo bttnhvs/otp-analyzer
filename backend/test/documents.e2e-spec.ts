@@ -259,6 +259,24 @@ describe('Documents (e2e)', () => {
       ]);
     });
 
+    it('marks documents interrupted by a restart as FAILED on startup', async () => {
+      const { body: created } = await upload(pdf).expect(201);
+      await ingestion.whenIdle();
+      // As if the server had stopped while the document was being processed.
+      await prisma.document.update({
+        where: { id: created.id },
+        data: { status: 'PROCESSING' },
+      });
+
+      await ingestion.onApplicationBootstrap();
+
+      const document = await prisma.document.findUniqueOrThrow({
+        where: { id: created.id },
+      });
+      expect(document.status).toBe('FAILED');
+      expect(document.errorMessage).toContain('interrupted');
+    });
+
     it('fails a scanned PDF with "no extractable text"', async () => {
       const document = await uploadAndProcess(makePdf([[], []]));
 

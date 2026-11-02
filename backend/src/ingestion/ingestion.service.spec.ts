@@ -29,6 +29,7 @@ describe('IngestionService', () => {
     // The failure cases log errors on purpose; keep the test output clean.
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     prisma = {
       document: {
         update: vi.fn(({ data }) =>
@@ -131,6 +132,31 @@ describe('IngestionService', () => {
         errorMessage:
           'Processing failed. Please delete and upload the document again.',
       },
+    });
+  });
+
+  describe('on startup', () => {
+    it('marks documents left waiting or in progress as FAILED', async () => {
+      prisma.document.updateMany.mockResolvedValue({ count: 2 });
+
+      await service.onApplicationBootstrap();
+
+      expect(prisma.document.updateMany).toHaveBeenCalledWith({
+        where: { status: { in: ['UPLOADED', 'PROCESSING'] } },
+        data: {
+          status: 'FAILED',
+          errorMessage:
+            'Processing was interrupted. Please delete and upload the document again.',
+        },
+      });
+    });
+
+    it('does not stop the app from starting when the database is down', async () => {
+      prisma.document.updateMany.mockRejectedValue(
+        new Error('connection refused'),
+      );
+
+      await expect(service.onApplicationBootstrap()).resolves.toBeUndefined();
     });
   });
 

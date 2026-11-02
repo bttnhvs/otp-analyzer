@@ -2,6 +2,7 @@ import {
   type BeforeApplicationShutdown,
   Injectable,
   Logger,
+  type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { EmbeddingProvider } from '../llm/embedding-provider.js';
@@ -17,11 +18,15 @@ const EMBEDDING_BATCH_SIZE = 64;
 // Shown to the user. The technical reason only goes to the server log.
 const FAILED_MESSAGE =
   'Processing failed. Please delete and upload the document again.';
+const INTERRUPTED_MESSAGE =
+  'Processing was interrupted. Please delete and upload the document again.';
 
 // Turns an uploaded document into chunks with embeddings (ARCHITECTURE.md 5.1).
 // Runs in the server process: no queue for the MVP.
 @Injectable()
-export class IngestionService implements BeforeApplicationShutdown {
+export class IngestionService
+  implements OnApplicationBootstrap, BeforeApplicationShutdown
+{
   private readonly logger = new Logger(IngestionService.name);
   // Jobs that are still running, so a shutdown can wait for them.
   private readonly running = new Set<Promise<void>>();
@@ -32,6 +37,28 @@ export class IngestionService implements BeforeApplicationShutdown {
     private readonly extractor: PdfTextExtractor,
     private readonly embeddings: EmbeddingProvider,
   ) {}
+
+  // Jobs live only in this process, so after a restart or crash nothing will ever finish documents
+  // that were waiting or in progress. Marking them FAILED keeps their status honest (ARCHITECTURE.md 5.1).
+  // Runs before the app accepts requests, so no job of this process is running yet.
+  // Not filtered by user on purpose: this is maintenance over all documents. Assumes one backend instance.
+  async onApplicationBootstrap(): Promise<void> {
+    try {
+      const { count } = await this.prisma.document.updateMany({
+        where: { status: { in: ['UPLOADED', 'PROCESSING'] } },
+        data: { status: 'FAILED', errorMessage: INTERRUPTED_MESSAGE },
+      });
+      if (count > 0) {
+        this.logger.warn(`Marked ${count} interrupted document(s) as FAILED`);
+      }
+    } catch (error) {
+      // The app should still start without a database (e.g. for the health check).
+      this.logger.error(
+        'Could not check for interrupted documents',
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
 
   // Starts processing in the background and returns at once, so the upload request does not wait.
   // process() never rejects, so nothing is left as an unhandled promise rejection.

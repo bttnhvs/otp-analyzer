@@ -54,7 +54,7 @@ Tick items off as they are completed.
 - [x] `llm` module with `EmbeddingProvider` interface, one real implementation (dimension <= 2000), one fake for tests
 - [x] `Chunk` model, pgvector extension and HNSW index via SQL migration
 - [x] Background processing with status transitions and error handling
-- [ ] On startup, mark interrupted `UPLOADED` / `PROCESSING` documents as `FAILED`
+- [x] On startup, mark interrupted `UPLOADED` / `PROCESSING` documents as `FAILED`
 - [ ] Frontend: status updates without reload (polling is fine)
 
 **Done when:** an uploaded report reaches `READY` and its chunks with embeddings are in the database.

@@ -71,7 +71,7 @@ Tick items off as they are completed.
 - [x] Conversation CRUD endpoints
 - [x] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
 - [x] Frontend: citations under each answer; click opens the PDF at the page
-- [ ] Frontend: error and retry states
+- [x] Frontend: error and retry states
 - [ ] Tests: answer-not-found case, investment-advice refusal, user scoping
 - [ ] Per-user daily message limit (counted from `UsageEvent`)
 

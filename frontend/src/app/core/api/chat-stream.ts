@@ -14,6 +14,8 @@ export type ChatStreamEvent =
 export class ChatStreamError extends Error {}
 
 const GENERIC_ERROR = 'The answer could not be generated. Please try again.';
+const INTERRUPTED_ERROR =
+  'The connection was interrupted before the answer finished. Please try again.';
 
 // Sends a question and emits the answer as it streams (ARCHITECTURE.md 7, "Streaming").
 // The endpoint is a POST, so the browser's EventSource (GET only) cannot be used: the response is read with
@@ -24,6 +26,7 @@ export class ChatStreamApi {
   private readonly router = inject(Router);
 
   // Unsubscribing aborts the request; the backend then stops the model and saves nothing.
+  // The Observable completes only after the `done` event, so a completed answer is always a saved one.
   send(
     conversationId: string,
     content: string,
@@ -78,9 +81,16 @@ export class ChatStreamApi {
 
     const parser = new SseParser();
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let finished = false;
     for (;;) {
-      const { done, value } = await reader.read();
+      const { done, value } = await reader.read().catch(() => {
+        if (signal.aborted) throw signal.reason;
+        throw new ChatStreamError(INTERRUPTED_ERROR);
+      });
       if (done) {
+        // The stream ended without `done`: the answer was cut off (for example the server restarted),
+        // so it was not saved either.
+        if (!finished) throw new ChatStreamError(INTERRUPTED_ERROR);
         return;
       }
       for (const { event, data } of parser.push(value)) {
@@ -93,6 +103,7 @@ export class ChatStreamApi {
             emit({ type: 'citations', citations: payload });
             break;
           case 'done':
+            finished = true;
             emit({ type: 'done', messageId: payload.messageId });
             break;
           case 'error':

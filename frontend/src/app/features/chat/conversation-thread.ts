@@ -61,7 +61,8 @@ export class ConversationThread {
   });
   protected readonly maxLength = MAX_QUESTION_LENGTH;
   protected readonly pending = signal<PendingAnswer | null>(null);
-  protected readonly sendError = signal<string | null>(null);
+  // The failed question is kept with the error, so "Try again" can send it again.
+  protected readonly sendError = signal<{ message: string; question: string } | null>(null);
   private answerSubscription?: Subscription;
 
   protected readonly deleting = signal(false);
@@ -107,14 +108,24 @@ export class ConversationThread {
         this.pending.set(null);
         // Give the question back, so it can be sent again.
         this.form.setValue({ question });
-        this.sendError.set(
-          error instanceof ChatStreamError
-            ? error.message
-            : 'The answer could not be generated. Please try again.',
-        );
+        this.sendError.set({
+          message:
+            error instanceof ChatStreamError
+              ? error.message
+              : 'The answer could not be generated. Please try again.',
+          question,
+        });
       },
       complete: () => this.pending.set(null),
     });
+  }
+
+  protected retry(): void {
+    const failed = this.sendError();
+    if (failed) {
+      this.form.setValue({ question: failed.question });
+      this.send();
+    }
   }
 
   // Enter sends, Shift+Enter starts a new line.

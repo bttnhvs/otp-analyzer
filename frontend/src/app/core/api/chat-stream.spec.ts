@@ -86,6 +86,28 @@ describe('ChatStreamApi', () => {
     );
   });
 
+  it('fails when the stream ends before the done event', async () => {
+    respondWithStream(['event: token\ndata: {"text":"The margin"}\n\n']);
+
+    await expect(collect()).rejects.toThrow(
+      new ChatStreamError(
+        'The connection was interrupted before the answer finished. Please try again.',
+      ),
+    );
+  });
+
+  it('fails when the connection breaks mid-stream', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('event: token\ndata: {"text":"The"}\n\n'));
+        controller.error(new TypeError('network error'));
+      },
+    });
+    fetchMock.mockResolvedValue(new Response(body, { status: 200 }));
+
+    await expect(collect()).rejects.toThrow(/connection was interrupted/);
+  });
+
   it('fails with the API error message of a rejected request', async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ statusCode: 404, message: 'Conversation not found' }), {

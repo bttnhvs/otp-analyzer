@@ -267,6 +267,22 @@ describe('ConversationThread', () => {
       expect(textarea().value).toBe('What was the profit?');
     });
 
+    it('sends the failed question again with "Try again"', async () => {
+      await open();
+      type('What was the profit?');
+      pressEnter();
+      stream.error(new ChatStreamError('The connection was interrupted.'));
+      fixture.detectChanges();
+      type('something else');
+
+      element.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+      fixture.detectChanges();
+
+      expect(send).toHaveBeenLastCalledWith('conv-1', 'What was the profit?');
+      expect(element.querySelector('[role="alert"]')).toBeNull();
+      expect(element.querySelector('[aria-busy="true"]')).not.toBeNull();
+    });
+
     it('stops the answer when another conversation is opened', async () => {
       await open();
       type('What was the margin?');

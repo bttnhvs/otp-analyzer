@@ -57,8 +57,11 @@
       [attr.maxlength]="maxLength"
       (keydown.enter)="onEnter($event)"
     ></textarea>
-    @if (sendError(); as message) {
-      <p class="message error" role="alert">{{ message }}</p>
+    @if (sendError(); as failed) {
+      <p class="message error" role="alert">
+        {{ failed.message }}
+        <button type="button" (click)="retry()">Try again</button>
+      </p>
     }
     <button type="submit" [disabled]="pending() !== null || form.invalid">
       {{ pending() ? 'Answering…' : 'Send' }}

@@ -1,0 +1,35 @@
+<aside aria-label="Conversations">
+  <button type="button" [disabled]="creating()" (click)="newConversation()">
+    {{ creating() ? 'Starting…' : 'New conversation' }}
+  </button>
+  @if (createError(); as message) {
+    <p class="message error" role="alert">{{ message }}</p>
+  }
+
+  @let conversations = store.conversations;
+  @if (conversations.error()) {
+    <p class="message error" role="alert">
+      Could not load the conversations.
+      <button type="button" (click)="conversations.reload()">Retry</button>
+    </p>
+  } @else if (conversations.isLoading() && !conversations.hasValue()) {
+    <p class="message">Loading…</p>
+  } @else if (conversations.value()?.length === 0) {
+    <p class="message">No conversations yet.</p>
+  } @else {
+    <ul>
+      @for (conversation of conversations.value(); track conversation.id) {
+        <li>
+          <a [routerLink]="conversation.id" routerLinkActive="active">
+            <span class="title">{{ conversation.title }}</span>
+            <span class="date">{{ conversation.createdAt | date: 'yyyy-MM-dd' }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</aside>
+
+<section class="main">
+  <router-outlet />
+</section>

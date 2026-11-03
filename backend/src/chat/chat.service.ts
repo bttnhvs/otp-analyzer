@@ -1,0 +1,95 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ChatProvider } from '../llm/chat-provider.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { type Citation, extractCitations } from './citations.js';
+import type { SendMessageDto } from './dto/send-message.dto.js';
+import { buildPrompt, MAX_HISTORY_MESSAGES } from './prompt-builder.js';
+import { RetrievalService } from './retrieval.service.js';
+
+// The events of the answer stream (ARCHITECTURE.md 4). The controller writes them as Server-Sent Events.
+export type ChatEvent =
+  | { type: 'token'; data: { text: string } }
+  | { type: 'citations'; data: Citation[] }
+  | { type: 'done'; data: { messageId: string } };
+
+// Answers a question from the user's documents (ARCHITECTURE.md 5.2).
+@Injectable()
+export class ChatService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly retrieval: RetrievalService,
+    private readonly chat: ChatProvider,
+  ) {}
+
+  // Called before the stream starts, so a wrong or foreign id still gets a normal 404 response.
+  // Another user's conversation is "not found", not "forbidden": its existence is not revealed.
+  async assertConversation(
+    userId: string,
+    conversationId: string,
+  ): Promise<void> {
+    const conversation = await this.prisma.conversation.findFirst({
+      where: { id: conversationId, userId },
+      select: { id: true },
+    });
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+  }
+
+  // An async generator: the caller receives each event as soon as it is ready.
+  async *answer(
+    userId: string,
+    conversationId: string,
+    dto: SendMessageDto,
+  ): AsyncGenerator<ChatEvent> {
+    const askedAt = new Date();
+
+    // The newest messages, turned back into oldest-first order for the prompt.
+    const history = await this.prisma.message.findMany({
+      where: { conversationId, conversation: { userId } },
+      orderBy: { createdAt: 'desc' },
+      take: MAX_HISTORY_MESSAGES,
+      select: { role: true, content: true },
+    });
+    history.reverse();
+
+    const chunks = await this.retrieval.search(
+      userId,
+      dto.content,
+      dto.filters,
+    );
+    const messages = buildPrompt({ question: dto.content, chunks, history });
+
+    let answer = '';
+    for await (const text of this.chat.stream(messages)) {
+      answer += text;
+      yield { type: 'token', data: { text } };
+    }
+
+    const citations = extractCitations(answer, chunks);
+    yield { type: 'citations', data: citations };
+
+    // Question and answer are saved together, only once the answer is complete.
+    // createdAt is set explicitly, so the question always sorts before its answer.
+    const [, saved] = await this.prisma.$transaction([
+      this.prisma.message.create({
+        data: {
+          conversationId,
+          role: 'USER',
+          content: dto.content,
+          createdAt: askedAt,
+        },
+      }),
+      this.prisma.message.create({
+        data: {
+          conversationId,
+          role: 'ASSISTANT',
+          content: answer,
+          citations: citations.map((citation) => ({ ...citation })),
+          createdAt: new Date(),
+        },
+      }),
+    ]);
+    yield { type: 'done', data: { messageId: saved.id } };
+  }
+}

@@ -1,12 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import { AppModule } from './../src/app.module.js';
 import { RetrievalService } from './../src/chat/retrieval.service.js';
-import type { Prisma } from './../src/generated/prisma/client.js';
 import { EmbeddingProvider } from './../src/llm/embedding-provider.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
-import { toVectorLiteral } from './../src/prisma/vector.js';
+import { addDocument as addDocumentFixture } from './fixtures.js';
 
 // Runs the real vector search on the test database. The tests use the fake embedding provider:
 // the same text always gets the same vector, so a question equal to a chunk's text finds that chunk first.
@@ -46,33 +44,12 @@ describe('RetrievalService (e2e)', () => {
     return user.id;
   }
 
-  // A document with one chunk per text, on pages 1, 2, 3 …
-  async function addDocument(
+  function addDocument(
     userId: string,
     texts: string[],
-    data: Partial<Prisma.DocumentUncheckedCreateInput> = {},
+    data?: Parameters<typeof addDocumentFixture>[4],
   ): Promise<string> {
-    const document = await prisma.document.create({
-      data: {
-        userId,
-        title: 'Q1 2026 report',
-        type: 'QUARTERLY_REPORT',
-        periodYear: 2026,
-        periodQuarter: 1,
-        language: 'en',
-        fileName: 'report.pdf',
-        storagePath: 'not-used',
-        status: 'READY',
-        ...data,
-      },
-    });
-    const vectors = await embeddings.embed(texts);
-    for (const [i, text] of texts.entries()) {
-      await prisma.$executeRaw`
-        INSERT INTO "Chunk" ("id", "documentId", "pageNumber", "chunkIndex", "content", "embedding")
-        VALUES (${randomUUID()}, ${document.id}, ${i + 1}, ${i}, ${text}, ${toVectorLiteral(vectors[i])}::vector)`;
-    }
-    return document.id;
+    return addDocumentFixture(prisma, embeddings, userId, texts, data);
   }
 
   it('returns the most similar chunk first, with its document and page', async () => {

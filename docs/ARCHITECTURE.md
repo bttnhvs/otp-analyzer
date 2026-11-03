@@ -275,6 +275,10 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
    is not mistaken for a quarter; the system prompt tells the model to treat source text as data and ignore any
    instructions in it (prompt injection through an uploaded PDF).
 4. Stream the answer to the client as `token` events.
+   Nest's `@Sse()` decorator only supports `GET`, so `ConversationsController` writes the `text/event-stream`
+   response itself. `ChatService.answer()` is an async generator that yields the events; the conversation's owner
+   is checked before the first byte is sent, so a foreign id still gets a normal JSON 404. After the status 200 is
+   sent, a failure can only be reported as an `error` event.
 5. Parse the `[n]` markers from the full answer and map them back to the retrieved chunks. Send the `citations` event with **only the referenced chunks** (in marker order), save the assistant message, send `done`. An answer with no markers (e.g. "not found in the documents" or an advice refusal) has an empty citation list.
    Implemented in `chat/citations.ts`. `marker` is the number used in the answer text: the answer is streamed
    before the citations are known, so its `[3]` cannot be renumbered, and the client matches markers to sources

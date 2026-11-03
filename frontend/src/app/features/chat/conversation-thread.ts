@@ -4,24 +4,40 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ConversationsApi } from '../../core/api/conversations';
+import type { Subscription } from 'rxjs';
+import { ChatStreamApi, ChatStreamError } from '../../core/api/chat-stream';
+import { ConversationsApi, type CitationDto, type MessageDto } from '../../core/api/conversations';
 import { ChatStore } from './chat-store';
 
-// One conversation with its messages. Route: /chat/:id
+// Same limit as the backend's SendMessageDto.
+export const MAX_QUESTION_LENGTH = 2000;
+
+// The question being answered and what has arrived of the answer so far.
+interface PendingAnswer {
+  question: string;
+  answer: string;
+  citations: CitationDto[];
+}
+
+// One conversation with its messages and a box to ask the next question. Route: /chat/:id
 @Component({
   selector: 'app-conversation-thread',
+  imports: [ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conversation-thread.html',
   styleUrl: './conversation-thread.scss',
 })
 export class ConversationThread {
   private readonly api = inject(ConversationsApi);
+  private readonly chatStream = inject(ChatStreamApi);
   private readonly store = inject(ChatStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -39,8 +55,99 @@ export class ConversationThread {
     return error instanceof HttpErrorResponse && error.status === 404;
   });
 
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    question: ['', [Validators.required, Validators.maxLength(MAX_QUESTION_LENGTH)]],
+  });
+  protected readonly maxLength = MAX_QUESTION_LENGTH;
+  protected readonly pending = signal<PendingAnswer | null>(null);
+  protected readonly sendError = signal<string | null>(null);
+  private answerSubscription?: Subscription;
+
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal<string | null>(null);
+
+  constructor() {
+    // Opening another conversation, or leaving the page, stops the answer in progress.
+    // The backend then aborts the model call and saves nothing.
+    effect((onCleanup) => {
+      this.id();
+      onCleanup(() => {
+        this.stopAnswer();
+        this.sendError.set(null);
+      });
+    });
+  }
+
+  protected send(): void {
+    const question = this.form.controls.question.value.trim();
+    if (!question || this.form.invalid || this.pending()) {
+      return;
+    }
+    this.form.reset();
+    this.sendError.set(null);
+    this.pending.set({ question, answer: '', citations: [] });
+
+    this.answerSubscription = this.chatStream.send(this.id(), question).subscribe({
+      next: (event) => {
+        switch (event.type) {
+          case 'token':
+            this.pending.update((p) => p && { ...p, answer: p.answer + event.text });
+            break;
+          case 'citations':
+            this.pending.update((p) => p && { ...p, citations: event.citations });
+            break;
+          case 'done':
+            // The backend has saved both messages: show them as part of the thread.
+            this.addToThread(this.pending()!, event.messageId);
+            break;
+        }
+      },
+      error: (error: unknown) => {
+        this.pending.set(null);
+        // Give the question back, so it can be sent again.
+        this.form.setValue({ question });
+        this.sendError.set(
+          error instanceof ChatStreamError
+            ? error.message
+            : 'The answer could not be generated. Please try again.',
+        );
+      },
+      complete: () => this.pending.set(null),
+    });
+  }
+
+  // Enter sends, Shift+Enter starts a new line.
+  protected onEnter(event: Event): void {
+    if (!(event as KeyboardEvent).shiftKey) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
+  // Appends the saved messages locally instead of loading the whole conversation again.
+  // The question's id is not sent back; a local one is enough to track it in the list.
+  private addToThread({ question, answer, citations }: PendingAnswer, answerId: string): void {
+    const now = new Date().toISOString();
+    const messages: MessageDto[] = [
+      {
+        id: `${answerId}-question`,
+        role: 'USER',
+        content: question,
+        citations: null,
+        createdAt: now,
+      },
+      { id: answerId, role: 'ASSISTANT', content: answer, citations, createdAt: now },
+    ];
+    this.conversation.update(
+      (current) => current && { ...current, messages: [...current.messages, ...messages] },
+    );
+  }
+
+  private stopAnswer(): void {
+    this.answerSubscription?.unsubscribe();
+    this.answerSubscription = undefined;
+    this.pending.set(null);
+  }
 
   protected deleteConversation(): void {
     const title = this.conversation.value()?.title ?? 'this conversation';

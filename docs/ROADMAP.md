@@ -69,7 +69,7 @@ Tick items off as they are completed.
 - [x] Client disconnect aborts the LLM call; question and answer are saved together only when the answer completes
 - [x] Citation markers (`[n]`) in answers mapped back to chunks; only referenced chunks are cited; unit tests
 - [x] Conversation CRUD endpoints
-- [ ] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
+- [x] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
 - [ ] Frontend: citations under each answer; click opens the PDF at the page
 - [ ] Frontend: error and retry states
 - [ ] Tests: answer-not-found case, investment-advice refusal, user scoping

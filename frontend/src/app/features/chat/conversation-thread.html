@@ -16,7 +16,7 @@
     <p class="message error" role="alert">{{ message }}</p>
   }
 
-  @if (current.messages.length === 0) {
+  @if (current.messages.length === 0 && !pending()) {
     <p class="message">No questions yet. Ask something about your documents.</p>
   } @else {
     <ol class="messages">
@@ -26,8 +26,36 @@
           {{ message.content }}
         </li>
       }
+      @if (pending(); as p) {
+        <li class="question">
+          <span class="visually-hidden">You:</span>
+          {{ p.question }}
+        </li>
+        <li class="answer" aria-busy="true">
+          <span class="visually-hidden">Assistant:</span>
+          {{ p.answer || 'Thinking…' }}
+        </li>
+      }
     </ol>
   }
+
+  <form class="composer" [formGroup]="form" (ngSubmit)="send()">
+    <label class="visually-hidden" for="question">Your question</label>
+    <textarea
+      id="question"
+      rows="3"
+      placeholder="Ask about your documents…"
+      formControlName="question"
+      [attr.maxlength]="maxLength"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+    @if (sendError(); as message) {
+      <p class="message error" role="alert">{{ message }}</p>
+    }
+    <button type="submit" [disabled]="pending() !== null || form.invalid">
+      {{ pending() ? 'Answering…' : 'Send' }}
+    </button>
+  </form>
 } @else {
   <p class="message">Loading…</p>
 }

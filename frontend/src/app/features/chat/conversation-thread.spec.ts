@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import type { ConversationDetailDto } from '../../core/api/conversations';
+import { Subject } from 'rxjs';
+import { ChatStreamApi, ChatStreamError, type ChatStreamEvent } from '../../core/api/chat-stream';
+import type { CitationDto, ConversationDetailDto } from '../../core/api/conversations';
 import { ConversationThread } from './conversation-thread';
 
 const conversation: ConversationDetailDto = {
@@ -31,11 +33,23 @@ describe('ConversationThread', () => {
   let httpTesting: HttpTestingController;
   let fixture: ComponentFixture<ConversationThread>;
   let element: HTMLElement;
+  // Each send() gets a fresh stream that the test pushes events into.
+  let stream: Subject<ChatStreamEvent>;
+  let send: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    send = vi.fn(() => {
+      stream = new Subject<ChatStreamEvent>();
+      return stream;
+    });
     TestBed.configureTestingModule({
       imports: [ConversationThread],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ChatStreamApi, useValue: { send } },
+      ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ConversationThread);
@@ -126,4 +140,129 @@ describe('ConversationThread', () => {
       expect(element.querySelector('[role="alert"]')!.textContent).toContain('Could not delete');
     });
   });
+
+  describe('asking a question', () => {
+    const citation: CitationDto = {
+      marker: 1,
+      documentId: 'doc-1',
+      title: 'Q1 2026 report',
+      periodYear: 2026,
+      periodQuarter: 1,
+      pageNumber: 4,
+      snippet: 'Net interest margin was 4.1%',
+    };
+
+    function textarea() {
+      return element.querySelector('textarea')!;
+    }
+
+    function type(text: string) {
+      textarea().value = text;
+      textarea().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    function pressEnter(shiftKey = false) {
+      textarea().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey }));
+      fixture.detectChanges();
+    }
+
+    function emit(event: ChatStreamEvent) {
+      stream.next(event);
+      fixture.detectChanges();
+    }
+
+    function items() {
+      return [...element.querySelectorAll('.messages li')].map((item) => item.textContent!.trim());
+    }
+
+    it('shows the answer as it streams, then keeps it in the thread', async () => {
+      await open({ ...conversation, messages: [] });
+
+      type('  What was the profit?  ');
+      // jsdom cannot submit a form from a button click, so submit the form directly.
+      element.querySelector('form')!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(send).toHaveBeenCalledWith('conv-1', 'What was the profit?');
+      expect(textarea().value).toBe('');
+      expect(element.querySelector<HTMLButtonElement>('form button')!.disabled).toBe(true);
+      expect(items().map(squash)).toEqual(['You: What was the profit?', 'Assistant: Thinking…']);
+
+      emit({ type: 'token', text: 'Profit was ' });
+      emit({ type: 'token', text: 'HUF 300 billion [1].' });
+      expect(element.querySelector('[aria-busy="true"]')!.textContent).toContain(
+        'Profit was HUF 300 billion [1].',
+      );
+
+      emit({ type: 'citations', citations: [citation] });
+      emit({ type: 'done', messageId: 'msg-9' });
+      stream.complete();
+      fixture.detectChanges();
+
+      expect(element.querySelector('[aria-busy]')).toBeNull();
+      expect(items().map(squash)).toEqual([
+        'You: What was the profit?',
+        'Assistant: Profit was HUF 300 billion [1].',
+      ]);
+      expect(element.querySelector<HTMLButtonElement>('form button')!.textContent).toContain(
+        'Send',
+      );
+    });
+
+    it('sends with Enter but not with Shift+Enter', async () => {
+      await open();
+      type('What was the margin?');
+
+      pressEnter(true);
+      expect(send).not.toHaveBeenCalled();
+
+      pressEnter();
+      expect(send).toHaveBeenCalledWith('conv-1', 'What was the margin?');
+    });
+
+    it('does not send an empty question', async () => {
+      await open();
+      type('   ');
+
+      pressEnter();
+
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('shows the error and gives the question back when the answer fails', async () => {
+      await open({ ...conversation, messages: [] });
+      type('What was the profit?');
+      pressEnter();
+      emit({ type: 'token', text: 'Profit' });
+
+      stream.error(new ChatStreamError('The answer could not be generated. Please try again.'));
+      fixture.detectChanges();
+
+      expect(element.querySelector('[role="alert"]')!.textContent).toContain(
+        'could not be generated',
+      );
+      expect(element.querySelector('.messages')).toBeNull();
+      expect(textarea().value).toBe('What was the profit?');
+    });
+
+    it('stops the answer when another conversation is opened', async () => {
+      await open();
+      type('What was the margin?');
+      pressEnter();
+      expect(stream.observed).toBe(true);
+
+      fixture.componentRef.setInput('id', 'conv-2');
+      fixture.detectChanges();
+
+      // Unsubscribing aborts the request (see ChatStreamApi).
+      expect(stream.observed).toBe(false);
+      httpTesting.expectOne('/api/conversations/conv-2');
+    });
+  });
 });
+
+// Collapses the whitespace that the template's line breaks leave in textContent.
+function squash(text: string): string {
+  return text.replace(/\s+/g, ' ');
+}

@@ -70,7 +70,7 @@ Tick items off as they are completed.
 - [x] Citation markers (`[n]`) in answers mapped back to chunks; only referenced chunks are cited; unit tests
 - [x] Conversation CRUD endpoints
 - [x] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
-- [ ] Frontend: citations under each answer; click opens the PDF at the page
+- [x] Frontend: citations under each answer; click opens the PDF at the page
 - [ ] Frontend: error and retry states
 - [ ] Tests: answer-not-found case, investment-advice refusal, user scoping
 - [ ] Per-user daily message limit (counted from `UsageEvent`)

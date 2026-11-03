@@ -24,6 +24,11 @@
         <li [class]="message.role === 'USER' ? 'question' : 'answer'">
           <span class="visually-hidden">{{ message.role === 'USER' ? 'You:' : 'Assistant:' }}</span>
           {{ message.content }}
+          @if (message.citations; as citations) {
+            @if (citations.length > 0) {
+              <app-citation-list [citations]="citations" />
+            }
+          }
         </li>
       }
       @if (pending(); as p) {
@@ -34,6 +39,9 @@
         <li class="answer" aria-busy="true">
           <span class="visually-hidden">Assistant:</span>
           {{ p.answer || 'Thinking…' }}
+          @if (p.citations.length > 0) {
+            <app-citation-list [citations]="p.citations" />
+          }
         </li>
       }
     </ol>

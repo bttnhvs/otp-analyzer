@@ -16,6 +16,7 @@ import type { Subscription } from 'rxjs';
 import { ChatStreamApi, ChatStreamError } from '../../core/api/chat-stream';
 import { ConversationsApi, type CitationDto, type MessageDto } from '../../core/api/conversations';
 import { ChatStore } from './chat-store';
+import { CitationList } from './citation-list';
 
 // Same limit as the backend's SendMessageDto.
 export const MAX_QUESTION_LENGTH = 2000;
@@ -30,7 +31,7 @@ interface PendingAnswer {
 // One conversation with its messages and a box to ask the next question. Route: /chat/:id
 @Component({
   selector: 'app-conversation-thread',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CitationList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conversation-thread.html',
   styleUrl: './conversation-thread.scss',

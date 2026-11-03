@@ -79,6 +79,24 @@ describe('ConversationThread', () => {
     expect(items[1].textContent).toContain('It was 4.1% in 2026 Q1 [1].');
   });
 
+  it('shows the sources under an answer that has citations', async () => {
+    const citation: CitationDto = {
+      marker: 1,
+      documentId: 'doc-1',
+      title: 'Q1 2026 report',
+      periodYear: 2026,
+      periodQuarter: 1,
+      pageNumber: 4,
+      snippet: 'Net interest margin was 4.1%',
+    };
+    const [question, answer] = conversation.messages;
+    await open({ ...conversation, messages: [question, { ...answer, citations: [citation] }] });
+
+    const lists = element.querySelectorAll('app-citation-list');
+    expect(lists).toHaveLength(1);
+    expect(lists[0].closest('li')!.className).toBe('answer');
+  });
+
   it('invites a first question in an empty conversation', async () => {
     await open({ ...conversation, messages: [] });
 
@@ -201,10 +219,13 @@ describe('ConversationThread', () => {
       fixture.detectChanges();
 
       expect(element.querySelector('[aria-busy]')).toBeNull();
-      expect(items().map(squash)).toEqual([
-        'You: What was the profit?',
-        'Assistant: Profit was HUF 300 billion [1].',
-      ]);
+      const [question, answer] = element.querySelectorAll('.messages li');
+      expect(squash(question.textContent!).trim()).toBe('You: What was the profit?');
+      expect(answer.textContent).toContain('Profit was HUF 300 billion [1].');
+      // The sources stay under the saved answer.
+      expect(answer.querySelector('app-citation-list a')!.getAttribute('href')).toBe(
+        '/documents/doc-1?page=4',
+      );
       expect(element.querySelector<HTMLButtonElement>('form button')!.textContent).toContain(
         'Send',
       );

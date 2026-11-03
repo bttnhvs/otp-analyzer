@@ -52,6 +52,11 @@ class EnvironmentVariables {
   @Min(1)
   DAILY_UPLOAD_LIMIT: number = 10;
 
+  // Questions per user per 24 hours; each one is a paid model call.
+  @IsInt()
+  @Min(1)
+  DAILY_MESSAGE_LIMIT: number = 50;
+
   // 'fake' needs no API key: a fixed test answer, for tests and for running the app offline.
   @IsIn(['openai', 'fake'])
   LLM_PROVIDER: 'openai' | 'fake' = 'fake';

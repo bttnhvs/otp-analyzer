@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ChatProvider } from '../llm/chat-provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { UsageService } from '../users/usage.service.js';
 import { type Citation, extractCitations } from './citations.js';
 import type { SendMessageDto } from './dto/send-message.dto.js';
 import { buildPrompt, MAX_HISTORY_MESSAGES } from './prompt-builder.js';
@@ -19,14 +21,13 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly retrieval: RetrievalService,
     private readonly chat: ChatProvider,
+    private readonly usage: UsageService,
+    private readonly config: ConfigService,
   ) {}
 
-  // Called before the stream starts, so a wrong or foreign id still gets a normal 404 response.
-  // Another user's conversation is "not found", not "forbidden": its existence is not revealed.
-  async assertConversation(
-    userId: string,
-    conversationId: string,
-  ): Promise<void> {
+  // Called before the stream starts, so these errors still get a normal JSON response:
+  // 404 for a wrong or foreign id (its existence is not revealed), 429 at the daily message limit.
+  async assertCanAnswer(userId: string, conversationId: string): Promise<void> {
     const conversation = await this.prisma.conversation.findFirst({
       where: { id: conversationId, userId },
       select: { id: true },
@@ -34,6 +35,12 @@ export class ChatService {
     if (!conversation) {
       throw new NotFoundException('Conversation not found');
     }
+    // Counted when the answer starts, even if it later fails or is aborted: the model call is paid for anyway.
+    await this.usage.consume(
+      userId,
+      'CHAT_MESSAGE',
+      this.config.getOrThrow<number>('DAILY_MESSAGE_LIMIT'),
+    );
   }
 
   // An async generator: the caller receives each event as soon as it is ready.

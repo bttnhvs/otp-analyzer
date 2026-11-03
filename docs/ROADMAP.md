@@ -73,7 +73,7 @@ Tick items off as they are completed.
 - [x] Frontend: citations under each answer; click opens the PDF at the page
 - [x] Frontend: error and retry states
 - [ ] Tests: answer-not-found case, investment-advice refusal, user scoping
-- [ ] Per-user daily message limit (counted from `UsageEvent`)
+- [x] Per-user daily message limit (counted from `UsageEvent`)
 
 **Done when:** a question about a loaded report gets a streamed answer with working page citations.
 

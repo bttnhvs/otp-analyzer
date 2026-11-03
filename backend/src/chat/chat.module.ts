@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { LlmModule } from '../llm/llm.module.js';
+import { UsersModule } from '../users/users.module.js';
 import { ChatService } from './chat.service.js';
 import { ConversationsController } from './conversations.controller.js';
 import { ConversationsService } from './conversations.service.js';
@@ -7,7 +8,7 @@ import { RetrievalService } from './retrieval.service.js';
 
 // Conversations, retrieval, prompt building and streaming answers (ARCHITECTURE.md 2).
 @Module({
-  imports: [LlmModule],
+  imports: [LlmModule, UsersModule],
   controllers: [ConversationsController],
   providers: [ChatService, ConversationsService, RetrievalService],
 })

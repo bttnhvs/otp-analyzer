@@ -67,7 +67,7 @@ export class ConversationsController {
     @Body() dto: SendMessageDto,
     @Res() res: Response,
   ): Promise<void> {
-    await this.chat.assertConversation(user.id, id);
+    await this.chat.assertCanAnswer(user.id, id);
 
     // 'close' fires when the connection ends. Before res.end() that means the client left
     // (closed the tab, navigated away), so the model call is aborted and nothing is saved.

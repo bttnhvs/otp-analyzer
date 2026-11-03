@@ -18,6 +18,7 @@ export default defineConfig({
       // Small limit, so the "file too large" case does not need a 50 MB test file.
       MAX_UPLOAD_MB: '1',
       DAILY_UPLOAD_LIMIT: '2',
+      DAILY_MESSAGE_LIMIT: '3',
     },
   },
 });

@@ -188,6 +188,26 @@ describe('Chat (e2e)', () => {
       }).expect(400);
     });
 
+    it('stops at the daily message limit, even after a conversation is deleted', async () => {
+      // DAILY_MESSAGE_LIMIT is 3 in the e2e config.
+      await sendMessage(conversationId, { content: 'First?' }).expect(200);
+      await sendMessage(conversationId, { content: 'Second?' }).expect(200);
+      await api('delete', `/conversations/${conversationId}`).expect(204);
+      const another = await createConversation();
+      await sendMessage(another, { content: 'Third?' }).expect(200);
+
+      const res = await sendMessage(another, { content: 'Fourth?' }).expect(
+        429,
+      );
+
+      // A normal JSON error, not an event stream: the limit is checked before the stream starts.
+      expect(res.headers['content-type']).toContain('application/json');
+      expect(res.body.message).toContain('Daily limit reached');
+      expect(
+        await prisma.message.count({ where: { content: 'Fourth?' } }),
+      ).toBe(0);
+    });
+
     it('requires a token', async () => {
       await request(app.getHttpServer())
         .post(`/api/conversations/${conversationId}/messages`)

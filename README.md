@@ -70,12 +70,17 @@ are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 | -------------------- | ------------------ | --------------- |
 | `npm test`           | unit tests         | component tests |
 | `npm run test:e2e`   | API e2e tests (\*) | –               |
+| `npm run test:llm`   | live LLM tests (†) | –               |
 | `npm run lint`       | oxlint             | angular-eslint  |
 | `npm run lint:types` | type-aware oxlint  | –               |
 | `npm run format`     | Prettier           | Prettier        |
 
 (\*) The e2e tests need the database running. They use a separate `otp_analyzer_test` database, created and
 migrated automatically, so they never touch your dev data.
+
+(†) The live tests ask the real chat model a few questions (grounded answer, "not found", investment-advice
+refusal in English and Hungarian), so each run costs a few cents. They skip themselves unless `LLM_PROVIDER=openai`.
+The other tests use fake models and check the prompt and the handling of the answers instead.
 
 ## Documentation
 

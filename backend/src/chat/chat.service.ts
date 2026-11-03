@@ -37,10 +37,12 @@ export class ChatService {
   }
 
   // An async generator: the caller receives each event as soon as it is ready.
+  // Aborting the signal (the client disconnected) stops the model call and skips saving.
   async *answer(
     userId: string,
     conversationId: string,
     dto: SendMessageDto,
+    signal?: AbortSignal,
   ): AsyncGenerator<ChatEvent> {
     const askedAt = new Date();
 
@@ -61,7 +63,7 @@ export class ChatService {
     const messages = buildPrompt({ question: dto.content, chunks, history });
 
     let answer = '';
-    for await (const text of this.chat.stream(messages)) {
+    for await (const text of this.chat.stream(messages, signal)) {
       answer += text;
       yield { type: 'token', data: { text } };
     }
@@ -69,6 +71,8 @@ export class ChatService {
     const citations = extractCitations(answer, chunks);
     yield { type: 'citations', data: citations };
 
+    // A provider may finish its last piece after the abort; never save a pair nobody received.
+    signal?.throwIfAborted();
     // Question and answer are saved together, only once the answer is complete.
     // createdAt is set explicitly, so the question always sorts before its answer.
     const [, saved] = await this.prisma.$transaction([

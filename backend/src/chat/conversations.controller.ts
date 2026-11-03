@@ -33,16 +33,35 @@ export class ConversationsController {
   ): Promise<void> {
     await this.chat.assertConversation(user.id, id);
 
+    // 'close' fires when the connection ends. Before res.end() that means the client left
+    // (closed the tab, navigated away), so the model call is aborted and nothing is saved.
+    const disconnect = new AbortController();
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        disconnect.abort();
+      }
+    });
+
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
     try {
-      for await (const event of this.chat.answer(user.id, id, dto)) {
+      for await (const event of this.chat.answer(
+        user.id,
+        id,
+        dto,
+        disconnect.signal,
+      )) {
         writeEvent(res, event.type, event.data);
       }
     } catch (error) {
+      if (disconnect.signal.aborted) {
+        // Expected: nobody is listening any more, so there is nothing to report.
+        this.logger.log(`Client left conversation ${id}; answer aborted`);
+        return;
+      }
       // The 200 status is already sent, so the error can only travel as an event.
       this.logger.error(
         `Answering in conversation ${id} failed`,

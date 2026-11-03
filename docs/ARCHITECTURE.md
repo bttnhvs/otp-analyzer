@@ -292,6 +292,10 @@ its previous consistent state, with no question left without an answer. The fron
 input after an error, so retry simply sends it again. The `UsageEvent` for the message is still recorded when the
 request starts, because the cost has already been spent.
 
+Implementation: `ConversationsController` aborts an `AbortController` when the response closes before
+`res.end()`; `ChatService.answer()` passes its signal to `ChatProvider.stream()` (which passes it to `fetch`) and
+calls `signal.throwIfAborted()` once more right before saving.
+
 Known limitation: if the same report is uploaded in two languages, retrieval can return near-duplicate chunks.
 This is accepted for the MVP; hybrid search and reranking in v2 can address it.
 

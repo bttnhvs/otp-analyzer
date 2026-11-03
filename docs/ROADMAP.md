@@ -66,7 +66,7 @@ Tick items off as they are completed.
 - [x] `ChatProvider` interface, one real implementation, one fake
 - [x] System prompt implementing the product rules (grounded, cited, no advice, period shown)
 - [x] `POST /conversations/:id/messages` with SSE streaming and the `citations` event
-- [ ] Client disconnect aborts the LLM call; question and answer are saved together only when the answer completes
+- [x] Client disconnect aborts the LLM call; question and answer are saved together only when the answer completes
 - [x] Citation markers (`[n]`) in answers mapped back to chunks; only referenced chunks are cited; unit tests
 - [ ] Conversation CRUD endpoints
 - [ ] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)

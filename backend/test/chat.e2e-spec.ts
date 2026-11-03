@@ -52,7 +52,7 @@ describe('Chat (e2e)', () => {
     // Deleting the users also deletes their documents, chunks and conversations (onDelete: Cascade).
     await prisma.user.deleteMany();
     ({ token, userId } = await register('anna@example.com'));
-    conversationId = await createConversation(userId);
+    conversationId = await createConversation();
   });
 
   afterAll(async () => {
@@ -70,12 +70,22 @@ describe('Chat (e2e)', () => {
     };
   }
 
-  // Conversation endpoints come in a later step; until then tests create the row directly.
-  async function createConversation(ownerId: string): Promise<string> {
-    const conversation = await prisma.conversation.create({
-      data: { userId: ownerId, title: 'Test conversation' },
-    });
-    return conversation.id;
+  async function createConversation(
+    bearer = token,
+    title?: string,
+  ): Promise<string> {
+    const { body } = await request(app.getHttpServer())
+      .post('/api/conversations')
+      .set('Authorization', `Bearer ${bearer}`)
+      .send(title === undefined ? {} : { title })
+      .expect(201);
+    return body.id as string;
+  }
+
+  function api(method: 'get' | 'delete', path: string, bearer = token) {
+    return request(app.getHttpServer())
+      [method](`/api${path}`)
+      .set('Authorization', `Bearer ${bearer}`);
   }
 
   function sendMessage(id: string, body: object, bearer = token) {
@@ -164,7 +174,7 @@ describe('Chat (e2e)', () => {
 
     it("does not answer in another user's conversation", async () => {
       const bob = await register('bob@example.com');
-      const bobsConversation = await createConversation(bob.userId);
+      const bobsConversation = await createConversation(bob.token);
 
       await sendMessage(bobsConversation, { content: 'Hello?' }).expect(404);
       expect(await prisma.message.count()).toBe(0);
@@ -183,6 +193,105 @@ describe('Chat (e2e)', () => {
         .post(`/api/conversations/${conversationId}/messages`)
         .send({ content: 'Hello?' })
         .expect(401);
+    });
+  });
+
+  describe('conversations', () => {
+    it('creates a conversation with a default or given title', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/conversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Margins' })
+        .expect(201);
+
+      expect(res.body).toEqual({
+        id: expect.any(String),
+        title: 'Margins',
+        createdAt: expect.any(String),
+      });
+      const { body } = await api(
+        'get',
+        `/conversations/${conversationId}`,
+      ).expect(200);
+      expect(body.title).toBe('New conversation');
+    });
+
+    it("lists only the user's own conversations, newest first", async () => {
+      // Two rows created within the same millisecond would have no defined order, so make one older.
+      await prisma.conversation.update({
+        where: { id: conversationId },
+        data: { createdAt: new Date('2026-01-01') },
+      });
+      const newer = await createConversation(token, 'Newer');
+      const bob = await register('bob@example.com');
+      await createConversation(bob.token, "Bob's");
+
+      const { body } = await api('get', '/conversations').expect(200);
+
+      expect(body.map((c: { id: string }) => c.id)).toEqual([
+        newer,
+        conversationId,
+      ]);
+      expect(body[0]).not.toHaveProperty('userId');
+    });
+
+    it('returns a conversation with its messages in order', async () => {
+      await addDocument(prisma, embeddings, userId, [
+        'Dividend per share was HUF 371',
+      ]);
+      await sendMessage(conversationId, {
+        content: 'What was the dividend?',
+      }).expect(200);
+
+      const { body } = await api(
+        'get',
+        `/conversations/${conversationId}`,
+      ).expect(200);
+
+      expect(body.messages).toEqual([
+        {
+          id: expect.any(String),
+          role: 'USER',
+          content: 'What was the dividend?',
+          citations: null,
+          createdAt: expect.any(String),
+        },
+        expect.objectContaining({
+          role: 'ASSISTANT',
+          content: FAKE_ANSWER,
+          citations: [expect.objectContaining({ marker: 1 })],
+        }),
+      ]);
+    });
+
+    it('deletes a conversation with its messages', async () => {
+      await sendMessage(conversationId, { content: 'Hello?' }).expect(200);
+
+      await api('delete', `/conversations/${conversationId}`).expect(204);
+
+      await api('get', `/conversations/${conversationId}`).expect(404);
+      expect(await prisma.message.count()).toBe(0);
+    });
+
+    it("cannot read or delete another user's conversation", async () => {
+      const bob = await register('bob@example.com');
+
+      await api('get', `/conversations/${conversationId}`, bob.token).expect(
+        404,
+      );
+      await api('delete', `/conversations/${conversationId}`, bob.token).expect(
+        404,
+      );
+      expect(await prisma.conversation.count()).toBe(1);
+    });
+
+    it('rejects an empty title and a malformed id', async () => {
+      await request(app.getHttpServer())
+        .post('/api/conversations')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: '' })
+        .expect(400);
+      await api('get', '/conversations/not-a-uuid').expect(400);
     });
   });
 });

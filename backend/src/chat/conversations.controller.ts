@@ -1,6 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
   Logger,
   Param,
   ParseUUIDPipe,
@@ -10,6 +14,8 @@ import {
 import type { Response } from 'express';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
 import { ChatService } from './chat.service.js';
+import { ConversationsService } from './conversations.service.js';
+import { CreateConversationDto } from './dto/create-conversation.dto.js';
 import { SendMessageDto } from './dto/send-message.dto.js';
 
 // Shown to the user. The technical reason only goes to the server log.
@@ -20,7 +26,37 @@ const ANSWER_FAILED_MESSAGE =
 export class ConversationsController {
   private readonly logger = new Logger(ConversationsController.name);
 
-  constructor(private readonly chat: ChatService) {}
+  constructor(
+    private readonly conversations: ConversationsService,
+    private readonly chat: ChatService,
+  ) {}
+
+  @Get()
+  list(@CurrentUser() user: AuthUser) {
+    return this.conversations.list(user.id);
+  }
+
+  @Post()
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateConversationDto) {
+    return this.conversations.create(user.id, dto);
+  }
+
+  @Get(':id')
+  findOne(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.conversations.findOne(user.id, id);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.conversations.remove(user.id, id);
+  }
 
   // The answer is streamed as Server-Sent Events: "event: <type>\ndata: <json>\n\n" blocks.
   // Nest's @Sse() decorator only supports GET, so this handler writes the response itself (@Res()).

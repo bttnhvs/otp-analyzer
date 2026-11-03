@@ -68,7 +68,7 @@ Tick items off as they are completed.
 - [x] `POST /conversations/:id/messages` with SSE streaming and the `citations` event
 - [x] Client disconnect aborts the LLM call; question and answer are saved together only when the answer completes
 - [x] Citation markers (`[n]`) in answers mapped back to chunks; only referenced chunks are cited; unit tests
-- [ ] Conversation CRUD endpoints
+- [x] Conversation CRUD endpoints
 - [ ] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
 - [ ] Frontend: citations under each answer; click opens the PDF at the page
 - [ ] Frontend: error and retry states

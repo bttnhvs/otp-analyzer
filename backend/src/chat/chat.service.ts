@@ -49,7 +49,8 @@ export class ChatService {
     // The newest messages, turned back into oldest-first order for the prompt.
     const history = await this.prisma.message.findMany({
       where: { conversationId, conversation: { userId } },
-      orderBy: { createdAt: 'desc' },
+      // role breaks a tie in createdAt (see ConversationsService.findOne).
+      orderBy: [{ createdAt: 'desc' }, { role: 'desc' }],
       take: MAX_HISTORY_MESSAGES,
       select: { role: true, content: true },
     });

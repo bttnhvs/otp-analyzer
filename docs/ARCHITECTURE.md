@@ -167,8 +167,8 @@ All routes are prefixed with `/api`. All except `health`, `auth/register` and `a
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/conversations` | List |
-| POST | `/conversations` | Create, returns `{ id, title }` |
-| GET | `/conversations/:id` | Conversation with messages |
+| POST | `/conversations` | Body `{ title? }` (default "New conversation"); returns `{ id, title, createdAt }` |
+| GET | `/conversations/:id` | Conversation with messages, oldest first |
 | DELETE | `/conversations/:id` | Delete |
 | POST | `/conversations/:id/messages` | Body `{ content, filters? }`, `filters` = `{ type?, fromYear?, toYear? }` (inclusive year range); response is a Server-Sent Events stream |
 

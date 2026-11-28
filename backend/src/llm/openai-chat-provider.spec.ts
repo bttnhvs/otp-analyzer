@@ -2,6 +2,7 @@ import { OpenAiChatProvider } from './openai-chat-provider.js';
 
 describe('OpenAiChatProvider', () => {
   const provider = new OpenAiChatProvider({
+    baseUrl: 'https://api.openai.com/v1',
     apiKey: 'test-key',
     model: 'gpt-5-mini',
   });
@@ -39,6 +40,21 @@ describe('OpenAiChatProvider', () => {
     for await (const piece of stream) pieces.push(piece);
     return pieces;
   }
+
+  it('calls a compatible API at the configured base URL', async () => {
+    const gemini = new OpenAiChatProvider({
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      apiKey: 'test-key',
+      model: 'gemini-flash',
+    });
+    respondWithStream(['data: [DONE]\n\n']);
+
+    await collect(gemini.stream(messages));
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+    );
+  });
 
   it('sends the model and messages with stream: true', async () => {
     respondWithStream(['data: [DONE]\n\n']);

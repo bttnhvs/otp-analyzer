@@ -61,6 +61,11 @@ AI providers: without further setup the backend uses fake providers (no API key,
 meaningful and every chat answer is the same test text. For real results set `EMBEDDING_PROVIDER=openai`,
 `EMBEDDING_API_KEY`, `LLM_PROVIDER=openai` and `LLM_API_KEY` in `backend/.env` (the two keys can be the same).
 
+Free alternative for the chat model: Google Gemini's OpenAI-compatible API. Get a key in
+[Google AI Studio](https://aistudio.google.com), then set `LLM_PROVIDER=openai` (the value means "OpenAI-compatible
+API"), `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_API_KEY` to the Gemini key and
+`LLM_CHAT_MODEL` to a Gemini model name from AI Studio.
+
 Open http://localhost:4200 and register an account. The home page shows the backend health status; uploaded PDFs
 are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 

@@ -29,6 +29,7 @@ export function createEmbeddingProvider(
 export function createChatProvider(config: ConfigService): ChatProvider {
   if (config.getOrThrow<string>('LLM_PROVIDER') === 'openai') {
     return new OpenAiChatProvider({
+      baseUrl: config.getOrThrow<string>('LLM_BASE_URL'),
       apiKey: config.getOrThrow<string>('LLM_API_KEY'),
       model: config.getOrThrow<string>('LLM_CHAT_MODEL'),
     });

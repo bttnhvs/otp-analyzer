@@ -71,6 +71,14 @@ class EnvironmentVariables {
   @MinLength(1)
   LLM_CHAT_MODEL: string = 'gpt-5-mini';
 
+  // An OpenAI-compatible API. For Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai
+  @IsUrl({
+    protocols: ['https', 'http'],
+    require_protocol: true,
+    require_tld: false,
+  })
+  LLM_BASE_URL: string = 'https://api.openai.com/v1';
+
   // 'fake' needs no API key: deterministic vectors for tests and for running the app offline.
   @IsIn(['openai', 'fake'])
   EMBEDDING_PROVIDER: 'openai' | 'fake' = 'fake';

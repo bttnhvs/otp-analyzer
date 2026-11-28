@@ -44,6 +44,7 @@ describe('createChatProvider', () => {
     const provider = createChatProvider(
       configWith({
         LLM_PROVIDER: 'openai',
+        LLM_BASE_URL: 'https://api.openai.com/v1',
         LLM_API_KEY: 'key',
         LLM_CHAT_MODEL: 'gpt-5-mini',
       }),

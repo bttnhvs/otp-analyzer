@@ -1,6 +1,8 @@
 import { type ChatMessage, ChatProvider } from './chat-provider.js';
 
 export interface OpenAiChatOptions {
+  // e.g. 'https://api.openai.com/v1'. Any service with an OpenAI-compatible Chat Completions API works.
+  baseUrl: string;
   apiKey: string;
   model: string;
 }
@@ -10,11 +12,10 @@ interface ChatCompletionChunk {
   choices: { delta: { content?: string | null } }[];
 }
 
-const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 // Time allowed until the response starts. Generating the answer itself can take longer.
 const CONNECT_TIMEOUT_MS = 30_000;
 
-// Calls the OpenAI Chat Completions REST endpoint with fetch and stream: true, like the
+// Calls the OpenAI Chat Completions REST endpoint (or a compatible one, e.g. Google Gemini's) with fetch and stream: true, like the
 // embedding provider (no SDK). The response is Server-Sent Events: lines of "data: {json}",
 // separated by blank lines, ending with "data: [DONE]".
 export class OpenAiChatProvider extends ChatProvider {
@@ -27,7 +28,9 @@ export class OpenAiChatProvider extends ChatProvider {
     signal?: AbortSignal,
   ): AsyncIterable<string> {
     const connectTimeout = AbortSignal.timeout(CONNECT_TIMEOUT_MS);
-    const response = await fetch(ENDPOINT, {
+    // A trailing slash in the configured URL must not produce "//chat/completions".
+    const url = `${this.options.baseUrl.replace(/\/+$/, '')}/chat/completions`;
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.options.apiKey}`,

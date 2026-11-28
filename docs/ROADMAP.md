@@ -72,7 +72,7 @@ Tick items off as they are completed.
 - [x] Frontend: conversation list, message thread, streaming rendering (`fetch` adds the auth token itself)
 - [x] Frontend: citations under each answer; click opens the PDF at the page
 - [x] Frontend: error and retry states
-- [ ] Tests: answer-not-found case, investment-advice refusal, user scoping
+- [x] Tests: answer-not-found case, investment-advice refusal, user scoping
 - [x] Per-user daily message limit (counted from `UsageEvent`)
 
 **Done when:** a question about a loaded report gets a streamed answer with working page citations.

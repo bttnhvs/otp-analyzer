@@ -358,7 +358,9 @@ Chat: `ChatProvider` is also an abstract class. `LlmModule` picks the implementa
 - `openai`: Chat Completions with `stream: true`, called with `fetch` (no SDK). The Server-Sent Events response
   is parsed line by line; a line can be split across network chunks, so the unfinished part is buffered. The model
   is `LLM_CHAT_MODEL` (default `gpt-5-mini`). A 30 second timeout covers the start of the response; the caller's
-  `AbortSignal` stops the request when the client disconnects.
+  `AbortSignal` stops the request when the client disconnects. `LLM_BASE_URL` points the same code at another
+  OpenAI-compatible API, e.g. Google Gemini (`https://generativelanguage.googleapis.com/v1beta/openai`), whose free
+  tier is enough for development and the live tests.
 - `fake` (default): streams a fixed answer word by word; a startup warning says so.
 
 `completeJson()` is added with metric extraction (M5).
@@ -410,6 +412,7 @@ MAX_UPLOAD_MB=50
 LLM_PROVIDER=fake                # openai | fake
 LLM_API_KEY=                     # required for openai
 LLM_CHAT_MODEL=gpt-5-mini
+LLM_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 EMBEDDING_PROVIDER=fake          # openai | fake
 EMBEDDING_API_KEY=               # required for openai
 EMBEDDING_MODEL=text-embedding-3-small

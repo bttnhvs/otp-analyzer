@@ -325,7 +325,10 @@ until K rows pass the filters, and results stay in exact distance order.
 3. Validate the response (schema, plausible range, snippet actually present on that page).
 4. Store as `MetricValue`. Not found or failed validation is stored with `value = null`.
 
-Metric definitions live in one configuration file so they can be changed or replaced for another domain.
+Metric definitions live in one configuration file (`backend/src/metrics/metric-definitions.ts`) so they can be
+changed or replaced for another domain. Besides key, names, unit and basis, each definition has a `timing`
+(`period`: a flow such as profit, which in an annual report means the full year; `end-of-period`: a balance such as
+CET1) and a `plausibleRange` used by the validation in step 3. `MetricKey` is a type derived from the list.
 
 ## 6. LLM abstraction
 

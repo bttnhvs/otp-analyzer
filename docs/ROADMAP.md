@@ -79,7 +79,7 @@ Tick items off as they are completed.
 
 ## M5 – Metrics dashboard (weeks 8–9)
 
-- [ ] Metric definitions config (keys, HU/EN names, units, basis)
+- [x] Metric definitions config (keys, HU/EN names, units, basis)
 - [ ] `MetricValue` model
 - [ ] Extraction step in ingestion with JSON output and validation
 - [ ] `GET /metrics` (user-scoped via `Document`, `granularity` quarter/year, one value per key and period, `value` as number), `PATCH /metrics/:id`

@@ -102,7 +102,7 @@ model MetricValue {
   id            String   @id @default(uuid())
   documentId    String
   key           String   // e.g. "ROE", see SPEC.md 5.4
-  value         Decimal? // null = not found in the document
+  value         Decimal? @db.Decimal(12, 4) // exact decimal; null = not found in the document
   unit          String
   sourcePage    Int?
   sourceSnippet String?

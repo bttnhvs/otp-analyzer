@@ -62,11 +62,32 @@ model Document {
   createdAt     DateTime       @default(now())
 
   // Deleting a user deletes their documents too.
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chunks Chunk[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks       Chunk[]
+  metricValues MetricValue[]
 
   // The document list is always filtered by user, and often by period.
   @@index([userId, periodYear, periodQuarter])
+}
+
+// One extracted metric of one document (SPEC.md 5.4), with its evidence. The period is the document's period.
+// No userId column: every query joins Document and filters by Document.userId.
+model MetricValue {
+  id             String   @id @default(uuid())
+  documentId     String
+  key            String // a MetricKey from src/metrics/metric-definitions.ts, e.g. "ROE"
+  // Decimal, not Float: stored exactly as extracted (4.1 stays 4.1). null = not found in the document.
+  value          Decimal? @db.Decimal(12, 4)
+  unit           String // "HUF bn" | "%"
+  sourcePage     Int?
+  sourceSnippet  String? // the original text the value was read from
+  manuallyEdited Boolean  @default(false)
+
+  // Deleting a document deletes its metrics.
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  // One value per metric and document; re-running the extraction replaces it.
+  @@unique([documentId, key])
 }
 
 // One row per costly action (upload, chat message). Daily limits count these rows, not documents or

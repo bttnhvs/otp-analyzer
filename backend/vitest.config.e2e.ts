@@ -14,6 +14,9 @@ export default defineConfig({
     // Variables already in the environment win over backend/.env, so this overrides it for the tests.
     env: {
       DATABASE_URL: TEST_DATABASE_URL,
+      // Never call a paid or rate-limited AI service from e2e tests, whatever backend/.env says.
+      LLM_PROVIDER: 'fake',
+      EMBEDDING_PROVIDER: 'fake',
       UPLOAD_DIR: TEST_UPLOAD_DIR,
       // Small limit, so the "file too large" case does not need a 50 MB test file.
       MAX_UPLOAD_MB: '1',

@@ -206,15 +206,20 @@ describe('Documents (e2e)', () => {
       await get(`/api/documents/${created.id}`, token).expect(200);
     });
 
-    it('deletes the document, its chunks and its file', async () => {
+    it('deletes the document, its chunks, its metrics and its file', async () => {
       const { body: created } = await upload(pdf).expect(201);
       await ingestion.whenIdle();
       expect(await prisma.chunk.count()).toBeGreaterThan(0);
+      // Extraction does not exist yet (M5), so the metric is added directly.
+      await prisma.metricValue.create({
+        data: { documentId: created.id, key: 'ROE', value: 21.5, unit: '%' },
+      });
 
       await del(`/api/documents/${created.id}`, token).expect(204);
 
       await get(`/api/documents/${created.id}`, token).expect(404);
       expect(await prisma.chunk.count()).toBe(0);
+      expect(await prisma.metricValue.count()).toBe(0);
       expect(await readdir(TEST_UPLOAD_DIR)).toEqual([]);
     });
 

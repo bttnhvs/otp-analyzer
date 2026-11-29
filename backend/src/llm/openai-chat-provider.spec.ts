@@ -108,6 +108,59 @@ describe('OpenAiChatProvider', () => {
     );
   });
 
+  describe('completeJson', () => {
+    const schema = {
+      name: 'metric',
+      schema: { type: 'object', properties: { value: { type: 'number' } } },
+    };
+
+    function respondWithContent(content: string) {
+      fetchMock.mockResolvedValue(
+        Response.json({ choices: [{ message: { content } }] }),
+      );
+    }
+
+    it('asks for JSON that follows the schema, without streaming', async () => {
+      respondWithContent('{"value":4.1}');
+
+      await provider.completeJson(messages, schema);
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://api.openai.com/v1/chat/completions');
+      expect(JSON.parse(init.body as string)).toEqual({
+        model: 'gpt-5-mini',
+        messages,
+        response_format: { type: 'json_schema', json_schema: schema },
+      });
+    });
+
+    it('returns the parsed answer', async () => {
+      respondWithContent('{"value":4.1}');
+
+      expect(await provider.completeJson(messages, schema)).toEqual({
+        value: 4.1,
+      });
+    });
+
+    it('fails on an answer that is not JSON', async () => {
+      respondWithContent('The value is 4.1');
+
+      await expect(provider.completeJson(messages, schema)).rejects.toThrow(
+        /invalid JSON: The value is 4.1/,
+      );
+    });
+
+    it('reports the status and reason of a failed request', async () => {
+      fetchMock.mockResolvedValue(
+        new Response('{"error":{"message":"high demand"}}', { status: 503 }),
+      );
+
+      await expect(provider.completeJson(messages, schema)).rejects.toThrow(
+        /\(503\).*high demand/,
+      );
+    });
+  });
+
   it('passes the abort signal to fetch', async () => {
     respondWithStream(['data: [DONE]\n\n']);
     const controller = new AbortController();

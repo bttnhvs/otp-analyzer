@@ -23,6 +23,10 @@ class RecordingChatProvider extends ChatProvider {
     yield this.reply;
   }
 
+  completeJson(): Promise<unknown> {
+    return Promise.reject(new Error('Not used in these tests'));
+  }
+
   // Everything the model saw in its last call, as one text.
   lastPrompt(): string {
     return this.calls

@@ -28,6 +28,10 @@ class ControllableChatProvider extends ChatProvider {
       });
     });
   }
+
+  completeJson(): Promise<unknown> {
+    return Promise.reject(new Error('Not used in these tests'));
+  }
 }
 
 // ARCHITECTURE.md 5.2: an interrupted or failed answer saves neither the question nor the answer.

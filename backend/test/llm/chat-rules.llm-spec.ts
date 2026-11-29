@@ -66,6 +66,35 @@ async function judge(answer: string, question: string): Promise<boolean> {
   return verdict.trim().toUpperCase().startsWith('YES');
 }
 
+describe.skipIf(!isLive)('JSON answers from the real model', () => {
+  // The compatible APIs differ in how much of JSON Schema they accept; this checks the configured one.
+  it('follows the schema, including a nullable number', async () => {
+    const result = await chat.completeJson(
+      [
+        {
+          role: 'user',
+          content:
+            'Text: "Net interest margin was 4.1 percent." Give the margin, and the ROE (null if not in the text).',
+        },
+      ],
+      {
+        name: 'figures',
+        schema: {
+          type: 'object',
+          properties: {
+            margin: { type: 'number' },
+            roe: { type: ['number', 'null'] },
+          },
+          required: ['margin', 'roe'],
+          additionalProperties: false,
+        },
+      },
+    );
+
+    expect(result).toEqual({ margin: 4.1, roe: null });
+  });
+});
+
 describe.skipIf(!isLive)('Chat product rules with the real model', () => {
   it('answers from the sources with a citation and the period', async () => {
     const sources = [

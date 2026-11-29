@@ -20,6 +20,18 @@ describe('FakeChatProvider', () => {
     expect(pieces).toEqual(['Not', ' found.']);
   });
 
+  it('returns null as JSON by default, or the given value', async () => {
+    const schema = { name: 'metric', schema: {} };
+
+    expect(await new FakeChatProvider().completeJson([], schema)).toBeNull();
+    expect(
+      await new FakeChatProvider(undefined, { value: 4.1 }).completeJson(
+        [],
+        schema,
+      ),
+    ).toEqual({ value: 4.1 });
+  });
+
   it('stops when the signal is aborted', async () => {
     const controller = new AbortController();
     const pieces: string[] = [];

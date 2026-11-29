@@ -342,7 +342,7 @@ export interface ChatMessage { role: 'system' | 'user' | 'assistant'; content: s
 
 export interface ChatProvider {
   stream(messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string>;
-  completeJson<T>(messages: ChatMessage[], schema: unknown): Promise<T>;
+  completeJson(messages: ChatMessage[], schema: JsonSchema, signal?: AbortSignal): Promise<unknown>;
 }
 ```
 
@@ -366,7 +366,11 @@ Chat: `ChatProvider` is also an abstract class. `LlmModule` picks the implementa
   tier is enough for development and the live tests.
 - `fake` (default): streams a fixed answer word by word; a startup warning says so.
 
-`completeJson()` is added with metric extraction (M5).
+`completeJson()` sends one non-streamed request with `response_format: { type: 'json_schema', json_schema }`
+(structured outputs), with a 60 second timeout, and returns the parsed JSON. It returns `unknown`, not a generic
+`T`: the model can still answer something unexpected, so the caller validates the result (5.3, step 3). Gemini's
+compatible API accepts the same schemas, including nullable fields (`type: ['number', 'null']`); a live test in
+`npm run test:llm` checks this for the configured provider. The fake provider returns `null` by default.
 
 ## 7. Frontend structure
 

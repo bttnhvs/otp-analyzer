@@ -1,6 +1,15 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Query,
+} from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
 import { ListMetricsQueryDto } from './dto/list-metrics-query.dto.js';
+import { UpdateMetricDto } from './dto/update-metric.dto.js';
 import { MetricsService } from './metrics.service.js';
 
 @Controller('metrics')
@@ -10,5 +19,14 @@ export class MetricsController {
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() query: ListMetricsQueryDto) {
     return this.metrics.list(user.id, query);
+  }
+
+  @Patch(':id')
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateMetricDto,
+  ) {
+    return this.metrics.update(user.id, id, dto);
   }
 }

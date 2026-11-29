@@ -186,7 +186,7 @@ SSE event types for the message stream:
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/metrics?granularity=quarter\|year&keys=ROE,NIM&fromYear=&toYear=` | Time series for the dashboard; `granularity` defaults to `quarter` |
-| PATCH | `/metrics/:id` | Manual correction: `{ value }`, sets `manuallyEdited` |
+| PATCH | `/metrics/:id` | Manual correction: `{ value }` (a number in the metric's unit, up to 4 decimals), sets `manuallyEdited`; returns the updated point. `sourcePage` and `sourceSnippet` are kept as the report's evidence. Another user's metric is 404 |
 
 `granularity=quarter` returns only values whose document has a `periodQuarter`; `granularity=year` returns only
 full-year values (`periodQuarter = null`, i.e. annual reports). The two are never mixed in one series, because a

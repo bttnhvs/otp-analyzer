@@ -111,7 +111,7 @@ function byPeriod(a: StoredMetric, b: StoredMetric): number {
   );
 }
 
-function toPoint(row: StoredMetric): MetricPoint {
+export function toPoint(row: StoredMetric): MetricPoint {
   return {
     id: row.id,
     periodYear: row.document.periodYear,

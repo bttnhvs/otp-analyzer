@@ -43,12 +43,13 @@ describe('Metrics (e2e)', () => {
   }
 
   // A READY document of the user with the given ROE value (no PDF or chunks needed here).
+  // Returns the MetricValue id.
   async function addRoe(
     userId: string,
     value: number | null,
     data: Partial<Prisma.DocumentUncheckedCreateInput> = {},
-  ) {
-    await prisma.document.create({
+  ): Promise<string> {
+    const document = await prisma.document.create({
       data: {
         userId,
         title: 'Q1 2026 report',
@@ -70,7 +71,9 @@ describe('Metrics (e2e)', () => {
           },
         },
       },
+      select: { metricValues: { select: { id: true } } },
     });
+    return document.metricValues[0].id;
   }
 
   function getMetrics(token: string, query = '') {
@@ -172,5 +175,78 @@ describe('Metrics (e2e)', () => {
 
   it('requires a login', async () => {
     await request(app.getHttpServer()).get('/api/metrics').expect(401);
+  });
+
+  describe('PATCH /metrics/:id', () => {
+    function patchMetric(token: string, id: string, body: object) {
+      return request(app.getHttpServer())
+        .patch(`/api/metrics/${id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send(body);
+    }
+
+    it('stores the corrected value, marks it edited and keeps the evidence', async () => {
+      const anna = await register('anna@example.com');
+      const id = await addRoe(anna.userId, 1.83);
+
+      const res = await patchMetric(anna.token, id, { value: 18.3 }).expect(
+        200,
+      );
+
+      expect(res.body).toMatchObject({
+        id,
+        value: 18.3,
+        manuallyEdited: true,
+        sourcePage: 3,
+        sourceSnippet: 'ROE (adjusted) 1.83%',
+      });
+    });
+
+    it('can fill in a value that was not found', async () => {
+      const anna = await register('anna@example.com');
+      const id = await addRoe(anna.userId, null);
+
+      const res = await patchMetric(anna.token, id, { value: 18 }).expect(200);
+
+      expect(res.body).toMatchObject({ value: 18, manuallyEdited: true });
+    });
+
+    it('makes the dashboard show the corrected value over a newer document', async () => {
+      const anna = await register('anna@example.com');
+      const id = await addRoe(anna.userId, 1.83);
+      await addRoe(anna.userId, 18, { title: 'Q1 2026 report (HU)' });
+
+      await patchMetric(anna.token, id, { value: 18.3 }).expect(200);
+      const res = await getMetrics(anna.token, '?keys=ROE').expect(200);
+
+      expect(res.body[0].points).toEqual([
+        expect.objectContaining({ id, value: 18.3 }) as unknown,
+      ]);
+    });
+
+    it("returns 404 for another user's metric and leaves it unchanged", async () => {
+      const anna = await register('anna@example.com');
+      const bela = await register('bela@example.com');
+      const id = await addRoe(anna.userId, 18);
+
+      await patchMetric(bela.token, id, { value: 99 }).expect(404);
+
+      const stored = await prisma.metricValue.findUniqueOrThrow({
+        where: { id },
+      });
+      expect(stored.value?.toNumber()).toBe(18);
+      expect(stored.manuallyEdited).toBe(false);
+    });
+
+    it('rejects a value that is not a number or does not fit the column', async () => {
+      const anna = await register('anna@example.com');
+      const id = await addRoe(anna.userId, 18);
+
+      await patchMetric(anna.token, id, { value: '18.3' }).expect(400);
+      await patchMetric(anna.token, id, {}).expect(400);
+      await patchMetric(anna.token, id, { value: 18.12345 }).expect(400);
+      await patchMetric(anna.token, id, { value: 1e9 }).expect(400);
+      await patchMetric(anna.token, 'not-a-uuid', { value: 18 }).expect(400);
+    });
   });
 });

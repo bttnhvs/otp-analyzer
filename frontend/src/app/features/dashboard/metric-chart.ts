@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { Granularity, MetricSeriesDto } from '../../core/api/metrics';
 import { formatValue, linePath, niceTicks, periodIndex, type Period } from './chart-geometry';
+import { MetricSource } from './metric-source';
 
 // Drawing area in SVG units. The SVG scales to the card's width through its viewBox.
 const WIDTH = 600;
@@ -15,6 +16,7 @@ const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 @Component({
   selector: 'app-metric-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MetricSource],
   templateUrl: './metric-chart.html',
   styleUrl: './metric-chart.scss',
 })
@@ -63,23 +65,47 @@ export class MetricChart {
     linePath(this.positions().map(({ x, y }) => (y === null ? null : { x, y }))),
   );
 
+  // A selectable mark for every stored value. One that was not found sits on the axis,
+  // so it can still be opened and filled in by hand.
   protected readonly dots = computed(() =>
     this.positions().flatMap(({ period, point, x, y }) =>
-      point === null || point.value === null || y === null
+      point === null
         ? []
         : [
             {
-              id: point.id,
+              point,
+              periodLabel: period.label,
               x,
-              y,
-              edited: point.manuallyEdited,
-              title: `${period.label}: ${formatValue(point.value, this.series().unit)}${
-                point.manuallyEdited ? ' (manually edited)' : ''
-              }`,
+              y: y ?? this.axisY,
+              missing: point.value === null,
+              title:
+                point.value === null
+                  ? `${period.label}: not found in ${point.documentTitle}`
+                  : `${period.label}: ${formatValue(point.value, this.series().unit)}${
+                      point.manuallyEdited ? ' (manually edited)' : ''
+                    }`,
             },
           ],
     ),
   );
+
+  // The mark whose source is shown under the chart. Kept by id, so it stays open
+  // when the data reloads after a correction.
+  private readonly selectedId = signal<string | null>(null);
+  protected readonly selected = computed(
+    () => this.dots().find((dot) => dot.point.id === this.selectedId()) ?? null,
+  );
+
+  // A value was corrected; the dashboard reloads the metrics.
+  readonly corrected = output<void>();
+
+  protected toggle(id: string): void {
+    this.selectedId.update((current) => (current === id ? null : id));
+  }
+
+  protected closeSource(): void {
+    this.selectedId.set(null);
+  }
 
   protected readonly xLabels = computed(() => {
     const every = Math.ceil(this.periods().length / MAX_X_LABELS);
@@ -90,7 +116,7 @@ export class MetricChart {
 
   // What a screen reader announces instead of the drawing.
   protected readonly summary = computed(() => {
-    const found = this.dots();
+    const found = this.dots().filter((dot) => !dot.missing);
     const last = found.at(-1);
     return last === undefined
       ? `${this.series().names.en}: no values`

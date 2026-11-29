@@ -4,8 +4,12 @@
     <span class="unit">{{ series().unit }}</span>
   </figcaption>
 
-  @if (hasValues()) {
-    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="summary()">
+  @if (series().points.length > 0) {
+    @if (!hasValues()) {
+      <p class="empty">No value found in the reports yet. Select a mark to fill it in.</p>
+    }
+    <!-- "group", not "img": an image would hide the selectable marks from screen readers. -->
+    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="group" [attr.aria-label]="summary()">
       @for (tick of yTicks(); track tick) {
         <line
           class="grid"
@@ -22,13 +26,37 @@
         <text class="x-label" [attr.x]="label.x" [attr.y]="axisY + 20">{{ label.label }}</text>
       }
       <path class="line" [attr.d]="path()" />
-      @for (dot of dots(); track dot.id) {
-        <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="4" [class.edited]="dot.edited">
+      <!-- SVG has no <button>, so the marks get the button role and keyboard handling by hand. -->
+      @for (dot of dots(); track dot.point.id) {
+        <circle
+          [attr.cx]="dot.x"
+          [attr.cy]="dot.y"
+          [attr.r]="dot.missing ? 3 : 5"
+          [class.edited]="dot.point.manuallyEdited"
+          [class.missing]="dot.missing"
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="dot.title"
+          [attr.aria-pressed]="selected()?.point?.id === dot.point.id"
+          (click)="toggle(dot.point.id)"
+          (keydown.enter)="toggle(dot.point.id)"
+          (keydown.space)="$event.preventDefault(); toggle(dot.point.id)"
+        >
           <title>{{ dot.title }}</title>
         </circle>
       }
     </svg>
+
+    @if (selected(); as dot) {
+      <app-metric-source
+        [point]="dot.point"
+        [periodLabel]="dot.periodLabel"
+        [unit]="series().unit"
+        (saved)="corrected.emit()"
+        (closed)="closeSource()"
+      />
+    }
   } @else {
-    <p class="empty">No values found in the reports yet.</p>
+    <p class="empty">No reports for this metric yet.</p>
   }
 </figure>

@@ -19,7 +19,7 @@
       ? 'Values for each quarter, from quarterly reports.'
       : 'Full-year values, from annual reports.'
   }}
-  Hover a point to see its value. Gaps are periods without a value in the reports.
+  Select a point to see its source and correct it. Gaps are periods without a value in the reports.
 </p>
 
 @if (metrics.error()) {
@@ -38,7 +38,12 @@
 } @else {
   <div class="charts">
     @for (metric of metrics.value(); track metric.key) {
-      <app-metric-chart [series]="metric" [periods]="periods()" [granularity]="granularity()" />
+      <app-metric-chart
+        [series]="metric"
+        [periods]="periods()"
+        [granularity]="granularity()"
+        (corrected)="metrics.reload()"
+      />
     }
   </div>
 }

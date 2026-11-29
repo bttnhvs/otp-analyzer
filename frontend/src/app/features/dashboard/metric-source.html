@@ -1,0 +1,52 @@
+@let p = point();
+<section aria-label="Source of the selected value">
+  <div class="header">
+    <h3>
+      {{ periodLabel() }}:
+      {{ p.value === null ? 'not found' : formatValue(p.value) }}
+      @if (p.manuallyEdited) {
+        <span class="badge">Manually edited</span>
+      }
+    </h3>
+    <button type="button" class="close" aria-label="Close source" (click)="closed.emit()">×</button>
+  </div>
+
+  <p class="document">
+    <a [routerLink]="['/documents', p.documentId]" [queryParams]="{ page: p.sourcePage }">
+      {{ p.documentTitle }}
+      @if (p.sourcePage !== null) {
+        · page {{ p.sourcePage }}
+      }
+    </a>
+  </p>
+
+  @if (p.sourceSnippet) {
+    <q>{{ p.sourceSnippet }}</q>
+  } @else {
+    <p class="note">The value was not found in this document.</p>
+  }
+  @if (p.manuallyEdited && p.sourceSnippet) {
+    <p class="note">The quote is what the report says; the value was corrected by hand.</p>
+  }
+
+  @if (editing()) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <label>
+        Correct value ({{ unit() }})
+        <input type="number" step="any" formControlName="value" />
+      </label>
+      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      <button type="button" (click)="cancel()" [disabled]="saving()">Cancel</button>
+      @if (form.controls.value.touched && form.controls.value.hasError('required')) {
+        <p class="error">Enter a number.</p>
+      }
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </form>
+  } @else {
+    <button type="button" (click)="edit()">
+      {{ p.value === null ? 'Fill in value' : 'Correct value' }}
+    </button>
+  }
+</section>

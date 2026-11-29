@@ -34,4 +34,9 @@ export class MetricsApi {
   list(granularity: Granularity): Observable<MetricSeriesDto[]> {
     return this.http.get<MetricSeriesDto[]>('/api/metrics', { params: { granularity } });
   }
+
+  // Manual correction; the value is in the metric's unit. Returns the updated point.
+  update(id: string, value: number): Observable<MetricPointDto> {
+    return this.http.patch<MetricPointDto>(`/api/metrics/${id}`, { value });
+  }
 }

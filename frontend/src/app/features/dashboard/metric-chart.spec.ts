@@ -1,4 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import type { MetricPointDto, MetricSeriesDto } from '../../core/api/metrics';
 import { periodRange } from './chart-geometry';
 import { MetricChart } from './metric-chart';
@@ -31,8 +34,18 @@ function roe(points: MetricPointDto[]): MetricSeriesDto {
 }
 
 describe('MetricChart', () => {
+  let fixture: ComponentFixture<MetricChart>;
+
+  beforeEach(() => {
+    // The source panel under the chart uses HttpClient (corrections) and the router (PDF link).
+    TestBed.configureTestingModule({
+      imports: [MetricChart],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+  });
+
   function render(series: MetricSeriesDto, periods = periodRange(series.points, 'quarter')) {
-    const fixture = TestBed.createComponent(MetricChart);
+    fixture = TestBed.createComponent(MetricChart);
     fixture.componentRef.setInput('series', series);
     fixture.componentRef.setInput('periods', periods);
     fixture.componentRef.setInput('granularity', 'quarter');
@@ -45,7 +58,9 @@ describe('MetricChart', () => {
     const element = render(roe([point(1, 18), point(2, null), point(4, 19.5)]));
 
     const titles = [...element.querySelectorAll('circle title')].map((t) => t.textContent);
-    expect(titles).toEqual(['2026 Q1: 18%', '2026 Q4: 19.5%']);
+    // The value that was not found gets a mark on the axis, so it can be filled in.
+    expect(titles).toEqual(['2026 Q1: 18%', '2026 Q2: not found in Report', '2026 Q4: 19.5%']);
+    expect(element.querySelectorAll('circle.missing')).toHaveLength(1);
     // Two separate pieces: one "M" for each value, no line drawn across the gap.
     expect(element.querySelector('path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
   });
@@ -66,10 +81,35 @@ describe('MetricChart', () => {
     );
   });
 
-  it('says so when no report had a value', () => {
+  it('opens the source of a point by click or keyboard, and closes it again', () => {
+    const element = render(roe([point(1, 18), point(2, 18.3)]));
+    const [q1, q2] = [...element.querySelectorAll('circle')];
+
+    q1.dispatchEvent(new MouseEvent('click'));
+    fixture.detectChanges();
+    expect(element.querySelector('app-metric-source')!.textContent).toContain('ROE 18%');
+    expect(q1.getAttribute('aria-pressed')).toBe('true');
+
+    q2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+    expect(element.querySelector('app-metric-source')!.textContent).toContain('ROE 18.3%');
+
+    q2.dispatchEvent(new MouseEvent('click'));
+    fixture.detectChanges();
+    expect(element.querySelector('app-metric-source')).toBeNull();
+  });
+
+  it('still shows the marks when no report had a value, so they can be filled in', () => {
     const element = render(roe([point(1, null)]));
 
+    expect(element.textContent).toContain('No value found in the reports yet.');
+    expect(element.querySelectorAll('circle.missing')).toHaveLength(1);
+  });
+
+  it('says so when there is no report for the metric', () => {
+    const element = render(roe([]), periodRange([point(1, 18)], 'quarter'));
+
     expect(element.querySelector('svg')).toBeNull();
-    expect(element.textContent).toContain('No values found in the reports yet.');
+    expect(element.textContent).toContain('No reports for this metric yet.');
   });
 });

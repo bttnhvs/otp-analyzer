@@ -432,6 +432,11 @@ with the scale, tick and gap logic as pure functions in `chart-geometry.ts`. No 
 charts do not need one, SVG points are real DOM elements (needed for the source popover and keyboard access), and
 every line stays explainable. All charts share one time axis from the earliest to the latest period of any metric;
 a missing period, or a value that was not found, lifts the pen, so the line shows a gap instead of dropping to zero.
+A value that was not found still gets a small grey mark on the axis, so it can be filled in by hand.
+Selecting a point (click, or Tab and Enter/Space; the marks have the `button` role) opens its source in a panel
+under the chart (`metric-source.ts`): value, document link at the page, the quoted snippet, and a form for
+`PATCH /metrics/:id`. A panel instead of a floating popover needs no positioning and works on small screens.
+After a correction the dashboard reloads the metrics; the selection is kept by id, so the panel stays open.
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
 

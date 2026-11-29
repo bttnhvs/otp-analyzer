@@ -56,11 +56,27 @@ svg {
 
 circle {
   fill: #0969da;
+  cursor: pointer;
 
   // A corrected value is hollow, so it stands out from the extracted ones.
   &.edited {
     fill: #fff;
     stroke: #0969da;
+    stroke-width: 2;
+  }
+
+  // Not found in the report: a small grey mark on the axis.
+  &.missing {
+    fill: #8c959f;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible,
+  &[aria-pressed='true'] {
+    stroke: #1f2328;
     stroke-width: 2;
   }
 }

@@ -427,6 +427,12 @@ browser tab cannot send one. The viewer loads the file through `HttpClient` with
 (so the interceptor adds the token), creates an object URL with `URL.createObjectURL`, and revokes it when the
 viewer is destroyed. Opening at a page uses the `#page=N` fragment on the object URL.
 
+Charts: the dashboard draws its line charts as plain SVG in an Angular component (`features/dashboard/metric-chart.ts`),
+with the scale, tick and gap logic as pure functions in `chart-geometry.ts`. No chart library: seven small line
+charts do not need one, SVG points are real DOM elements (needed for the source popover and keyboard access), and
+every line stays explainable. All charts share one time axis from the earliest to the latest period of any metric;
+a missing period, or a value that was not found, lifts the pen, so the line shows a gap instead of dropping to zero.
+
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
 
 ## 8. Configuration

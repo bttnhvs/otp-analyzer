@@ -1,0 +1,66 @@
+figure {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+}
+
+figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.unit,
+.empty {
+  color: #555;
+  font-size: 0.875rem;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.5rem;
+}
+
+.grid {
+  stroke: #eee;
+}
+
+.y-label,
+.x-label {
+  fill: #555;
+  font-size: 12px;
+}
+
+.y-label {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.x-label {
+  text-anchor: middle;
+}
+
+.line {
+  fill: none;
+  stroke: #0969da;
+  stroke-width: 2;
+}
+
+circle {
+  fill: #0969da;
+
+  // A corrected value is hollow, so it stands out from the extracted ones.
+  &.edited {
+    fill: #fff;
+    stroke: #0969da;
+    stroke-width: 2;
+  }
+}

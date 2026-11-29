@@ -83,7 +83,7 @@ Tick items off as they are completed.
 - [x] `MetricValue` model
 - [x] Extraction step in ingestion with JSON output and validation
 - [x] `GET /metrics` (user-scoped via `Document`, `granularity` quarter/year, one value per key and period, `value` as number), `PATCH /metrics/:id`
-- [ ] Frontend: dashboard with a chart per metric, handling missing quarters, quarterly / annual switch
+- [x] Frontend: dashboard with a chart per metric, handling missing quarters, quarterly / annual switch
 - [ ] Frontend: source popover on data points; manual correction
 - [ ] Spot-check extracted values against the original reports and note accuracy in the README
 

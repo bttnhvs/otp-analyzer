@@ -1,0 +1,39 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { MetricsApi, type Granularity } from '../../core/api/metrics';
+import { periodRange } from './chart-geometry';
+import { MetricChart } from './metric-chart';
+
+@Component({
+  selector: 'app-dashboard-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MetricChart, RouterLink],
+  templateUrl: './dashboard-page.html',
+  styleUrl: './dashboard-page.scss',
+})
+export class DashboardPage {
+  private readonly api = inject(MetricsApi);
+
+  protected readonly granularity = signal<Granularity>('quarter');
+  protected readonly granularityOptions: { value: Granularity; label: string }[] = [
+    { value: 'quarter', label: 'Quarterly' },
+    { value: 'year', label: 'Annual' },
+  ];
+
+  // Reloads by itself when the switch changes.
+  protected readonly metrics = rxResource({
+    params: () => this.granularity(),
+    stream: ({ params }) => this.api.list(params),
+  });
+
+  // One time axis for all charts, from the earliest to the latest period of any metric,
+  // so the charts line up under each other.
+  protected readonly periods = computed(() =>
+    periodRange(this.metrics.value()?.flatMap((s) => s.points) ?? [], this.granularity()),
+  );
+
+  protected readonly hasAnyPoint = computed(() =>
+    (this.metrics.value() ?? []).some((s) => s.points.length > 0),
+  );
+}

@@ -1,0 +1,47 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.switch {
+  display: flex;
+
+  button {
+    padding: 0.375rem 0.75rem;
+    font: inherit;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+
+    &:first-child {
+      border-radius: 0.375rem 0 0 0.375rem;
+    }
+
+    &:last-child {
+      border-radius: 0 0.375rem 0.375rem 0;
+      border-left: none;
+    }
+
+    &[aria-pressed='true'] {
+      background: #0969da;
+      border-color: #0969da;
+      color: #fff;
+    }
+  }
+}
+
+.hint,
+.message {
+  color: #555;
+}
+
+.error {
+  color: #cf222e;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 1rem;
+}

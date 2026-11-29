@@ -1,0 +1,44 @@
+<div class="page-header">
+  <h1>Metrics</h1>
+  <div class="switch" role="group" aria-label="Period">
+    @for (option of granularityOptions; track option.value) {
+      <button
+        type="button"
+        [attr.aria-pressed]="granularity() === option.value"
+        (click)="granularity.set(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>
+
+<p class="hint">
+  {{
+    granularity() === 'quarter'
+      ? 'Values for each quarter, from quarterly reports.'
+      : 'Full-year values, from annual reports.'
+  }}
+  Hover a point to see its value. Gaps are periods without a value in the reports.
+</p>
+
+@if (metrics.error()) {
+  <p class="message error" role="alert">
+    Could not load the metrics.
+    <button type="button" (click)="metrics.reload()">Retry</button>
+  </p>
+} @else if (metrics.isLoading() && !metrics.hasValue()) {
+  <p class="message">Loading…</p>
+} @else if (!hasAnyPoint()) {
+  <p class="message">
+    No metrics yet. They are extracted from
+    {{ granularity() === 'quarter' ? 'quarterly' : 'annual' }} reports after
+    <a routerLink="/documents">uploading</a> and processing them.
+  </p>
+} @else {
+  <div class="charts">
+    @for (metric of metrics.value(); track metric.key) {
+      <app-metric-chart [series]="metric" [periods]="periods()" [granularity]="granularity()" />
+    }
+  </div>
+}

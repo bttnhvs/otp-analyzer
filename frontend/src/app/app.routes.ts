@@ -31,6 +31,11 @@ export const routes: Routes = [
         path: 'chat',
         loadChildren: () => import('./features/chat/chat.routes').then((m) => m.chatRoutes),
       },
+      {
+        path: 'dashboard',
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

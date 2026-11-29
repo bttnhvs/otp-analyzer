@@ -23,7 +23,7 @@ describe('buildExtractionPrompt', () => {
     expect(user.content).toContain(
       'Period: the quarter 2026 Q1 alone (not year-to-date)',
     );
-    expect(user.content).toContain('Unit: %');
+    expect(user.content).toContain('Stored in: %');
     expect(user.content).toContain(
       '[page 4]\nNet interest margin 4.1%\n\n[page 9]\nNettó kamatmarzs 4,1%',
     );

@@ -326,14 +326,18 @@ until K rows pass the filters, and results stay in exact distance order.
 ### 5.3 Metric extraction
 
 1. For each metric definition (key, names in HU and EN, unit, basis), retrieve the most relevant chunks of the document. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
-2. Ask the chat model for structured JSON: `{ value | null, pageNumber | null, snippet | null }`
-   (`metrics/extraction-prompt.ts`). Key and unit come from the definition, so the model is not asked for them; it
-   must give the value in the definition's unit and answer null instead of converting from another unit. The period
-   is spelled out (`the quarter 2026 Q1 alone (not year-to-date)`, `the full year 2025`, `at the end of 2025`).
-3. Validate the response (schema, plausible range, snippet actually present on that page)
-   (`metrics/extraction-validation.ts`). The snippet check compares whitespace- and case-insensitively; it rejects
-   a value the model invented, because it cannot quote text that is not on the page. A rejected answer is stored
-   as missing and its reason is logged.
+2. Ask the chat model for structured JSON: `{ value, reportedUnit, pageNumber, snippet }`, every field nullable
+   (`metrics/extraction-prompt.ts`). The model gives the number exactly as the report writes it and the unit the
+   report states (`%`, `HUF million`, `HUF billion`, `other`); converting to the definition's unit is done in code,
+   because a model converting units is a source of errors. The period is spelled out
+   (`the quarter 2026 Q1 alone (not year-to-date)`, `the full year 2025`, `at the end of 2025`).
+3. Validate the response (`metrics/extraction-validation.ts`): the shape; a reported unit that fits the metric
+   (HUF million → HUF bn is divided by 1000, a percentage for an amount is rejected); the number appears on the
+   cited page and in the snippet (English and Hungarian notation, sign ignored because reports also write `(0.17)`);
+   at least 80% of the snippet's words appear on that page; the converted value is in the plausible range. A model
+   quoting a table row often skips words (`Net interest margin ... 4.30%`), so the snippet need not be a verbatim
+   substring, but a made-up number still fails because it is not on the page. A rejected answer is stored as missing
+   and its reason and the answer are logged.
 4. Store as `MetricValue`. Not found or failed validation is stored with `value = null`.
 
 Metric definitions live in one configuration file (`backend/src/metrics/metric-definitions.ts`) so they can be

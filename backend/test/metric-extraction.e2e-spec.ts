@@ -107,6 +107,7 @@ describe('Metric extraction (e2e)', () => {
     chat.script = {
       'Net interest margin': {
         value: 4.1,
+        reportedUnit: '%',
         pageNumber: 1,
         snippet: 'Net interest margin 4.1%',
       },
@@ -146,6 +147,7 @@ describe('Metric extraction (e2e)', () => {
     chat.script = {
       'Return on equity (ROE)': {
         value: 18,
+        reportedUnit: '%',
         pageNumber: 1,
         snippet: 'ROE (adjusted) 18%',
       },
@@ -161,6 +163,7 @@ describe('Metric extraction (e2e)', () => {
       'Net interest margin': new Error('503 high demand'),
       'Cost/income ratio': {
         value: 41.2,
+        reportedUnit: '%',
         pageNumber: 2,
         snippet: 'Cost/income ratio 41.2%',
       },
@@ -182,6 +185,7 @@ describe('Metric extraction (e2e)', () => {
   describe('extracting again', () => {
     const nimAnswer = {
       value: 4.1,
+      reportedUnit: '%',
       pageNumber: 1,
       snippet: 'Net interest margin 4.1%',
     };

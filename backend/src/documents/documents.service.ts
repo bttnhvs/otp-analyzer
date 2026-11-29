@@ -25,7 +25,7 @@ export function toDocumentResponse({
 }
 
 // Every PDF starts with these bytes. Checking them catches files that are only named .pdf.
-const PDF_SIGNATURE = '%PDF-';
+export const PDF_SIGNATURE = '%PDF-';
 
 @Injectable()
 export class DocumentsService {

@@ -6,6 +6,7 @@ import { StorageModule } from '../storage/storage.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { DocumentsController } from './documents.controller.js';
 import { DocumentsService } from './documents.service.js';
+import { ReportImportService } from './report-import.service.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { DocumentsService } from './documents.service.js';
     }),
   ],
   controllers: [DocumentsController],
-  providers: [DocumentsService],
+  providers: [DocumentsService, ReportImportService],
+  exports: [ReportImportService],
 })
 export class DocumentsModule {}

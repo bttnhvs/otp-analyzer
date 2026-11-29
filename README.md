@@ -71,14 +71,15 @@ are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 
 ## Scripts
 
-| Command              | Backend            | Frontend        |
-| -------------------- | ------------------ | --------------- |
-| `npm test`           | unit tests         | component tests |
-| `npm run test:e2e`   | API e2e tests (\*) | –               |
-| `npm run test:llm`   | live LLM tests (†) | –               |
-| `npm run lint`       | oxlint             | angular-eslint  |
-| `npm run lint:types` | type-aware oxlint  | –               |
-| `npm run format`     | Prettier           | Prettier        |
+| Command                             | Backend                                                            | Frontend        |
+| ----------------------------------- | ------------------------------------------------------------------ | --------------- |
+| `npm test`                          | unit tests                                                         | component tests |
+| `npm run test:e2e`                  | API e2e tests (\*)                                                 | –               |
+| `npm run test:llm`                  | live LLM tests (†)                                                 | –               |
+| `npm run import:reports -- <email>` | download and process OTP's public quarterly reports for a user (‡) | –               |
+| `npm run lint`                      | oxlint                                                             | angular-eslint  |
+| `npm run lint:types`                | type-aware oxlint                                                  | –               |
+| `npm run format`                    | Prettier                                                           | Prettier        |
 
 (\*) The e2e tests need the database running. They use a separate `otp_analyzer_test` database, created and
 migrated automatically, so they never touch your dev data.
@@ -86,6 +87,11 @@ migrated automatically, so they never touch your dev data.
 (†) The live tests ask the real chat model a few questions (grounded answer, "not found", investment-advice
 refusal in English and Hungarian), so each run costs a few cents. They skip themselves unless `LLM_PROVIDER=openai`.
 The other tests use fake models and check the prompt and the handling of the answers instead.
+
+(‡) The report list is in `backend/src/documents/otp-reports.ts` (OTP Bank's English quarterly results reports from
+otpgroup.info). The command needs a registered user, skips reports the user already has, and does not count towards
+the daily upload limit. Run it while no upload is being processed: like the server, it marks unfinished documents as
+interrupted when it starts.
 
 ## Documentation
 

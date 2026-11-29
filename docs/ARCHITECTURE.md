@@ -198,10 +198,20 @@ the same year. In that case the value is picked in this order:
 
 1. a manually edited value,
 2. a non-null value from a `QUARTERLY_REPORT` (for quarterly points) or an `ANNUAL_REPORT` (for annual points),
-3. the value from the most recently created document.
+3. any non-null value (a figure found in a presentation beats "not found" in a report),
+4. the value from the most recently created document.
 
-All values stay stored; only the response is de-duplicated. The response includes the chosen value's
-`documentId`, `sourcePage` and `sourceSnippet`.
+All values stay stored; only the response is de-duplicated (`metrics/metric-series.ts`). Response shape:
+
+```
+[{ key, names: { hu, en }, unit,
+   points: [{ id, periodYear, periodQuarter, value, manuallyEdited,
+              documentId, documentTitle, sourcePage, sourceSnippet }] }]
+```
+
+One series per requested key (all keys when `keys` is omitted), in the order of the metric definitions; a key
+without data has `points: []`. Points are oldest first. `value` is a number, or `null` when the metric was not
+found in the document, so the chart can show the gap. `id` is the `MetricValue` id used by `PATCH /metrics/:id`.
 
 ### Demo user restrictions
 

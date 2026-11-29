@@ -5,6 +5,7 @@ import { ChatModule } from './chat/chat.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MetricsModule } from './metrics/metrics.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     DocumentsModule,
     ChatModule,
+    MetricsModule,
   ],
 })
 export class AppModule {}

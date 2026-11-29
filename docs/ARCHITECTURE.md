@@ -236,6 +236,12 @@ buttons with a short note instead; it also shows the 403 message if a request ge
 The demo account is shared, so visitors can see each other's conversations. To limit this, a scheduled cleanup
 deletes the demo user's conversations older than 24 hours. The README lists this as a known limitation.
 
+The cleanup is `DemoCleanupService.deleteOldDemoConversations` (`chat/demo-cleanup.service.ts`), run every hour by
+`@nestjs/schedule` (`@Cron`, `ScheduleModule.forRoot()` in `AppModule`). It deletes the demo user's conversations
+whose `createdAt` is more than 24 hours ago; their messages go with them (cascade). `UsageEvent` rows stay, so the
+cleanup does not reset the demo message limit. The cron runs inside the backend process, so with several backend
+instances each would run it; the delete is idempotent, so that is harmless.
+
 ### Errors
 
 Consistent shape: `{ statusCode, message, error }`. Not-owned resources return 404, not 403.

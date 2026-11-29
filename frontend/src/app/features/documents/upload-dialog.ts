@@ -131,9 +131,9 @@ function errorMessage(err: HttpErrorResponse): string {
   if (err.status === 413) {
     return `The file is larger than ${MAX_FILE_MB} MB.`;
   }
-  // 400 (validation) and 429 (daily limit) carry a message written for the user.
+  // 400 (validation), 403 (demo account) and 429 (daily limit) carry a message written for the user.
   const message: unknown = err.error?.message;
-  if (err.status === 400 || err.status === 429) {
+  if (err.status === 400 || err.status === 403 || err.status === 429) {
     if (typeof message === 'string') {
       return message;
     }

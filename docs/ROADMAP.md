@@ -92,7 +92,7 @@ Tick items off as they are completed.
 ## M6 – Polish and deploy (week 10)
 
 - [x] Demo user and seed script with public OTP documents
-- [ ] Demo user restrictions: no upload, delete or metric correction; stricter message limit
+- [x] Demo user restrictions: no upload, delete or metric correction; stricter message limit
 - [ ] Scheduled cleanup of demo conversations older than 24 hours
 - [ ] Permanent disclaimer in the UI (not investment advice, not affiliated with OTP Bank)
 - [ ] Loading, empty and error states reviewed on every page

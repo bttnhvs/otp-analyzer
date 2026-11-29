@@ -15,6 +15,9 @@ export class AuthStore {
   readonly token = this._token.asReadonly();
   readonly user = this._user.asReadonly();
   readonly isLoggedIn = computed(() => this._token() !== null);
+  // The shared demo account can read and chat, but not upload, delete or correct (the backend enforces it;
+  // the UI only hides what would fail).
+  readonly isDemo = computed(() => this._user()?.isDemo === true);
 
   setSession({ accessToken, user }: AuthResponse): void {
     localStorage.setItem(TOKEN_KEY, accessToken);

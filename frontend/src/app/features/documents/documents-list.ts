@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 import type { DocumentType } from '../../core/api/documents';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
@@ -18,6 +19,7 @@ export const POLL_INTERVAL_MS = 3000;
 })
 export class DocumentsList {
   protected readonly store = inject(DocumentsStore);
+  protected readonly authStore = inject(AuthStore);
   protected readonly uploadOpen = signal(false);
 
   protected readonly typeOptions = Object.entries(DOCUMENT_TYPE_LABELS) as [DocumentType, string][];

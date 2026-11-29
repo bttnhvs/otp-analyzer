@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 import type { MetricPointDto } from '../../core/api/metrics';
 import { MetricSource } from './metric-source';
 
@@ -115,5 +116,19 @@ describe('MetricSource', () => {
 
     expect(element.querySelector('.badge')!.textContent).toBe('Manually edited');
     expect(element.textContent).toContain('the value was corrected by hand');
+  });
+
+  it('does not offer a correction to the demo account', () => {
+    TestBed.inject(AuthStore).setSession({
+      accessToken: 'token',
+      user: { id: 'demo', email: 'demo@example.com', isDemo: true },
+    });
+    const element = render(roe);
+
+    expect(buttonNamed(element, 'Correct value')).toBeUndefined();
+    expect(element.textContent).toContain(
+      'Correcting values is not available in the demo account.',
+    );
+    TestBed.inject(AuthStore).logout(); // the session is kept in localStorage
   });
 });

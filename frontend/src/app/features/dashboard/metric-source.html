@@ -44,6 +44,8 @@
         <p class="error" role="alert">{{ message }}</p>
       }
     </form>
+  } @else if (authStore.isDemo()) {
+    <p class="note">Correcting values is not available in the demo account.</p>
   } @else {
     <button type="button" (click)="edit()">
       {{ p.value === null ? 'Fill in value' : 'Correct value' }}

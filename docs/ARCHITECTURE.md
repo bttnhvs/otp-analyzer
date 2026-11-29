@@ -230,6 +230,8 @@ The 403 comes from `NoDemoGuard` (`auth/no-demo.guard.ts`), added with `@UseGuar
 `DELETE /documents/:id` and `PATCH /metrics/:id`. It loads the user from the database instead of reading a flag
 from the token, so the database is the only source of truth. Guards run before interceptors, so a demo upload is
 rejected before the file is read. The message limit is shared by everyone using the demo account.
+The frontend reads `isDemo` from `GET /auth/me` (`AuthStore.isDemo`) and hides the upload, delete and correct
+buttons with a short note instead; it also shows the 403 message if a request gets through anyway.
 
 The demo account is shared, so visitors can see each other's conversations. To limit this, a scheduled cleanup
 deletes the demo user's conversations older than 24 hours. The README lists this as a known limitation.

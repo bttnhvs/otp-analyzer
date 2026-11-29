@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MetricsApi, type MetricPointDto, type MetricUnit } from '../../core/api/metrics';
+import { AuthStore } from '../../core/auth/auth-store';
 import { formatValue } from './chart-geometry';
 
 // The source of one chart point (SPEC.md 5.4): document, page, the original text, and a form to correct the value.
@@ -28,6 +29,7 @@ import { formatValue } from './chart-geometry';
 export class MetricSource {
   private readonly api = inject(MetricsApi);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly authStore = inject(AuthStore);
 
   readonly point = input.required<MetricPointDto>();
   readonly periodLabel = input.required<string>();
@@ -99,6 +101,10 @@ function errorMessage(err: HttpErrorResponse): string {
   const message: unknown = err.error?.message;
   if (err.status === 400 && Array.isArray(message)) {
     return message.join('. ');
+  }
+  // 403: the demo account; its message is written for the user.
+  if (err.status === 403 && typeof message === 'string') {
+    return message;
   }
   if (err.status === 404) {
     return 'This value no longer exists. Reload the page.';

@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 import type { DocumentDto } from '../../core/api/documents';
 import { DocumentViewer } from './document-viewer';
 
@@ -142,5 +143,17 @@ describe('DocumentViewer', () => {
       expect(element.querySelector('[role="alert"]')!.textContent).toContain('Could not delete');
       expect(element.querySelector<HTMLButtonElement>('button.danger')!.disabled).toBe(false);
     });
+  });
+
+  it('hides the delete button for the demo account', async () => {
+    TestBed.inject(AuthStore).setSession({
+      accessToken: 'token',
+      user: { id: 'demo', email: 'demo@example.com', isDemo: true },
+    });
+    await open();
+
+    const buttons = [...element.querySelectorAll('button')];
+    expect(buttons.some((b) => b.textContent!.includes('Delete'))).toBe(false);
+    TestBed.inject(AuthStore).logout(); // the session is kept in localStorage
   });
 });

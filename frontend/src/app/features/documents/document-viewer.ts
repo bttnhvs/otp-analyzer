@@ -13,6 +13,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { DocumentsApi } from '../../core/api/documents';
+import { AuthStore } from '../../core/auth/auth-store';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
@@ -31,6 +32,7 @@ export class DocumentViewer {
   private readonly router = inject(Router);
   private readonly store = inject(DocumentsStore);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly authStore = inject(AuthStore);
 
   // Bound from the route by withComponentInputBinding(): :id and the optional ?page= query param.
   readonly id = input.required<string>();
@@ -104,9 +106,15 @@ export class DocumentViewer {
           this.store.documents.reload();
           void this.router.navigate(['/documents']);
         },
-        error: () => {
+        error: (err: HttpErrorResponse) => {
           this.deleting.set(false);
-          this.deleteError.set('Could not delete the document. Try again.');
+          // 403: the demo account; its message is written for the user.
+          const message: unknown = err.error?.message;
+          this.deleteError.set(
+            err.status === 403 && typeof message === 'string'
+              ? message
+              : 'Could not delete the document. Try again.',
+          );
         },
       });
   }

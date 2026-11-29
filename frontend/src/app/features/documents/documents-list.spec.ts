@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthStore } from '../../core/auth/auth-store';
 import type { DocumentDto } from '../../core/api/documents';
 import { DocumentsList, POLL_INTERVAL_MS } from './documents-list';
 
@@ -131,5 +132,20 @@ describe('DocumentsList', () => {
       await waitForNextPoll();
       httpTesting.expectNone('/api/documents');
     });
+  });
+
+  it('hides the upload button for the demo account', async () => {
+    TestBed.inject(AuthStore).setSession({
+      accessToken: 'token',
+      user: { id: 'demo', email: 'demo@example.com', isDemo: true },
+    });
+    const fixture = await render([report]);
+
+    const buttons = [...fixture.nativeElement.querySelectorAll('button')] as HTMLButtonElement[];
+    expect(buttons.some((b) => b.textContent!.includes('Upload document'))).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Uploading is not available in the demo account.',
+    );
+    TestBed.inject(AuthStore).logout(); // the session is kept in localStorage
   });
 });

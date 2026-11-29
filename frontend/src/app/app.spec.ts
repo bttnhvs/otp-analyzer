@@ -37,4 +37,14 @@ describe('App', () => {
     expect(header.textContent).toContain('anna@example.com');
     expect(header.querySelector('button')?.textContent).toContain('Log out');
   });
+
+  it('shows the disclaimer on every page, also when logged out', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const footer: HTMLElement = fixture.nativeElement.querySelector('footer');
+
+    expect(footer.textContent).toContain('Not investment advice.');
+    expect(footer.textContent).toContain('check them against the source document');
+    expect(footer.textContent).toContain('not affiliated with or endorsed by OTP Bank');
+  });
 });

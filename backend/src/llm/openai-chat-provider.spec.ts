@@ -1,4 +1,5 @@
-import { OpenAiChatProvider } from './openai-chat-provider.js';
+import { Logger } from '@nestjs/common';
+import { OpenAiChatProvider, retryDelayMs } from './openai-chat-provider.js';
 
 describe('OpenAiChatProvider', () => {
   const provider = new OpenAiChatProvider({
@@ -115,10 +116,26 @@ describe('OpenAiChatProvider', () => {
     };
 
     function respondWithContent(content: string) {
-      fetchMock.mockResolvedValue(
-        Response.json({ choices: [{ message: { content } }] }),
-      );
+      fetchMock.mockResolvedValue(answer(content));
     }
+
+    function answer(content: string) {
+      return Response.json({ choices: [{ message: { content } }] });
+    }
+
+    // Records the waits instead of waiting.
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const patient = new OpenAiChatProvider({
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: 'test-key',
+      model: 'gpt-5-mini',
+      sleep,
+    });
+
+    beforeEach(() => {
+      sleep.mockClear();
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    });
 
     it('asks for JSON that follows the schema, without streaming', async () => {
       respondWithContent('{"value":4.1}');
@@ -150,14 +167,68 @@ describe('OpenAiChatProvider', () => {
       );
     });
 
-    it('reports the status and reason of a failed request', async () => {
-      fetchMock.mockResolvedValue(
-        new Response('{"error":{"message":"high demand"}}', { status: 503 }),
+    it('waits and asks again when the provider is busy or rate-limited', async () => {
+      fetchMock
+        .mockResolvedValueOnce(new Response('busy', { status: 503 }))
+        .mockResolvedValueOnce(new Response('quota', { status: 429 }))
+        .mockResolvedValueOnce(answer('{"value":4.1}'));
+
+      expect(await patient.completeJson(messages, schema)).toEqual({
+        value: 4.1,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([5_000, 15_000]);
+    });
+
+    it('gives up after four retries with the last error', async () => {
+      fetchMock.mockImplementation(() =>
+        Promise.resolve(
+          new Response('{"error":{"message":"high demand"}}', { status: 503 }),
+        ),
       );
 
-      await expect(provider.completeJson(messages, schema)).rejects.toThrow(
+      await expect(patient.completeJson(messages, schema)).rejects.toThrow(
         /\(503\).*high demand/,
       );
+      expect(fetchMock).toHaveBeenCalledTimes(5);
+    });
+
+    it('does not retry other errors, e.g. a bad key', async () => {
+      fetchMock.mockResolvedValue(new Response('bad key', { status: 401 }));
+
+      await expect(patient.completeJson(messages, schema)).rejects.toThrow(
+        /\(401\)/,
+      );
+      expect(sleep).not.toHaveBeenCalled();
+    });
+  });
+
+  it('does not retry a streamed chat answer: the user is waiting', async () => {
+    fetchMock.mockResolvedValue(new Response('busy', { status: 503 }));
+
+    await expect(collect(provider.stream(messages))).rejects.toThrow(/\(503\)/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe('retryDelayMs', () => {
+    it("uses the provider's hint: Retry-After or Gemini's retryDelay", () => {
+      const withHeader = new Response('', { headers: { 'Retry-After': '12' } });
+      expect(retryDelayMs(withHeader, '', 0)).toBe(12_000);
+      expect(retryDelayMs(new Response(''), '{"retryDelay": "37s"}', 0)).toBe(
+        37_000,
+      );
+    });
+
+    it('otherwise waits longer and longer, up to a minute', () => {
+      const plain = new Response('');
+      expect([0, 1, 2, 3, 4].map((n) => retryDelayMs(plain, '', n))).toEqual([
+        5_000, 15_000, 30_000, 60_000, 60_000,
+      ]);
+    });
+
+    it('never waits more than 90 seconds', () => {
+      const header = new Response('', { headers: { 'Retry-After': '600' } });
+      expect(retryDelayMs(header, '', 0)).toBe(90_000);
     });
   });
 

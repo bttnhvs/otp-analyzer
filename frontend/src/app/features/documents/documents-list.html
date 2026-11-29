@@ -62,7 +62,12 @@
   <p class="message">Loading…</p>
 } @else if (documents.value()?.length === 0) {
   <p class="message">
-    {{ hasFilters() ? 'No documents match the filters.' : 'No documents yet.' }}
+    @if (hasFilters()) {
+      No documents match the filters.
+    } @else {
+      No documents yet. Upload a quarterly or annual report to ask questions about it and see its
+      metrics on the dashboard.
+    }
   </p>
 } @else {
   <table>

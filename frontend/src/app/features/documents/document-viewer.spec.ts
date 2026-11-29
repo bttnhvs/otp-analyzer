@@ -99,6 +99,31 @@ describe('DocumentViewer', () => {
     expect(element.querySelector('iframe')).toBeNull();
   });
 
+  it('offers a retry when loading fails, and loads the document again', async () => {
+    fixture.componentRef.setInput('id', 'doc-1');
+    fixture.detectChanges();
+    httpTesting
+      .expectOne('/api/documents/doc-1')
+      .flush('', { status: 500, statusText: 'Server Error' });
+    httpTesting
+      .expectOne('/api/documents/doc-1/file')
+      .flush(new Blob(), { status: 500, statusText: 'Server Error' });
+    flushListRequest();
+    await fixture.whenStable();
+
+    const alert = element.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain('Could not load the document.');
+    alert.querySelector('button')!.click();
+    fixture.detectChanges();
+
+    httpTesting.expectOne('/api/documents/doc-1').flush(report);
+    httpTesting
+      .expectOne('/api/documents/doc-1/file')
+      .flush(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
+    await fixture.whenStable();
+    expect(element.querySelector('iframe')).not.toBeNull();
+  });
+
   describe('deleting', () => {
     function clickDelete() {
       element.querySelector<HTMLButtonElement>('button.danger')!.click();

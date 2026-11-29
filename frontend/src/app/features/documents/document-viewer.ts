@@ -90,6 +90,12 @@ export class DocumentViewer {
     });
   }
 
+  // Loads both again; only the failed one would be enough, but the two always belong together.
+  protected retry(): void {
+    this.document.reload();
+    this.file.reload();
+  }
+
   protected deleteDocument(): void {
     const title = this.document.value()?.title ?? 'this document';
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) {

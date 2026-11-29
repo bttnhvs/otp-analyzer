@@ -3,7 +3,10 @@
 @if (notFound()) {
   <p class="message" role="alert">This document does not exist or was deleted.</p>
 } @else if (document.error() || file.error()) {
-  <p class="message error" role="alert">Could not load the document.</p>
+  <p class="message error" role="alert">
+    Could not load the document.
+    <button type="button" (click)="retry()">Retry</button>
+  </p>
 } @else {
   @if (document.value(); as doc) {
     <header>

@@ -321,8 +321,14 @@ until K rows pass the filters, and results stay in exact distance order.
 ### 5.3 Metric extraction
 
 1. For each metric definition (key, names in HU and EN, unit, basis), retrieve the most relevant chunks of the document. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
-2. Ask the chat model for structured JSON: `{ key, value | null, unit, pageNumber, snippet }`.
-3. Validate the response (schema, plausible range, snippet actually present on that page).
+2. Ask the chat model for structured JSON: `{ value | null, pageNumber | null, snippet | null }`
+   (`metrics/extraction-prompt.ts`). Key and unit come from the definition, so the model is not asked for them; it
+   must give the value in the definition's unit and answer null instead of converting from another unit. The period
+   is spelled out (`the quarter 2026 Q1 alone (not year-to-date)`, `the full year 2025`, `at the end of 2025`).
+3. Validate the response (schema, plausible range, snippet actually present on that page)
+   (`metrics/extraction-validation.ts`). The snippet check compares whitespace- and case-insensitively; it rejects
+   a value the model invented, because it cannot quote text that is not on the page. A rejected answer is stored
+   as missing and its reason is logged.
 4. Store as `MetricValue`. Not found or failed validation is stored with `value = null`.
 
 Metric definitions live in one configuration file (`backend/src/metrics/metric-definitions.ts`) so they can be

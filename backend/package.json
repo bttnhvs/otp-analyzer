@@ -23,7 +23,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "test:llm": "vitest run --config ./vitest.config.llm.ts",
     "import:reports": "nest build && node dist/cli/import-reports.js",
-    "extract:metrics": "nest build && node dist/cli/extract-metrics.js"
+    "extract:metrics": "nest build && node dist/cli/extract-metrics.js",
+    "seed:demo": "nest build && node dist/cli/seed-demo.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

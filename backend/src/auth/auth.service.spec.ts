@@ -18,8 +18,10 @@ function makeUser(overrides: Partial<User> = {}): User {
 
 describe('AuthService', () => {
   let users: {
+    findById: ReturnType<typeof vi.fn>;
     findByEmail: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
+    upsertDemo: ReturnType<typeof vi.fn>;
   };
   let jwt: { signAsync: ReturnType<typeof vi.fn> };
   let service: AuthService;
@@ -30,6 +32,9 @@ describe('AuthService', () => {
       findByEmail: vi.fn().mockResolvedValue(null),
       create: vi.fn((data: { email: string; passwordHash: string }) =>
         Promise.resolve(makeUser(data)),
+      ),
+      upsertDemo: vi.fn((email: string, passwordHash: string) =>
+        Promise.resolve(makeUser({ email, passwordHash, isDemo: true })),
       ),
     };
     jwt = { signAsync: vi.fn().mockResolvedValue('signed-token') };
@@ -154,6 +159,40 @@ describe('AuthService', () => {
       await expect(service.getProfile('deleted-user')).rejects.toThrow(
         UnauthorizedException,
       );
+    });
+  });
+  describe('ensureDemoUser', () => {
+    it('creates the demo user with a hashed password', async () => {
+      const demo = await service.ensureDemoUser(
+        ' Demo@Example.com ',
+        'demo-password',
+      );
+
+      const [email, passwordHash] = users.upsertDemo.mock.calls[0];
+      expect(email).toBe('demo@example.com');
+      expect(await argon2.verify(passwordHash, 'demo-password')).toBe(true);
+      expect(demo).toEqual({
+        id: 'user-1',
+        email: 'demo@example.com',
+        isDemo: true,
+      });
+    });
+
+    it('updates the existing demo user when run again', async () => {
+      users.findByEmail.mockResolvedValue(makeUser({ isDemo: true }));
+
+      await service.ensureDemoUser('demo@example.com', 'new-password');
+
+      expect(users.upsertDemo).toHaveBeenCalledOnce();
+    });
+
+    it('never turns a registered user into the demo user', async () => {
+      users.findByEmail.mockResolvedValue(makeUser({ isDemo: false }));
+
+      await expect(
+        service.ensureDemoUser('anna@example.com', 'demo-password'),
+      ).rejects.toThrow(ConflictException);
+      expect(users.upsertDemo).not.toHaveBeenCalled();
     });
   });
 });

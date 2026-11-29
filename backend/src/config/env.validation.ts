@@ -1,6 +1,8 @@
 import { plainToInstance } from 'class-transformer';
 import {
+  IsEmail,
   IsIn,
+  IsOptional,
   IsInt,
   IsString,
   IsUrl,
@@ -100,6 +102,17 @@ class EnvironmentVariables {
   @Min(1)
   @Max(2000)
   EMBEDDING_DIMENSION: number = 1536;
+
+  // The shared demo account that `npm run seed:demo` creates (SPEC.md 2). example.com is reserved for examples,
+  // so the address can never belong to a real person.
+  @IsEmail()
+  DEMO_EMAIL: string = 'demo@example.com';
+
+  // Only the seed command needs it; the app starts without it. Same minimum as a registered password.
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  DEMO_PASSWORD?: string;
 }
 
 // Called by ConfigModule at startup. Throws, so the app refuses to start with a broken config.

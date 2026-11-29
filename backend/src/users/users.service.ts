@@ -29,4 +29,13 @@ export class UsersService {
   create(data: { email: string; passwordHash: string }): Promise<User> {
     return this.prisma.user.create({ data });
   }
+
+  // Creates the demo user, or sets a new password on it when the seed runs again.
+  upsertDemo(email: string, passwordHash: string): Promise<User> {
+    return this.prisma.user.upsert({
+      where: { email },
+      create: { email, passwordHash, isDemo: true },
+      update: { passwordHash },
+    });
+  }
 }

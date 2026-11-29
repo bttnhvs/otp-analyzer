@@ -215,6 +215,12 @@ found in the document, so the chart can show the gap. `id` is the `MetricValue` 
 
 ### Demo user restrictions
 
+The demo user is created by `npm run seed:demo` (`backend/src/cli/seed-demo.ts`): it creates or updates the user
+`DEMO_EMAIL` with `isDemo = true` and the password `DEMO_PASSWORD`, then imports the public OTP reports listed in
+`documents/otp-reports.ts` with the same service as `npm run import:reports`. Running it again only updates the
+password and imports missing reports. It refuses to use the email of a registered, non-demo user. It is a Nest
+command, not a Prisma seed, because processing the reports needs the app's embedding and chat providers.
+
 Requests from a user with `isDemo = true`:
 
 - cannot upload or delete documents and cannot correct metrics (403 with a clear message),

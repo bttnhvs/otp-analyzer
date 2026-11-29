@@ -49,6 +49,20 @@ export class AuthService {
     return this.createAuthResponse(user);
   }
 
+  // Used by `npm run seed:demo`. Running it again only updates the password.
+  async ensureDemoUser(email: string, password: string): Promise<PublicUser> {
+    const normalized = normalizeEmail(email);
+    const existing = await this.users.findByEmail(normalized);
+    // Never turn a real account into the shared demo account.
+    if (existing && !existing.isDemo) {
+      throw new ConflictException(
+        `${normalized} is a registered user, not the demo user`,
+      );
+    }
+    const passwordHash = await argon2.hash(password);
+    return toPublicUser(await this.users.upsertDemo(normalized, passwordHash));
+  }
+
   async getProfile(userId: string): Promise<PublicUser> {
     const user = await this.users.findById(userId);
     // The token can outlive the user (e.g. account deleted), so a valid token alone is not enough.

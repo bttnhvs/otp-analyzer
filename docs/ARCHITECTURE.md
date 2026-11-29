@@ -226,6 +226,11 @@ Requests from a user with `isDemo = true`:
 - cannot upload or delete documents and cannot correct metrics (403 with a clear message),
 - can create conversations and send messages within a stricter daily message limit (`DEMO_DAILY_MESSAGE_LIMIT`).
 
+The 403 comes from `NoDemoGuard` (`auth/no-demo.guard.ts`), added with `@UseGuards` to `POST /documents`,
+`DELETE /documents/:id` and `PATCH /metrics/:id`. It loads the user from the database instead of reading a flag
+from the token, so the database is the only source of truth. Guards run before interceptors, so a demo upload is
+rejected before the file is read. The message limit is shared by everyone using the demo account.
+
 The demo account is shared, so visitors can see each other's conversations. To limit this, a scheduled cleanup
 deletes the demo user's conversations older than 24 hours. The README lists this as a known limitation.
 

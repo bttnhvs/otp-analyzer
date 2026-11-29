@@ -22,6 +22,7 @@ export default defineConfig({
       MAX_UPLOAD_MB: '1',
       DAILY_UPLOAD_LIMIT: '2',
       DAILY_MESSAGE_LIMIT: '3',
+      DEMO_DAILY_MESSAGE_LIMIT: '1',
     },
   },
 });

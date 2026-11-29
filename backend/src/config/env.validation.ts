@@ -59,6 +59,11 @@ class EnvironmentVariables {
   @Min(1)
   DAILY_MESSAGE_LIMIT: number = 50;
 
+  // The same for the shared demo account. Stricter, because every visitor uses it.
+  @IsInt()
+  @Min(1)
+  DEMO_DAILY_MESSAGE_LIMIT: number = 10;
+
   // 'fake' needs no API key: a fixed test answer, for tests and for running the app offline.
   @IsIn(['openai', 'fake'])
   LLM_PROVIDER: 'openai' | 'fake' = 'fake';

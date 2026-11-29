@@ -11,10 +11,12 @@ import {
   Query,
   StreamableFile,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
+import { NoDemoGuard } from '../auth/no-demo.guard.js';
 import { DocumentsService } from './documents.service.js';
 import { CreateDocumentDto } from './dto/create-document.dto.js';
 import { ListDocumentsQueryDto } from './dto/list-documents-query.dto.js';
@@ -30,6 +32,7 @@ export class DocumentsController {
 
   // FileInterceptor reads the multipart field "file" with multer (size limit set in DocumentsModule).
   @Post()
+  @UseGuards(NoDemoGuard)
   @UseInterceptors(FileInterceptor('file'))
   create(
     @CurrentUser() user: AuthUser,
@@ -62,6 +65,7 @@ export class DocumentsController {
   }
 
   @Delete(':id')
+  @UseGuards(NoDemoGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
     @CurrentUser() user: AuthUser,

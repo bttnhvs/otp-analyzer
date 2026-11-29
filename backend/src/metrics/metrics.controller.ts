@@ -6,8 +6,10 @@ import {
   ParseUUIDPipe,
   Patch,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
+import { NoDemoGuard } from '../auth/no-demo.guard.js';
 import { ListMetricsQueryDto } from './dto/list-metrics-query.dto.js';
 import { UpdateMetricDto } from './dto/update-metric.dto.js';
 import { MetricsService } from './metrics.service.js';
@@ -22,6 +24,7 @@ export class MetricsController {
   }
 
   @Patch(':id')
+  @UseGuards(NoDemoGuard)
   update(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseUUIDPipe) id: string,

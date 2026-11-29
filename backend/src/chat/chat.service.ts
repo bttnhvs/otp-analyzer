@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ChatProvider } from '../llm/chat-provider.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UsageService } from '../users/usage.service.js';
+import { UsersService } from '../users/users.service.js';
 import { type Citation, extractCitations } from './citations.js';
 import type { SendMessageDto } from './dto/send-message.dto.js';
 import { buildPrompt, MAX_HISTORY_MESSAGES } from './prompt-builder.js';
@@ -22,6 +23,7 @@ export class ChatService {
     private readonly retrieval: RetrievalService,
     private readonly chat: ChatProvider,
     private readonly usage: UsageService,
+    private readonly users: UsersService,
     private readonly config: ConfigService,
   ) {}
 
@@ -35,12 +37,13 @@ export class ChatService {
     if (!conversation) {
       throw new NotFoundException('Conversation not found');
     }
-    // Counted when the answer starts, even if it later fails or is aborted: the model call is paid for anyway.
-    await this.usage.consume(
-      userId,
-      'CHAT_MESSAGE',
-      this.config.getOrThrow<number>('DAILY_MESSAGE_LIMIT'),
+    // The shared demo account has a stricter limit, because every visitor uses it.
+    const user = await this.users.findById(userId);
+    const limit = this.config.getOrThrow<number>(
+      user?.isDemo ? 'DEMO_DAILY_MESSAGE_LIMIT' : 'DAILY_MESSAGE_LIMIT',
     );
+    // Counted when the answer starts, even if it later fails or is aborted: the model call is paid for anyway.
+    await this.usage.consume(userId, 'CHAT_MESSAGE', limit);
   }
 
   // An async generator: the caller receives each event as soon as it is ready.

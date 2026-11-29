@@ -13,7 +13,7 @@ export type ValidationResult =
   // A rejected answer is stored as missing; the reason only goes to the log.
   | { ok: false; reason: string };
 
-const NOT_FOUND: ExtractedMetric = {
+export const NOT_FOUND: ExtractedMetric = {
   value: null,
   sourcePage: null,
   sourceSnippet: null,

@@ -1,0 +1,116 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { Document } from '../generated/prisma/client.js';
+import type { DocumentType } from '../generated/prisma/enums.js';
+import { ChatProvider } from '../llm/chat-provider.js';
+import { EmbeddingProvider } from '../llm/embedding-provider.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { toVectorLiteral } from '../prisma/vector.js';
+import {
+  buildExtractionPrompt,
+  EXTRACTION_SCHEMA,
+  type ExtractionSource,
+} from './extraction-prompt.js';
+import {
+  type ExtractedMetric,
+  NOT_FOUND,
+  validateExtraction,
+} from './extraction-validation.js';
+import {
+  METRIC_DEFINITIONS,
+  type MetricDefinition,
+} from './metric-definitions.js';
+
+// Only these report the metrics of SPEC.md 5.4 for a clear period (ARCHITECTURE.md 5.1, step 6).
+const EXTRACTED_TYPES: DocumentType[] = ['QUARTERLY_REPORT', 'ANNUAL_REPORT'];
+
+// Excerpts sent to the model per metric. A metric is usually in a summary table and repeated in the text,
+// so a few of the most similar chunks are enough, and the prompt stays small.
+const SOURCES_PER_METRIC = 6;
+
+// Extracts the metrics of one document and stores them with their evidence (ARCHITECTURE.md 5.3).
+@Injectable()
+export class MetricExtractionService {
+  private readonly logger = new Logger(MetricExtractionService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly embeddings: EmbeddingProvider,
+    private readonly chat: ChatProvider,
+  ) {}
+
+  // Never throws for one metric: a failed model call or a rejected answer is stored as missing
+  // and logged, so one bad answer (or a busy model) does not cost the other metrics.
+  async extract(document: Document): Promise<void> {
+    if (!EXTRACTED_TYPES.includes(document.type)) {
+      return;
+    }
+    // One metric after the other, not in parallel: a free-tier model allows only a few requests per minute.
+    for (const definition of METRIC_DEFINITIONS) {
+      const metric = await this.extractOne(document, definition);
+      await this.prisma.metricValue.upsert({
+        where: {
+          documentId_key: { documentId: document.id, key: definition.key },
+        },
+        create: {
+          documentId: document.id,
+          key: definition.key,
+          unit: definition.unit,
+          ...metric,
+        },
+        update: { unit: definition.unit, ...metric },
+      });
+    }
+  }
+
+  private async extractOne(
+    document: Document,
+    definition: MetricDefinition,
+  ): Promise<ExtractedMetric> {
+    try {
+      const sources = await this.findSources(document.id, definition);
+      if (sources.length === 0) {
+        return NOT_FOUND;
+      }
+      const answer = await this.chat.completeJson(
+        buildExtractionPrompt(definition, document, sources),
+        EXTRACTION_SCHEMA,
+      );
+      const result = validateExtraction(answer, definition, sources);
+      if (!result.ok) {
+        this.logger.warn(
+          `${definition.key} of document ${document.id} rejected: ${result.reason}`,
+        );
+        return NOT_FOUND;
+      }
+      return result.metric;
+    } catch (error) {
+      this.logger.error(
+        `Extracting ${definition.key} of document ${document.id} failed`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      return NOT_FOUND;
+    }
+  }
+
+  // The chunks of this document most similar to the metric's names and basis.
+  // No user filter needed: the document id comes from the ingestion job, not from a request.
+  private async findSources(
+    documentId: string,
+    definition: MetricDefinition,
+  ): Promise<ExtractionSource[]> {
+    const query = `${definition.names.en} ${definition.names.hu} ${definition.basis}`;
+    const [vector] = await this.embeddings.embed([query]);
+    const [, sources] = await this.prisma.$transaction([
+      // As in RetrievalService: the WHERE runs after the HNSW index scan, so keep scanning until
+      // enough chunks of this document are found.
+      this.prisma.$executeRaw`SET LOCAL hnsw.iterative_scan = strict_order`,
+      this.prisma.$queryRaw<ExtractionSource[]>`
+        SELECT "pageNumber", content
+        FROM "Chunk"
+        WHERE "documentId" = ${documentId}
+        ORDER BY embedding <=> ${toVectorLiteral(vector)}::vector
+        LIMIT ${SOURCES_PER_METRIC}`,
+    ]);
+    return sources;
+  }
+}

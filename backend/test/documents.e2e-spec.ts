@@ -210,10 +210,8 @@ describe('Documents (e2e)', () => {
       const { body: created } = await upload(pdf).expect(201);
       await ingestion.whenIdle();
       expect(await prisma.chunk.count()).toBeGreaterThan(0);
-      // Extraction does not exist yet (M5), so the metric is added directly.
-      await prisma.metricValue.create({
-        data: { documentId: created.id, key: 'ROE', value: 21.5, unit: '%' },
-      });
+      // Processing also stored the metrics (all missing with the fake chat model).
+      expect(await prisma.metricValue.count()).toBeGreaterThan(0);
 
       await del(`/api/documents/${created.id}`, token).expect(204);
 
@@ -262,6 +260,12 @@ describe('Documents (e2e)', () => {
         { pageNumber: 1, dims: 1536 },
         { pageNumber: 2, dims: 1536 },
       ]);
+      // Then the metrics are extracted. The fake chat model finds nothing, so all are stored as missing.
+      const metrics = await prisma.metricValue.findMany({
+        where: { documentId: document.id },
+      });
+      expect(metrics).toHaveLength(7);
+      expect(metrics.every((metric) => metric.value === null)).toBe(true);
     });
 
     it('marks documents interrupted by a restart as FAILED on startup', async () => {

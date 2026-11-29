@@ -5,7 +5,9 @@ import {
   type OnApplicationBootstrap,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import type { Document } from '../generated/prisma/client.js';
 import { EmbeddingProvider } from '../llm/embedding-provider.js';
+import { MetricExtractionService } from '../metrics/metric-extraction.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toVectorLiteral } from '../prisma/vector.js';
 import { StorageService } from '../storage/storage.service.js';
@@ -37,6 +39,7 @@ export class IngestionService
     private readonly storage: StorageService,
     private readonly extractor: PdfTextExtractor,
     private readonly embeddings: EmbeddingProvider,
+    private readonly metrics: MetricExtractionService,
   ) {}
 
   // Jobs live only in this process, so after a restart or crash nothing will ever finish documents
@@ -81,8 +84,9 @@ export class IngestionService
   }
 
   async process(documentId: string): Promise<void> {
+    let document: Document;
     try {
-      const document = await this.prisma.document.update({
+      document = await this.prisma.document.update({
         where: { id: documentId },
         data: { status: 'PROCESSING' },
       });
@@ -119,6 +123,21 @@ export class IngestionService
       );
     } catch (error) {
       await this.markFailed(documentId, error);
+      return;
+    }
+    await this.extractMetrics(document);
+  }
+
+  // After READY, so the document can be searched in the chat while the metrics are extracted
+  // (ARCHITECTURE.md 5.1, step 7). The document stays READY even if this fails: its text is fine.
+  private async extractMetrics(document: Document): Promise<void> {
+    try {
+      await this.metrics.extract(document);
+    } catch (error) {
+      this.logger.error(
+        `Extracting the metrics of document ${document.id} failed`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 

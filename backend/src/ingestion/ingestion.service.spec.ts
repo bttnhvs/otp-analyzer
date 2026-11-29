@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Readable } from 'node:stream';
 import type { EmbeddingProvider } from '../llm/embedding-provider.js';
+import type { MetricExtractionService } from '../metrics/metric-extraction.service.js';
 import { FakeEmbeddingProvider } from '../llm/fake-embedding-provider.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { StorageService } from '../storage/storage.service.js';
@@ -23,6 +24,7 @@ describe('IngestionService', () => {
   };
   let extractor: { extractPages: ReturnType<typeof vi.fn> };
   let embeddings: EmbeddingProvider;
+  let metrics: { extract: ReturnType<typeof vi.fn> };
   let service: IngestionService;
 
   beforeEach(() => {
@@ -50,11 +52,13 @@ describe('IngestionService', () => {
     };
     extractor = { extractPages: vi.fn() };
     embeddings = new FakeEmbeddingProvider(4);
+    metrics = { extract: vi.fn().mockResolvedValue(undefined) };
     service = new IngestionService(
       prisma as unknown as PrismaService,
       storage as unknown as StorageService,
       extractor as unknown as PdfTextExtractor,
       embeddings,
+      metrics as unknown as MetricExtractionService,
     );
   });
 
@@ -132,6 +136,39 @@ describe('IngestionService', () => {
         errorMessage:
           'Processing failed. Please delete and upload the document again.',
       },
+    });
+  });
+
+  describe('metric extraction', () => {
+    it('runs after the document is READY', async () => {
+      extractor.extractPages.mockResolvedValue(pages(1));
+      metrics.extract.mockImplementation(() => {
+        expect(prisma.$transaction).toHaveBeenCalled();
+        return Promise.resolve();
+      });
+
+      await service.process('doc-1');
+
+      expect(metrics.extract).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'doc-1' }),
+      );
+    });
+
+    it('leaves the document READY when the extraction fails', async () => {
+      extractor.extractPages.mockResolvedValue(pages(1));
+      metrics.extract.mockRejectedValue(new Error('database is gone'));
+
+      await service.process('doc-1');
+
+      expect(prisma.document.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('does not run for a document that failed', async () => {
+      extractor.extractPages.mockRejectedValue(new NoTextLayerError());
+
+      await service.process('doc-1');
+
+      expect(metrics.extract).not.toHaveBeenCalled();
     });
   });
 

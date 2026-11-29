@@ -226,8 +226,13 @@ Consistent shape: `{ statusCode, message, error }`. Not-owned resources return 4
 3. Extract text **per page**. If there is no text layer, set `FAILED` with a reason.
 4. Chunk each page's text (target roughly 500–800 tokens with overlap). Keep tables intact where possible; never merge chunks across pages, so every chunk has exactly one `pageNumber`.
 5. Embed chunks in batches and insert them.
-6. For quarterly and annual reports, run metric extraction (5.3).
-7. Set `READY`, or `FAILED` with `errorMessage` on any error.
+6. Set `READY`, or `FAILED` with `errorMessage` on any error in steps 2–5.
+7. For quarterly and annual reports, run metric extraction (5.3) in the same background job
+   (`MetricExtractionService`). It runs after `READY`, so the document can already be used in the chat, and it
+   never changes the document's status: a failed model call or a rejected answer only stores that one metric as
+   missing and logs the reason. A temporary model error (e.g. a 503 from a busy free-tier model) must not force the
+   user to delete and upload the report again. Metrics are extracted one after the other, because free tiers allow
+   only a few requests per minute.
 
 For the MVP the background job can be an in-process async task. A queue (e.g. BullMQ) is a later improvement.
 

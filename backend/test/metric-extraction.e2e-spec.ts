@@ -178,4 +178,59 @@ describe('Metric extraction (e2e)', () => {
     expect(metrics).toEqual({});
     expect(chat.prompts).toEqual([]);
   });
+
+  describe('extracting again', () => {
+    const nimAnswer = {
+      value: 4.1,
+      pageNumber: 1,
+      snippet: 'Net interest margin 4.1%',
+    };
+
+    it('keeps a value corrected by hand and does not ask the model about it', async () => {
+      const id = await addDocument(prisma, embeddings, userId, pages);
+      await prisma.metricValue.create({
+        data: {
+          documentId: id,
+          key: 'NIM',
+          value: 4.2,
+          unit: '%',
+          manuallyEdited: true,
+        },
+      });
+      chat.script = { 'Net interest margin': nimAnswer };
+
+      await extraction.extract(
+        await prisma.document.findUniqueOrThrow({ where: { id } }),
+      );
+
+      const nim = await prisma.metricValue.findUniqueOrThrow({
+        where: { documentId_key: { documentId: id, key: 'NIM' } },
+      });
+      expect(Number(nim.value)).toBe(4.2);
+      expect(
+        chat.prompts.some((p) => p.includes('Net interest margin (')),
+      ).toBe(false);
+    });
+
+    it("re-extracts the user's ready reports only, and counts what was found", async () => {
+      const ready = await addDocument(prisma, embeddings, userId, pages);
+      await addDocument(prisma, embeddings, userId, pages, {
+        status: 'FAILED',
+      });
+      const bob = await prisma.user.create({
+        data: { email: 'bob@example.com', passwordHash: 'not-used' },
+      });
+      await addDocument(prisma, embeddings, bob.id, pages);
+      chat.script = { 'Net interest margin': nimAnswer };
+
+      const results = await extraction.extractForUser(userId);
+
+      expect(results).toEqual([{ title: 'Q1 2026 report', found: 1 }]);
+      const documentIds = await prisma.metricValue.findMany({
+        select: { documentId: true },
+        distinct: ['documentId'],
+      });
+      expect(documentIds).toEqual([{ documentId: ready }]);
+    });
+  });
 });

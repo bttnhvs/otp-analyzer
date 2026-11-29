@@ -44,8 +44,17 @@ export class MetricExtractionService {
     if (!EXTRACTED_TYPES.includes(document.type)) {
       return;
     }
+    // A value the user corrected is kept when the extraction runs again (SPEC.md 5.4).
+    const edited = await this.prisma.metricValue.findMany({
+      where: { documentId: document.id, manuallyEdited: true },
+      select: { key: true },
+    });
+    const editedKeys = new Set(edited.map(({ key }) => key));
     // One metric after the other, not in parallel: a free-tier model allows only a few requests per minute.
     for (const definition of METRIC_DEFINITIONS) {
+      if (editedKeys.has(definition.key)) {
+        continue;
+      }
       const metric = await this.extractOne(document, definition);
       await this.prisma.metricValue.upsert({
         where: {
@@ -60,6 +69,27 @@ export class MetricExtractionService {
         update: { unit: definition.unit, ...metric },
       });
     }
+  }
+
+  // Runs the extraction again on all of a user's processed reports, e.g. after the prompt was improved
+  // (`npm run extract:metrics`). Returns how many metrics were found per report.
+  async extractForUser(
+    userId: string,
+  ): Promise<{ title: string; found: number }[]> {
+    const documents = await this.prisma.document.findMany({
+      where: { userId, status: 'READY', type: { in: EXTRACTED_TYPES } },
+      orderBy: [{ periodYear: 'asc' }, { periodQuarter: 'asc' }],
+    });
+    const results: { title: string; found: number }[] = [];
+    for (const document of documents) {
+      this.logger.log(`Extracting the metrics of ${document.title}…`);
+      await this.extract(document);
+      const found = await this.prisma.metricValue.count({
+        where: { documentId: document.id, value: { not: null } },
+      });
+      results.push({ title: document.title, found });
+    }
+    return results;
   }
 
   private async extractOne(
@@ -77,8 +107,9 @@ export class MetricExtractionService {
       );
       const result = validateExtraction(answer, definition, sources);
       if (!result.ok) {
+        // The answer is logged too: it shows what to improve in the prompt or the checks.
         this.logger.warn(
-          `${definition.key} of document ${document.id} rejected: ${result.reason}`,
+          `${definition.key} of document ${document.id} rejected: ${result.reason}; answer: ${JSON.stringify(answer).slice(0, 300)}`,
         );
         return NOT_FOUND;
       }

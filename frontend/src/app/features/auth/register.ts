@@ -14,15 +14,29 @@ import { AuthStore } from '../../core/auth/auth-store';
       <h1>Create an account</h1>
 
       <label for="email">Email</label>
-      <input id="email" type="email" formControlName="email" autocomplete="email" />
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        aria-describedby="email-error"
+        [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+      />
       @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="field-error">Enter a valid email address.</p>
+        <p class="field-error" id="email-error">Enter a valid email address.</p>
       }
 
       <label for="password">Password</label>
-      <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        aria-describedby="password-error"
+        [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+      />
       @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="field-error">Use 8 to 128 characters.</p>
+        <p class="field-error" id="password-error">Use 8 to 128 characters.</p>
       }
 
       @if (error()) {

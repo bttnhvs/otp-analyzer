@@ -33,12 +33,21 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <label>
         Correct value ({{ unit() }})
-        <input type="number" step="any" formControlName="value" />
+        <input
+          #valueInput
+          type="number"
+          step="any"
+          formControlName="value"
+          aria-describedby="metric-value-error"
+          [attr.aria-invalid]="form.controls.value.touched && form.controls.value.invalid"
+        />
       </label>
       <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-      <button type="button" (click)="cancel()" [disabled]="saving()">Cancel</button>
+      <button type="button" (click)="cancel(); focusEditButton()" [disabled]="saving()">
+        Cancel
+      </button>
       @if (form.controls.value.touched && form.controls.value.hasError('required')) {
-        <p class="error">Enter a number.</p>
+        <p class="error" id="metric-value-error">Enter a number.</p>
       }
       @if (error(); as message) {
         <p class="error" role="alert">{{ message }}</p>
@@ -47,7 +56,7 @@
   } @else if (authStore.isDemo()) {
     <p class="note">Correcting values is not available in the demo account.</p>
   } @else {
-    <button type="button" (click)="edit()">
+    <button #editButton type="button" (click)="edit()">
       {{ p.value === null ? 'Fill in value' : 'Correct value' }}
     </button>
   }

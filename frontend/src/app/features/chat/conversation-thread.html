@@ -19,7 +19,8 @@
   @if (current.messages.length === 0 && !pending()) {
     <p class="message">No questions yet. Ask something about your documents.</p>
   } @else {
-    <ol class="messages">
+    <!-- Announced by screen readers; aria-busy below holds it back until the answer is complete. -->
+    <ol class="messages" aria-live="polite">
       @for (message of current.messages; track message.id) {
         <li [class]="message.role === 'USER' ? 'question' : 'answer'">
           <span class="visually-hidden">{{ message.role === 'USER' ? 'You:' : 'Assistant:' }}</span>

@@ -28,14 +28,16 @@ button {
 
 .row {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 
 .field {
   display: flex;
-  flex: 1;
+  flex: 1 1 7rem;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0; // the select's long option must not push the row out of the dialog
 }
 
 progress {

@@ -7,9 +7,10 @@
 .header {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding: 0 1.5rem;
-  height: 3.5rem;
+  flex-wrap: wrap; // narrow screens: the navigation moves to its own line
+  gap: 0.5rem 2rem;
+  padding: 0.5rem 1.5rem;
+  min-height: 2.5rem;
   border-bottom: 1px solid #ddd;
 }
 
@@ -36,8 +37,10 @@ nav,
 }
 
 .account {
+  flex-wrap: wrap;
   margin-left: auto;
   align-items: center;
+  overflow-wrap: anywhere;
 }
 
 .content {

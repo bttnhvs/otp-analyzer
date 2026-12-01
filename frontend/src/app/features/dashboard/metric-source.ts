@@ -3,6 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -10,6 +13,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -46,6 +50,10 @@ export class MetricSource {
     value: new FormControl<number | null>(null, [Validators.required]),
   });
 
+  private readonly injector = inject(Injector);
+  private readonly valueInput = viewChild<ElementRef<HTMLInputElement>>('valueInput');
+  private readonly editButton = viewChild<ElementRef<HTMLButtonElement>>('editButton');
+
   // By id: the same point reloaded after a save is a new object, but not a new selection.
   private readonly pointId = computed(() => this.point().id);
 
@@ -55,6 +63,8 @@ export class MetricSource {
       this.pointId();
       untracked(() => this.cancel());
     });
+    // The form replaces the button that had the focus, so move the focus into the form when it appears.
+    effect(() => this.valueInput()?.nativeElement.focus());
   }
 
   protected formatValue(value: number): string {
@@ -69,6 +79,11 @@ export class MetricSource {
   protected cancel(): void {
     this.editing.set(false);
     this.error.set(null);
+  }
+
+  // The form is gone and the button is back only after the next render.
+  protected focusEditButton(): void {
+    afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   protected save(): void {
@@ -86,6 +101,7 @@ export class MetricSource {
         next: (updated) => {
           this.saving.set(false);
           this.editing.set(false);
+          this.focusEditButton();
           this.saved.emit(updated);
         },
         error: (err: HttpErrorResponse) => {

@@ -103,6 +103,19 @@ describe('MetricSource', () => {
     expect(saved).toEqual([]);
   });
 
+  it('moves the focus into the form, and back to the button on cancel', async () => {
+    const element = render(roe);
+    document.body.append(element); // only attached elements can have the focus
+
+    buttonNamed(element, 'Correct value').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(element.querySelector('input'));
+
+    buttonNamed(element, 'Cancel').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(buttonNamed(element, 'Correct value'));
+  });
+
   it('offers to fill in a value that was not found', () => {
     const element = render({ ...roe, value: null, sourcePage: null, sourceSnippet: null });
 

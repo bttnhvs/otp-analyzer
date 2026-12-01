@@ -95,8 +95,8 @@ Tick items off as they are completed.
 - [x] Demo user restrictions: no upload, delete or metric correction; stricter message limit
 - [x] Scheduled cleanup of demo conversations older than 24 hours
 - [x] Permanent disclaimer in the UI (not investment advice, not affiliated with OTP Bank)
-- [ ] Loading, empty and error states reviewed on every page
-- [ ] Accessibility pass: keyboard, focus, labels, contrast
+- [x] Loading, empty and error states reviewed on every page
+- [x] Accessibility pass: keyboard, focus, labels, contrast
 - [ ] Dockerfile for the backend; deployment of frontend, backend and database
 - [ ] README: what it is, screenshots, architecture diagram, key decisions and trade-offs, how to run, known limitations
 - [ ] Short demo video or GIF

@@ -4,9 +4,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
   selector: 'app-chat-empty',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p class="message">
-    Open a conversation, or start a new one to ask about your documents.
-  </p>`,
+  template: `
+    <h1>Chat</h1>
+    <p class="message">Open a conversation, or start a new one to ask about your documents.</p>
+  `,
   styles: `
     .message {
       color: #555;

@@ -1,14 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  input,
+  output,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import type { Granularity, MetricSeriesDto } from '../../core/api/metrics';
 import { formatValue, linePath, niceTicks, periodIndex, type Period } from './chart-geometry';
 import { MetricSource } from './metric-source';
 
 // Drawing area in SVG units. The SVG scales to the card's width through its viewBox.
-const WIDTH = 600;
-const HEIGHT = 220;
-const MARGIN = { top: 12, right: 16, bottom: 28, left: 56 };
+// About the card's real width, so text and marks are shown at about their real size.
+const WIDTH = 400;
+const HEIGHT = 200;
+// right: half of the last period label has to fit next to the plot.
+const MARGIN = { top: 12, right: 28, bottom: 28, left: 48 };
 // At most this many period labels under the axis, so "2026 Q1" labels do not overlap.
-const MAX_X_LABELS = 6;
+const MAX_X_LABELS = 5;
 
 const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
@@ -89,6 +100,8 @@ export class MetricChart {
     ),
   );
 
+  private readonly marks = viewChildren<ElementRef<SVGGElement>>('mark');
+
   // The mark whose source is shown under the chart. Kept by id, so it stays open
   // when the data reloads after a correction.
   private readonly selectedId = signal<string | null>(null);
@@ -103,8 +116,11 @@ export class MetricChart {
     this.selectedId.update((current) => (current === id ? null : id));
   }
 
-  protected closeSource(): void {
+  // The panel disappears with the focused close button; put the focus back on the mark that opened it.
+  protected closeSource(id: string): void {
     this.selectedId.set(null);
+    const index = this.dots().findIndex((dot) => dot.point.id === id);
+    this.marks()[index]?.nativeElement.focus();
   }
 
   protected readonly xLabels = computed(() => {

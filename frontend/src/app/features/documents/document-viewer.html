@@ -1,8 +1,10 @@
 <p class="back"><a routerLink="/documents">← Documents</a></p>
 
 @if (notFound()) {
+  <h1>Document</h1>
   <p class="message" role="alert">This document does not exist or was deleted.</p>
 } @else if (document.error() || file.error()) {
+  <h1>Document</h1>
   <p class="message error" role="alert">
     Could not load the document.
     <button type="button" (click)="retry()">Retry</button>

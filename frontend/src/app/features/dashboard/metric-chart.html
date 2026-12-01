@@ -28,10 +28,9 @@
       <path class="line" [attr.d]="path()" />
       <!-- SVG has no <button>, so the marks get the button role and keyboard handling by hand. -->
       @for (dot of dots(); track dot.point.id) {
-        <circle
-          [attr.cx]="dot.x"
-          [attr.cy]="dot.y"
-          [attr.r]="dot.missing ? 3 : 5"
+        <g
+          #mark
+          class="mark"
           [class.edited]="dot.point.manuallyEdited"
           [class.missing]="dot.missing"
           role="button"
@@ -43,7 +42,10 @@
           (keydown.space)="$event.preventDefault(); toggle(dot.point.id)"
         >
           <title>{{ dot.title }}</title>
-        </circle>
+          <!-- Invisible and larger than the dot, so it is easy to click or tap. -->
+          <circle class="hit" [attr.cx]="dot.x" [attr.cy]="dot.y" r="12" />
+          <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" [attr.r]="dot.missing ? 4 : 5" />
+        </g>
       }
     </svg>
 
@@ -53,7 +55,7 @@
         [periodLabel]="dot.periodLabel"
         [unit]="series().unit"
         (saved)="corrected.emit()"
-        (closed)="closeSource()"
+        (closed)="closeSource(dot.point.id)"
       />
     }
   } @else {

@@ -8,12 +8,14 @@
       id="upload-file"
       type="file"
       accept="application/pdf,.pdf"
+      aria-describedby="upload-file-error"
+      [attr.aria-invalid]="form.controls.file.touched && form.controls.file.invalid"
       [disabled]="uploading()"
       (change)="onFileChange($any($event.target))"
     />
     @let file = form.controls.file;
     @if (file.touched && file.errors) {
-      <p class="field-error">
+      <p class="field-error" id="upload-file-error">
         @if (file.errors['required']) {
           Choose a file.
         } @else if (file.errors['notPdf']) {
@@ -25,9 +27,15 @@
     }
 
     <label for="upload-title-input">Title</label>
-    <input id="upload-title-input" type="text" formControlName="title" />
+    <input
+      id="upload-title-input"
+      type="text"
+      formControlName="title"
+      aria-describedby="upload-title-error"
+      [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
+    />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="field-error">Enter a title (max 200 characters).</p>
+      <p class="field-error" id="upload-title-error">Enter a title (max 200 characters).</p>
     }
 
     <label for="upload-type">Type</label>
@@ -40,11 +48,21 @@
     <div class="row">
       <div class="field">
         <label for="upload-year">Year</label>
-        <input id="upload-year" type="number" formControlName="periodYear" />
+        <input
+          id="upload-year"
+          type="number"
+          formControlName="periodYear"
+          aria-describedby="upload-year-error"
+          [attr.aria-invalid]="form.controls.periodYear.touched && form.controls.periodYear.invalid"
+        />
       </div>
       <div class="field">
         <label for="upload-quarter">Quarter</label>
-        <select id="upload-quarter" formControlName="periodQuarter">
+        <select
+          id="upload-quarter"
+          formControlName="periodQuarter"
+          aria-describedby="upload-quarter-error"
+        >
           <option [ngValue]="null">None (whole year)</option>
           @for (quarter of [1, 2, 3, 4]; track quarter) {
             <option [ngValue]="quarter">Q{{ quarter }}</option>
@@ -60,10 +78,10 @@
       </div>
     </div>
     @if (form.controls.periodYear.touched && form.controls.periodYear.invalid) {
-      <p class="field-error">Enter a year between 1990 and 2100.</p>
+      <p class="field-error" id="upload-year-error">Enter a year between 1990 and 2100.</p>
     }
     @if (form.touched && form.errors?.['quarterRequired']) {
-      <p class="field-error">A quarterly report needs its quarter.</p>
+      <p class="field-error" id="upload-quarter-error">A quarterly report needs its quarter.</p>
     }
 
     @if (uploading()) {

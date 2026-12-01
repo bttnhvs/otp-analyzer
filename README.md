@@ -7,29 +7,53 @@ reports are shown on a dashboard.
 
 > Not investment advice. Not affiliated with OTP Bank.
 
-**Status:** early development – authentication (M1), document library (M2) and ingestion (M3) done, chat with citations (M4) next. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** feature complete for the MVP; deployment and the accuracy check of the extracted metrics are still
+open. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## What works so far
+## What it does
 
-- Register, log in and log out; the session survives a page reload
-- Every API route requires a JWT unless it is explicitly marked public; every page except login and register requires a logged-in user
-- Passwords are hashed with argon2 and never returned by the API
-- Upload PDF reports with metadata (title, type, year, quarter, language), with a progress bar
-- Uploads are checked on the server: PDF signature, 50 MB size limit, daily upload limit per user
-- Document list with filters by type, year and quarter, and a status badge per document
-- Open a document in the browser's PDF viewer, optionally at a given page (`/documents/:id?page=N`); download or delete it
-- Every document query is scoped to its owner; another user's document answers 404
-- Uploaded PDFs are processed in the background: text is extracted per page, split into chunks that keep their
-  page number, embedded and stored in pgvector
-- Scanned PDFs without a text layer end as `FAILED` ("no extractable text"); documents interrupted by a server restart
-  are marked `FAILED` on startup
-- The document list refreshes itself every few seconds while a document is still being processed
+- **Chat with citations.** Answers are streamed and based on excerpts of the uploaded reports. Each source under an answer opens
+  the PDF at the cited page. If the reports do not contain the answer, the assistant is instructed to say so; asked
+  for investment advice, to decline and offer facts instead.
+- **Metrics dashboard.** Seven metrics (profit after tax, ROE, net interest margin, cost/income, risk cost rate,
+  CET1, Stage 3 ratio) as quarterly or annual charts. Every extracted value keeps its page and the quoted text;
+  a wrong value can be corrected by hand. A missing value is a gap, never a zero.
+- **Document library.** Upload PDFs with type and period; they are processed in the background.
+- **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
+  reports; it can chat within a daily limit.
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI["Angular app"] -->|"HTTP and SSE"| API["NestJS API"]
+  API --> DB[("PostgreSQL + pgvector")]
+  API --> FS["PDF files on disk"]
+  API --> AI["Chat and embedding APIs"]
+```
+
+- **After an upload:** extract the text page by page → split into chunks that never cross a page → embed → store in
+  pgvector. For quarterly and annual reports, ask the chat model for each metric and validate the answer.
+- **For a question:** embed it → find the 8 closest chunks of the user's own documents → stream the answer → map its
+  `[n]` markers back to the chunks, so only sources that were really used are listed.
+
+## Key decisions and trade-offs
+
+| Decision                                           | Why                                                                                                                                                           | Cost                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| pgvector instead of a separate vector database     | One database; the vector search can filter by owner and period in the same SQL query                                                                          | Vector queries are raw SQL, outside Prisma's typed API      |
+| Chunks never cross a page                          | Every citation has exactly one page number                                                                                                                    | A table continued in the next chunk loses its column header |
+| Plain `pdfjs-dist` text extraction                 | Best of the four approaches tried on a real report; no system package                                                                                         | Tables are flattened to lines of text                       |
+| Validate extracted metrics in code                 | A number must appear on the cited page and in the quote, and fit a plausible range, or it is stored as missing; units are converted in code, not by the model | A real number from the wrong row or column can still pass   |
+| LLM vendors behind interfaces, called with `fetch` | Swappable by configuration; tests use fakes and cost nothing                                                                                                  | Retry and error handling is our own code                    |
+| Background work in the server process              | No queue to run for the MVP                                                                                                                                   | A restart marks unfinished documents as failed              |
+| Charts as plain SVG                                | No chart library; the points are real elements with keyboard access                                                                                           | Scales and ticks are our own code                           |
 
 ## Tech stack
 
 - **Frontend:** Angular (standalone components, signals, typed reactive forms), Vitest, angular-eslint
 - **Backend:** NestJS, Prisma, JWT auth guard, argon2, pdfjs-dist (PDF text), Vitest, oxlint
-- **AI:** OpenAI embeddings (`text-embedding-3-small`) and chat model (`gpt-5-mini`) behind provider interfaces
+- **AI:** any OpenAI-compatible chat and embedding API; model defaults `gpt-5-mini` and `text-embedding-3-small` (without API keys: fake providers)
 - **Database:** PostgreSQL with pgvector (Docker)
 
 ## Prerequisites
@@ -71,15 +95,17 @@ are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 
 ## Scripts
 
-| Command                             | Backend                                                            | Frontend        |
-| ----------------------------------- | ------------------------------------------------------------------ | --------------- |
-| `npm test`                          | unit tests                                                         | component tests |
-| `npm run test:e2e`                  | API e2e tests (\*)                                                 | –               |
-| `npm run test:llm`                  | live LLM tests (†)                                                 | –               |
-| `npm run import:reports -- <email>` | download and process OTP's public quarterly reports for a user (‡) | –               |
-| `npm run lint`                      | oxlint                                                             | angular-eslint  |
-| `npm run lint:types`                | type-aware oxlint                                                  | –               |
-| `npm run format`                    | Prettier                                                           | Prettier        |
+| Command                              | Backend                                                                   | Frontend        |
+| ------------------------------------ | ------------------------------------------------------------------------- | --------------- |
+| `npm test`                           | unit tests                                                                | component tests |
+| `npm run test:e2e`                   | API e2e tests (\*)                                                        | –               |
+| `npm run test:llm`                   | live LLM tests (†)                                                        | –               |
+| `npm run import:reports -- <email>`  | download and process OTP's public quarterly reports for a user (‡)        | –               |
+| `npm run extract:metrics -- <email>` | extract the metrics of a user's documents again; keeps manual corrections | –               |
+| `npm run seed:demo`                  | create the demo user and load the public reports (§)                      | –               |
+| `npm run lint`                       | oxlint                                                                    | angular-eslint  |
+| `npm run lint:types`                 | type-aware oxlint                                                         | –               |
+| `npm run format`                     | Prettier                                                                  | Prettier        |
 
 (\*) The e2e tests need the database running. They use a separate `otp_analyzer_test` database, created and
 migrated automatically, so they never touch your dev data.
@@ -92,6 +118,33 @@ The other tests use fake models and check the prompt and the handling of the ans
 otpgroup.info). The command needs a registered user, skips reports the user already has, and does not count towards
 the daily upload limit. Run it while no upload is being processed: like the server, it marks unfinished documents as
 interrupted when it starts.
+
+(§) Set `DEMO_PASSWORD` (and optionally `DEMO_EMAIL`) in `backend/.env` first. With real providers configured, this
+makes paid API calls; with the fake ones the search results and metrics are not meaningful.
+
+## Docker image of the backend
+
+```bash
+cd backend
+docker build -t otp-analyzer-backend .                    # the app
+docker build --target migrate -t otp-analyzer-migrate .   # applies the database migrations and exits
+```
+
+Both are configured with environment variables (`.env.example`). Inside a container `localhost` is the container
+itself, so `DATABASE_URL` needs the database's real host. Mount a volume at `/app/uploads`, writable by the `node`
+user; otherwise the uploaded PDFs are lost with the container.
+
+## Known limitations
+
+- The accuracy of the extracted metrics has not been measured yet. Check values against the source.
+- The validation cannot detect a figure taken from the wrong row or column of a table.
+- The rules for the assistant (grounded answers, no advice) are prompt instructions; they are tested, but a model
+  can still break them.
+- Scanned PDFs without a text layer are not supported.
+- The same report in two languages can fill the search results with near-duplicates.
+- The demo account is shared: visitors see each other's conversations (deleted after 24 hours) and share one daily
+  message limit.
+- Uploaded files are stored on local disk, and processing runs inside one server process.
 
 ## Documentation
 

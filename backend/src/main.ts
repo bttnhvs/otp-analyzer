@@ -8,6 +8,8 @@ async function bootstrap() {
   const config = app.get(ConfigService);
 
   configureApp(app);
+  // On SIGTERM (docker stop, a new deploy) close the server and the database connection before exiting.
+  app.enableShutdownHooks();
   app.enableCors({ origin: config.getOrThrow<string>('FRONTEND_ORIGIN') });
 
   await app.listen(config.getOrThrow<number>('PORT'));

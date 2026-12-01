@@ -1,0 +1,12 @@
+# Not copied into the image: secrets, local data, and everything the build creates itself.
+.env
+.env.*
+uploads
+node_modules
+dist
+coverage
+src/generated
+# An old incremental build state would make the compiler skip files whose output is not in the image.
+*.tsbuildinfo
+test
+*.md

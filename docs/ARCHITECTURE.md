@@ -495,6 +495,10 @@ The root `.gitignore` covers at least `.env`, `uploads/`, `node_modules/`, `dist
 ## 9. Deployment (target)
 
 - Frontend: static hosting.
-- Backend: a container host.
+- Backend: a container host. `backend/Dockerfile` builds the image (multi-stage: the final image has only the
+  compiled app and its runtime dependencies, and runs as the non-root `node` user). Migrations are not in it;
+  the `migrate` stage builds a second image that runs `prisma migrate deploy` and exits, as a step before a new
+  version starts. Configuration comes from environment variables. The CLI commands run in the image as
+  `node dist/cli/<command>.js`. On SIGTERM Nest closes the server and the database connection (shutdown hooks).
 - Database: managed PostgreSQL that supports `pgvector`.
 - File storage: object storage instead of local disk; hide it behind a small `StorageService` from the start so the switch is a single implementation change.

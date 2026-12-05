@@ -70,6 +70,28 @@ describe('Demo conversation cleanup (e2e)', () => {
     expect(await prisma.usageEvent.count()).toBe(1);
   });
 
+  it('also cleans up when the app starts', async () => {
+    const demo = await user('demo@example.com', true);
+    // Relative to the real clock: the startup run uses the current time.
+    await prisma.conversation.create({
+      data: {
+        userId: demo.id,
+        title: 'old',
+        createdAt: new Date(Date.now() - 2 * DEMO_CONVERSATION_TTL_MS),
+      },
+    });
+
+    // A second app instance, like a server waking up.
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    const restarted = moduleFixture.createNestApplication();
+    await restarted.init();
+    await restarted.close();
+
+    expect(await prisma.conversation.count()).toBe(0);
+  });
+
   it("never deletes a registered user's conversations", async () => {
     const anna = await user('anna@example.com', false);
     await conversation(anna.id, 30 * DEMO_CONVERSATION_TTL_MS, 'old');

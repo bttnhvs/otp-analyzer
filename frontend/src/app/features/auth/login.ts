@@ -6,6 +6,9 @@ import { Observable } from 'rxjs';
 import { AuthApi, type AuthResponse } from '../../core/api/auth';
 import { AuthStore } from '../../core/auth/auth-store';
 
+// After this long without an answer, the login explains why it is slow.
+export const SLOW_LOGIN_MS = 5000;
+
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +52,11 @@ import { AuthStore } from '../../core/auth/auth-store';
       </button>
       <button type="button" [disabled]="submitting()" (click)="tryDemo()">Try the demo</button>
       <p>The demo needs no account: a shared, read-only library of OTP Bank reports.</p>
+      @if (slow()) {
+        <p role="status">
+          The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
+        </p>
+      }
       <p>No account yet? <a routerLink="/register">Register</a></p>
     </form>
   `,
@@ -65,6 +73,8 @@ export class Login {
   });
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
+  // The free host puts the backend to sleep after 15 idle minutes; the first request wakes it up.
+  protected readonly slow = signal(false);
 
   protected submit(): void {
     if (this.form.invalid) {
@@ -91,13 +101,20 @@ export class Login {
   ): void {
     this.submitting.set(true);
     this.error.set(null);
+    const slowTimer = setTimeout(() => this.slow.set(true), SLOW_LOGIN_MS);
+    const done = () => {
+      clearTimeout(slowTimer);
+      this.slow.set(false);
+    };
 
     request.subscribe({
       next: (response) => {
+        done();
         this.authStore.setSession(response);
         void this.router.navigateByUrl('/');
       },
       error: (err: HttpErrorResponse) => {
+        done();
         this.submitting.set(false);
         this.error.set(errorMessage(err));
       },

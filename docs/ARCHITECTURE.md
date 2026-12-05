@@ -249,6 +249,8 @@ The cleanup is `DemoCleanupService.deleteOldDemoConversations` (`chat/demo-clean
 whose `createdAt` is more than 24 hours ago; their messages go with them (cascade). `UsageEvent` rows stay, so the
 cleanup does not reset the demo message limit. The cron runs inside the backend process, so with several backend
 instances each would run it; the delete is idempotent, so that is harmless.
+It also runs once at startup (`onApplicationBootstrap`): on a free host the backend sleeps when idle, so the
+hourly job may seldom run, and waking up is when it catches up. A failure there is logged and does not stop the app.
 
 ### Errors
 

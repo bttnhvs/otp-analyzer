@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth-store';
-import { Login } from './login';
+import { Login, SLOW_LOGIN_MS } from './login';
 
 describe('Login', () => {
   let httpTesting: HttpTestingController;
@@ -80,6 +80,34 @@ describe('Login', () => {
       .find((button) => button.textContent!.includes('Try the demo'))!
       .click();
   }
+
+  it('explains a slow answer while the server wakes up', async () => {
+    const fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    // Only now: whenStable() itself waits on timers, so it would hang on a fake clock.
+    vi.useFakeTimers();
+    try {
+      [...element.querySelectorAll('button')]
+        .find((b) => b.textContent === 'Try the demo')!
+        .click();
+      vi.advanceTimersByTime(SLOW_LOGIN_MS - 1);
+      fixture.detectChanges();
+      expect(element.querySelector('[role="status"]')).toBeNull();
+
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(element.querySelector('[role="status"]')!.textContent).toContain(
+        'The server is waking up',
+      );
+
+      httpTesting.expectOne('/api/auth/demo').flush(null, { status: 404, statusText: 'Not Found' });
+      fixture.detectChanges();
+      expect(element.querySelector('[role="status"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it('opens the demo without credentials', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

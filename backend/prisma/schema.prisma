@@ -70,6 +70,15 @@ model Document {
   @@index([userId, periodYear, periodQuarter])
 }
 
+// The bytes of a stored file, when STORAGE_DRIVER=database (DatabaseStorageService).
+// For free hosting, where the server's own disk is wiped on every restart.
+// Not linked to Document by a foreign key: Document.storagePath holds the key, as with the local disk.
+model StoredFile {
+  key       String   @id
+  data      Bytes // a bytea column
+  createdAt DateTime @default(now())
+}
+
 // One extracted metric of one document (SPEC.md 5.4), with its evidence. The period is the document's period.
 // No userId column: every query joins Document and filters by Document.userId.
 model MetricValue {

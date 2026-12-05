@@ -5,7 +5,7 @@
 ```
 Angular SPA  ──HTTP/SSE──►  NestJS API  ──►  PostgreSQL + pgvector
                                │
-                               ├──►  File storage (local disk in dev)
+                               ├──►  File storage (local disk, or a table in PostgreSQL)
                                └──►  LLM provider (chat + embeddings)
 ```
 
@@ -71,6 +71,13 @@ model Document {
   status        DocumentStatus @default(UPLOADED)
   errorMessage  String?
   createdAt     DateTime       @default(now())
+}
+
+// Only used when STORAGE_DRIVER=database; Document.storagePath holds the key.
+model StoredFile {
+  key       String   @id
+  data      Bytes    // bytea
+  createdAt DateTime @default(now())
 }
 
 model Chunk {
@@ -470,7 +477,8 @@ FRONTEND_ORIGIN=http://localhost:4200
 DATABASE_URL=postgresql://otp:otp@localhost:5432/otp_analyzer
 JWT_SECRET=change-me
 JWT_EXPIRES_IN=1d
-UPLOAD_DIR=./uploads
+STORAGE_DRIVER=local             # local | database
+UPLOAD_DIR=./uploads             # used when STORAGE_DRIVER=local
 MAX_UPLOAD_MB=50
 LLM_PROVIDER=fake                # openai | fake
 LLM_API_KEY=                     # required for openai
@@ -502,4 +510,9 @@ The root `.gitignore` covers at least `.env`, `uploads/`, `node_modules/`, `dist
   version starts. Configuration comes from environment variables. The CLI commands run in the image as
   `node dist/cli/<command>.js`. On SIGTERM Nest closes the server and the database connection (shutdown hooks).
 - Database: managed PostgreSQL that supports `pgvector`.
-- File storage: object storage instead of local disk; hide it behind a small `StorageService` from the start so the switch is a single implementation change.
+- File storage: behind `StorageService`, chosen by `STORAGE_DRIVER`. `local` keeps the PDFs in `UPLOAD_DIR`
+  (development, or a host with a lasting disk). `database` keeps them in the `StoredFile` table (`bytea`), for free
+  hosting where the server's disk is wiped on every restart and only the database lasts. That is fine for a few
+  dozen small PDFs (the demo reports are about 14 MB); with many or large files, object storage (S3 and the like)
+  would be the next implementation. `StoredFile` has no foreign key to `Document`, like files on disk:
+  `DocumentsService` deletes the file together with its document.

@@ -41,7 +41,12 @@ class EnvironmentVariables {
   })
   JWT_EXPIRES_IN: Duration = '1d';
 
-  // Folder for uploaded files, relative to where the backend is started.
+  // Where uploaded files are kept. 'local': UPLOAD_DIR on the server's disk.
+  // 'database': the StoredFile table, for hosts whose disk is wiped on restart.
+  @IsIn(['local', 'database'])
+  STORAGE_DRIVER: 'local' | 'database' = 'local';
+
+  // Folder for uploaded files, relative to where the backend is started. Used when STORAGE_DRIVER=local.
   @IsString()
   @MinLength(1)
   UPLOAD_DIR: string = './uploads';

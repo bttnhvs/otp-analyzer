@@ -2,6 +2,7 @@ import { OpenAiEmbeddingProvider } from './openai-embedding-provider.js';
 
 describe('OpenAiEmbeddingProvider', () => {
   const provider = new OpenAiEmbeddingProvider({
+    baseUrl: 'https://api.openai.com/v1',
     apiKey: 'test-key',
     model: 'text-embedding-3-small',
     dimension: 3,
@@ -48,6 +49,30 @@ describe('OpenAiEmbeddingProvider', () => {
       input: ['first', 'second'],
       dimensions: 3,
     });
+  });
+
+  it('calls another OpenAI-compatible API, and reads an index left out for 0', async () => {
+    const gemini = new OpenAiEmbeddingProvider({
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      apiKey: 'test-key',
+      model: 'gemini-embedding-001',
+      dimension: 3,
+    });
+    // As Gemini answers: the first item has no index.
+    respond(200, {
+      data: [{ index: 1, embedding: [0, 1, 0] }, { embedding: [1, 0, 0] }],
+    });
+
+    const vectors = await gemini.embed(['first', 'second']);
+
+    expect(vectors).toEqual([
+      [1, 0, 0],
+      [0, 1, 0],
+    ]);
+    const [url] = fetchMock.mock.calls[0] as [string];
+    expect(url).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/openai/embeddings',
+    );
   });
 
   it('does not call the API for an empty list', async () => {

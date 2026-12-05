@@ -55,9 +55,23 @@ DEMO_PASSWORD='<a long random password>' \
 npm run seed:demo
 ```
 
-The real providers (`LLM_PROVIDER=openai`, `EMBEDDING_PROVIDER=openai` and their keys) must be set, in `backend/.env`
-or on the command line. With the fake providers the stored vectors are meaningless and the chat finds nothing.
-Use the same embedding model and dimension as the deployed API. Visitors never need the demo password: the
+The real providers must be set, in `backend/.env` or on the command line, with the same values as in `render.yaml`
+(Google Gemini, one key for both):
+
+```
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+LLM_CHAT_MODEL=gemini-flash-lite-latest
+LLM_API_KEY=<Gemini key>
+EMBEDDING_PROVIDER=openai
+EMBEDDING_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+EMBEDDING_MODEL=gemini-embedding-001
+EMBEDDING_DIMENSION=1536
+EMBEDDING_API_KEY=<Gemini key>
+```
+
+With the fake providers the stored vectors are meaningless and the chat finds nothing. The embedding model and
+dimension must match the deployed API: a question's vector is only comparable to chunks embedded by the same model. Visitors never need the demo password: the
 "Try the demo" button logs them in.
 
 ## 4. Render services
@@ -70,7 +84,7 @@ Use the same embedding model and dimension as the deployed API. Visitors never n
    | --- | --- | --- |
    | otp-analyzer-api | `DATABASE_URL` | the Neon connection string |
    | otp-analyzer-api | `FRONTEND_ORIGIN` | `https://otp-analyzer.onrender.com` |
-   | otp-analyzer-api | `LLM_API_KEY`, `EMBEDDING_API_KEY` | your API key(s) |
+   | otp-analyzer-api | `LLM_API_KEY`, `EMBEDDING_API_KEY` | your Gemini API key (both) |
    | otp-analyzer | `API_BASE_URL` | `https://otp-analyzer-api.onrender.com` |
 
    Both addresses come from the service names. If a name is taken, Render adds a suffix: then correct the two

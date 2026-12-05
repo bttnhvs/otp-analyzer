@@ -14,6 +14,7 @@ export function createEmbeddingProvider(
   const dimension = config.getOrThrow<number>('EMBEDDING_DIMENSION');
   if (config.getOrThrow<string>('EMBEDDING_PROVIDER') === 'openai') {
     return new OpenAiEmbeddingProvider({
+      baseUrl: config.getOrThrow<string>('EMBEDDING_BASE_URL'),
       apiKey: config.getOrThrow<string>('EMBEDDING_API_KEY'),
       model: config.getOrThrow<string>('EMBEDDING_MODEL'),
       dimension,

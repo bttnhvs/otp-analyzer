@@ -107,6 +107,15 @@ class EnvironmentVariables {
   @MinLength(1)
   EMBEDDING_MODEL: string = 'text-embedding-3-small';
 
+  // An OpenAI-compatible API, like LLM_BASE_URL. For Google Gemini:
+  // https://generativelanguage.googleapis.com/v1beta/openai with EMBEDDING_MODEL=gemini-embedding-001.
+  @IsUrl({
+    protocols: ['https', 'http'],
+    require_protocol: true,
+    require_tld: false,
+  })
+  EMBEDDING_BASE_URL: string = 'https://api.openai.com/v1';
+
   // pgvector's HNSW index supports at most 2000 dimensions (ARCHITECTURE.md 3).
   @IsInt()
   @Min(1)

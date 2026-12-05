@@ -406,7 +406,11 @@ so that tests never call a paid API.
 Embeddings (`backend/src/llm/`): `EmbeddingProvider` is an abstract class, so it doubles as the Nest DI token.
 `LlmModule` picks the implementation from `EMBEDDING_PROVIDER`:
 
-- `openai`: `text-embedding-3-small` with 1536 dimensions, called with `fetch` on the REST endpoint (no SDK).
+- `openai`: any OpenAI-compatible embeddings endpoint (`EMBEDDING_BASE_URL`), called with `fetch` (no SDK), asking
+  for `EMBEDDING_DIMENSION` dimensions. Default OpenAI `text-embedding-3-small` with 1536 dimensions; the
+  deployment uses Google's `gemini-embedding-001` through its OpenAI-compatible URL, shortened to 1536 (it returns
+  3072 by default, above the HNSW limit). Gemini leaves out `index` when it is 0, so a missing index counts as 0.
+  Changing the model or dimension needs a fresh import: vectors of different models cannot be compared.
 - `fake` (default): feature hashing of the words, unit-length vectors. Texts that share words come out similar,
   which is enough for retrieval tests; a startup warning says search results are not meaningful.
 
@@ -489,6 +493,7 @@ LLM_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 EMBEDDING_PROVIDER=fake          # openai | fake
 EMBEDDING_API_KEY=               # required for openai
 EMBEDDING_MODEL=text-embedding-3-small
+EMBEDDING_BASE_URL=https://api.openai.com/v1   # any OpenAI-compatible API
 EMBEDDING_DIMENSION=1536
 DAILY_MESSAGE_LIMIT=50
 DAILY_UPLOAD_LIMIT=10

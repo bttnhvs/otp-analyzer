@@ -19,6 +19,7 @@ describe('createEmbeddingProvider', () => {
     const provider = createEmbeddingProvider(
       configWith({
         EMBEDDING_PROVIDER: 'openai',
+        EMBEDDING_BASE_URL: 'https://api.openai.com/v1',
         EMBEDDING_API_KEY: 'key',
         EMBEDDING_MODEL: 'text-embedding-3-small',
         EMBEDDING_DIMENSION: 1536,

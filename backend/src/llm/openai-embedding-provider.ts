@@ -1,19 +1,21 @@
 import { EmbeddingProvider } from './embedding-provider.js';
 
 export interface OpenAiEmbeddingOptions {
+  // Any OpenAI-compatible API, e.g. https://api.openai.com/v1.
+  baseUrl: string;
   apiKey: string;
   model: string;
   dimension: number;
 }
 
 interface EmbeddingsResponse {
-  data: { index: number; embedding: number[] }[];
+  // Gemini leaves out `index` when it is 0 (the default value in its wire format).
+  data: { index?: number; embedding: number[] }[];
 }
 
-const ENDPOINT = 'https://api.openai.com/v1/embeddings';
 const TIMEOUT_MS = 60_000;
 
-// Calls the OpenAI embeddings REST endpoint with fetch. One POST request per call,
+// Calls an OpenAI-compatible embeddings REST endpoint with fetch. One POST request per call,
 // so the official SDK would add a dependency without making the code simpler.
 export class OpenAiEmbeddingProvider extends EmbeddingProvider {
   readonly dimension: number;
@@ -28,14 +30,15 @@ export class OpenAiEmbeddingProvider extends EmbeddingProvider {
       return [];
     }
 
-    const response = await fetch(ENDPOINT, {
+    const url = `${this.options.baseUrl.replace(/\/+$/, '')}/embeddings`;
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.options.apiKey}`,
         'Content-Type': 'application/json',
       },
-      // text-embedding-3 models can shorten their vectors; asking for the configured size
-      // keeps the vectors matching the database column.
+      // text-embedding-3 and gemini-embedding models can shorten their vectors; asking for
+      // the configured size keeps the vectors matching the database column.
       body: JSON.stringify({
         model: this.options.model,
         input: texts,
@@ -55,7 +58,7 @@ export class OpenAiEmbeddingProvider extends EmbeddingProvider {
     const body = (await response.json()) as EmbeddingsResponse;
     // Sorted by index, so vector i always belongs to text i.
     const vectors = [...body.data]
-      .sort((a, b) => a.index - b.index)
+      .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
       .map((item) => item.embedding);
     if (
       vectors.length !== texts.length ||

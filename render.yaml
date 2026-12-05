@@ -32,12 +32,24 @@ services:
       # The free database has 1 GB in all, PDFs included.
       - key: MAX_UPLOAD_MB
         value: "20"
+      # Google Gemini through its OpenAI-compatible API (free tier); one Gemini key for both.
       - key: LLM_PROVIDER
         value: openai
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_CHAT_MODEL
+        value: gemini-flash-lite-latest
       - key: LLM_API_KEY
         sync: false
       - key: EMBEDDING_PROVIDER
         value: openai
+      - key: EMBEDDING_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      # Must match the model and dimension used by `npm run seed:demo` (DEPLOYMENT.md step 3).
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIMENSION
+        value: "1536"
       - key: EMBEDDING_API_KEY
         sync: false
       - key: DEMO_EMAIL

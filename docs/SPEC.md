@@ -130,8 +130,9 @@ For annual reports the same basis applies to the full year.
 - Dashboard shows a time series chart per metric, by quarter. A quarterly / annual switch shows the full-year
   values from annual reports instead; the two are never mixed in one chart.
 - If several documents give a value for the same metric and period (e.g. the same report in Hungarian and
-  English), the dashboard shows one value: a manually edited one first, otherwise the one from the matching
-  report type, otherwise the most recent upload.
+  English), the dashboard shows one value: a manually edited one first, otherwise a found value from the matching
+  report type, otherwise any found value (a figure in a presentation beats "not found" in a report), otherwise
+  the most recent upload.
 - Hovering or clicking a data point shows the source: document, page, original text snippet.
 - The user can correct a wrongly extracted value; corrected values are marked as manually edited.
 

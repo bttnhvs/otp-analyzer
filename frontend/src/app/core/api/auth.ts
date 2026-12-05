@@ -31,6 +31,11 @@ export class AuthApi {
     return this.http.post<AuthResponse>('/api/auth/login', credentials);
   }
 
+  // The shared demo account; needs no credentials.
+  demo(): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>('/api/auth/demo', {});
+  }
+
   me(): Observable<PublicUser> {
     return this.http.get<PublicUser>('/api/auth/me');
   }

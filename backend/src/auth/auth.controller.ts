@@ -30,6 +30,13 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
+  @Public()
+  @Post('demo')
+  @HttpCode(HttpStatus.OK)
+  demo() {
+    return this.auth.loginAsDemo();
+  }
+
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.getProfile(user.id);

@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthApi } from '../../core/api/auth';
+import { Observable } from 'rxjs';
+import { AuthApi, type AuthResponse } from '../../core/api/auth';
 import { AuthStore } from '../../core/auth/auth-store';
 
 @Component({
@@ -46,6 +47,8 @@ import { AuthStore } from '../../core/auth/auth-store';
       <button type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Logging in…' : 'Log in' }}
       </button>
+      <button type="button" [disabled]="submitting()" (click)="tryDemo()">Try the demo</button>
+      <p>The demo needs no account: a shared, read-only library of OTP Bank reports.</p>
       <p>No account yet? <a routerLink="/register">Register</a></p>
     </form>
   `,
@@ -68,19 +71,35 @@ export class Login {
       this.form.markAllAsTouched();
       return;
     }
+    this.start(this.authApi.login(this.form.getRawValue()), (err) =>
+      err.status === 401 ? 'Wrong email or password.' : 'Login failed. Please try again.',
+    );
+  }
+
+  protected tryDemo(): void {
+    this.start(this.authApi.demo(), (err) =>
+      err.status === 404
+        ? 'The demo is not available here.'
+        : 'Could not open the demo. Please try again.',
+    );
+  }
+
+  // Both ways in end the same: store the session and go home, or show why it failed.
+  private start(
+    request: Observable<AuthResponse>,
+    errorMessage: (err: HttpErrorResponse) => string,
+  ): void {
     this.submitting.set(true);
     this.error.set(null);
 
-    this.authApi.login(this.form.getRawValue()).subscribe({
+    request.subscribe({
       next: (response) => {
         this.authStore.setSession(response);
         void this.router.navigateByUrl('/');
       },
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
-        this.error.set(
-          err.status === 401 ? 'Wrong email or password.' : 'Login failed. Please try again.',
-        );
+        this.error.set(errorMessage(err));
       },
     });
   }

@@ -30,6 +30,11 @@ export class UsersService {
     return this.prisma.user.create({ data });
   }
 
+  // The shared demo account; null until the seed has run.
+  findDemo(): Promise<User | null> {
+    return this.prisma.user.findFirst({ where: { isDemo: true } });
+  }
+
   // Creates the demo user, or sets a new password on it when the seed runs again.
   upsertDemo(email: string, passwordHash: string): Promise<User> {
     return this.prisma.user.upsert({

@@ -71,6 +71,33 @@ describe('Demo user (e2e)', () => {
       .set('Authorization', `Bearer ${token}`);
   }
 
+  it('opens without a password, as the demo user only', async () => {
+    await prisma.user.create({
+      data: { email: 'anna@example.com', passwordHash: 'not-used' },
+    });
+
+    const { body } = await request(app.getHttpServer())
+      .post('/api/auth/demo')
+      .expect(200);
+
+    expect(body.user).toEqual({
+      id: demoId,
+      email: 'demo@example.com',
+      isDemo: true,
+    });
+    token = body.accessToken as string;
+    await api('get', '/documents').expect(200);
+  });
+
+  it('answers 404 when there is no demo user', async () => {
+    await prisma.user.deleteMany();
+    await prisma.user.create({
+      data: { email: 'anna@example.com', passwordHash: 'not-used' },
+    });
+
+    await request(app.getHttpServer()).post('/api/auth/demo').expect(404);
+  });
+
   it('reports the demo flag to the frontend', async () => {
     const res = await api('get', '/auth/me').expect(200);
 

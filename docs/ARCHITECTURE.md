@@ -150,6 +150,7 @@ All routes are prefixed with `/api`. All except `health`, `auth/register` and `a
 | --- | --- | --- | --- |
 | POST | `/auth/register` | `{ email, password }` | `{ accessToken, user }` |
 | POST | `/auth/login` | `{ email, password }` | `{ accessToken, user }` |
+| POST | `/auth/demo` | – | `{ accessToken, user }` of the shared demo user, no password needed; 404 if it is not seeded |
 | GET | `/auth/me` | – | `{ id, email, isDemo }` |
 
 ### Documents

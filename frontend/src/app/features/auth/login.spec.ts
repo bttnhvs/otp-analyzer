@@ -74,4 +74,40 @@ describe('Login', () => {
       'Wrong email or password',
     );
   });
+
+  function clickDemo(element: HTMLElement): void {
+    [...element.querySelectorAll('button')]
+      .find((button) => button.textContent!.includes('Try the demo'))!
+      .click();
+  }
+
+  it('opens the demo without credentials', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
+
+    clickDemo(fixture.nativeElement);
+    httpTesting.expectOne('/api/auth/demo').flush({
+      accessToken: 'demo-token',
+      user: { id: 'demo', email: 'demo@example.com', isDemo: true },
+    });
+
+    expect(TestBed.inject(AuthStore).isDemo()).toBe(true);
+    expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('says so when there is no demo account', async () => {
+    const fixture = TestBed.createComponent(Login);
+    await fixture.whenStable();
+
+    clickDemo(fixture.nativeElement);
+    httpTesting
+      .expectOne('/api/auth/demo')
+      .flush({ message: 'Not set up' }, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'The demo is not available here.',
+    );
+  });
 });

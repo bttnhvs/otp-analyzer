@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -47,6 +48,16 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
     return this.createAuthResponse(user);
+  }
+
+  // Opens the shared demo account without a password, so none has to be published.
+  // Safe to leave public: it can only ever return the demo user, which cannot change data (NoDemoGuard).
+  async loginAsDemo(): Promise<AuthResponse> {
+    const demo = await this.users.findDemo();
+    if (!demo) {
+      throw new NotFoundException('The demo account is not set up');
+    }
+    return this.createAuthResponse(demo);
   }
 
   // Used by `npm run seed:demo`. Running it again only updates the password.

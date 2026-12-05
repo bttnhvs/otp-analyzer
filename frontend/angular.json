@@ -31,7 +31,10 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.scss"],
+            "define": {
+              "API_BASE_URL": "''"
+            }
           },
           "configurations": {
             "production": {

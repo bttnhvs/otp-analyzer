@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthStore } from '../auth/auth-store';
+import { API_BASE } from './api-base-url';
 import type { CitationDto, MessageFilters } from './conversations';
 import { SseParser } from './sse-parser';
 
@@ -24,6 +25,8 @@ const INTERRUPTED_ERROR =
 export class ChatStreamApi {
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
+  // fetch, not HttpClient, so the interceptor does not add the backend host here.
+  private readonly apiBase = inject(API_BASE);
 
   // Unsubscribing aborts the request; the backend then stops the model and saves nothing.
   // The Observable completes only after the `done` event, so a completed answer is always a saved one.
@@ -56,7 +59,7 @@ export class ChatStreamApi {
     signal: AbortSignal,
     emit: (event: ChatStreamEvent) => void,
   ): Promise<void> {
-    const response = await fetch(`/api/conversations/${conversationId}/messages`, {
+    const response = await fetch(`${this.apiBase}/api/conversations/${conversationId}/messages`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.authStore.token() ?? ''}`,

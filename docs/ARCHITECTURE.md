@@ -503,15 +503,22 @@ with a missing or malformed value. Each feature adds its variables to that class
 
 The root `.gitignore` covers at least `.env`, `uploads/`, `node_modules/`, `dist/` and `.angular/`.
 
-## 9. Deployment (target)
+## 9. Deployment
 
-- Frontend: static hosting.
+The live setup and its steps are in `DEPLOYMENT.md`: Render (free) for the API and the static frontend, Neon (free)
+for the database, described by `render.yaml`.
+
+- Frontend: static hosting. The backend is on another host, so the API address is built in: `ng build --define
+  "API_BASE_URL='https://…'"` (default empty, for the dev proxy). `apiBaseUrlInterceptor` puts it in front of every
+  `/api/` request (the chat stream's `fetch` does the same), and the backend allows the frontend's origin with CORS
+  (`FRONTEND_ORIGIN`).
 - Backend: a container host. `backend/Dockerfile` builds the image (multi-stage: the final image has only the
   compiled app and its runtime dependencies, and runs as the non-root `node` user). Migrations are not in it;
   the `migrate` stage builds a second image that runs `prisma migrate deploy` and exits, as a step before a new
-  version starts. Configuration comes from environment variables. The CLI commands run in the image as
+  version starts (on Render's free plan there is no such step: `DEPLOYMENT.md` runs it by hand). Configuration
+  comes from environment variables. The CLI commands run in the image as
   `node dist/cli/<command>.js`. On SIGTERM Nest closes the server and the database connection (shutdown hooks).
-- Database: managed PostgreSQL that supports `pgvector`.
+- Database: managed PostgreSQL that supports `pgvector` (Neon).
 - File storage: behind `StorageService`, chosen by `STORAGE_DRIVER`. `local` keeps the PDFs in `UPLOAD_DIR`
   (development, or a host with a lasting disk). `database` keeps them in the `StoredFile` table (`bytea`), for free
   hosting where the server's disk is wiped on every restart and only the database lasts. That is fine for a few

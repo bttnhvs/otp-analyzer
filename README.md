@@ -134,6 +134,10 @@ Both are configured with environment variables (`.env.example`). Inside a contai
 itself, so `DATABASE_URL` needs the database's real host. Mount a volume at `/app/uploads`, writable by the `node`
 user; otherwise the uploaded PDFs are lost with the container.
 
+## Deployment
+
+The free deployment (Render + Neon, `render.yaml`) is described step by step in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Known limitations
 
 - The accuracy of the extracted metrics has not been measured yet. Check values against the source.

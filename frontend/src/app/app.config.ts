@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
+import { apiBaseUrlInterceptor } from './core/api/api-base-url';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthStore } from './core/auth/auth-store';
 
@@ -16,7 +17,7 @@ export const appConfig: ApplicationConfig = {
     // Route params and query params arrive as component inputs (e.g. the document viewer's id and page).
     provideRouter(routes, withComponentInputBinding()),
     // XHR instead of the default fetch backend: only XHR reports upload progress (document upload).
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor, apiBaseUrlInterceptor])),
     // The first navigation waits for this, so the guards and the header already see the restored user.
     provideAppInitializer(() => inject(AuthStore).restoreSession()),
   ],

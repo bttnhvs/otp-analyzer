@@ -4,6 +4,10 @@
 export abstract class EmbeddingProvider {
   abstract readonly dimension: number;
 
-  // Returns one vector per text, in the same order.
-  abstract embed(texts: string[]): Promise<number[][]>;
+  // Returns one vector per text, in the same order. `retries`: how often a rate-limited or busy
+  // provider is asked again after a wait. Only for background work: a waiting user gets an error instead.
+  abstract embed(
+    texts: string[],
+    options?: { retries?: number },
+  ): Promise<number[][]>;
 }

@@ -59,7 +59,7 @@ export class ReportImportService {
     report: ReportSource,
     download: Download,
   ): Promise<ImportResult> {
-    // Running the import again only adds what is missing.
+    // Running the import again only adds what is missing, and tries the failed ones again.
     const existing = await this.prisma.document.findFirst({
       where: {
         userId,
@@ -69,7 +69,11 @@ export class ReportImportService {
         language: report.language,
       },
     });
-    if (existing) {
+    if (existing?.status === 'FAILED') {
+      // Its chunks and metrics go with it (onDelete: Cascade); the file is removed separately.
+      await this.prisma.document.delete({ where: { id: existing.id } });
+      await this.storage.delete(existing.storagePath);
+    } else if (existing) {
       return {
         title: report.title,
         outcome: 'skipped',

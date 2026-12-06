@@ -226,7 +226,7 @@ found in the document, so the chart can show the gap. `id` is the `MetricValue` 
 The demo user is created by `npm run seed:demo` (`backend/src/cli/seed-demo.ts`): it creates or updates the user
 `DEMO_EMAIL` with `isDemo = true` and the password `DEMO_PASSWORD`, then imports the public OTP reports listed in
 `documents/otp-reports.ts` with the same service as `npm run import:reports`. Running it again only updates the
-password and imports missing reports. It refuses to use the email of a registered, non-demo user. It is a Nest
+password, imports missing reports and imports again the ones whose processing `FAILED`. It refuses to use the email of a registered, non-demo user. It is a Nest
 command, not a Prisma seed, because processing the reports needs the app's embedding and chat providers.
 
 Requests from a user with `isDemo = true`:
@@ -264,7 +264,9 @@ Consistent shape: `{ statusCode, message, error }`. Not-owned resources return 4
 2. Background job sets `PROCESSING`.
 3. Extract text **per page**. If there is no text layer, set `FAILED` with a reason.
 4. Chunk each page's text (target roughly 500–800 tokens with overlap). Keep tables intact where possible; never merge chunks across pages, so every chunk has exactly one `pageNumber`.
-5. Embed chunks in batches and insert them.
+5. Embed chunks in batches of 32 (about 24,000 tokens, below Gemini's free limit of 30,000 tokens per minute) and
+   insert them. A rate-limited (429) or busy (503) request is retried after the wait the provider asks for, up to 4
+   times; so is the metric extraction's query embedding. A question in the chat is not retried: the user is waiting.
 6. Set `READY`, or `FAILED` with `errorMessage` on any error in steps 2–5.
 7. For quarterly and annual reports, run metric extraction (5.3) in the same background job
    (`MetricExtractionService`). It runs after `READY`, so the document can already be used in the chat, and it

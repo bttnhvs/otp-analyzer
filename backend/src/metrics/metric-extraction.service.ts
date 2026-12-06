@@ -130,7 +130,8 @@ export class MetricExtractionService {
     definition: MetricDefinition,
   ): Promise<ExtractionSource[]> {
     const query = `${definition.names.en} ${definition.names.hu} ${definition.basis}`;
-    const [vector] = await this.embeddings.embed([query]);
+    // Runs in the background right after the document's own embeddings, so the rate limit can be hit.
+    const [vector] = await this.embeddings.embed([query], { retries: 4 });
     const [, sources] = await this.prisma.$transaction([
       // As in RetrievalService: the WHERE runs after the HNSW index scan, so keep scanning until
       // enough chunks of this document are found.

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { OpenAiEmbeddingProvider } from './openai-embedding-provider.js';
 
 describe('OpenAiEmbeddingProvider', () => {
@@ -92,5 +93,55 @@ describe('OpenAiEmbeddingProvider', () => {
     respond(200, { data: [{ index: 0, embedding: [1, 0] }] });
 
     await expect(provider.embed(['text'])).rejects.toThrow('does not match');
+  });
+
+  describe('with retries', () => {
+    // Records the waits instead of waiting.
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const patient = new OpenAiEmbeddingProvider({
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: 'test-key',
+      model: 'text-embedding-3-small',
+      dimension: 3,
+      sleep,
+    });
+    const quota = () =>
+      new Response('{"error":{"code":429,"details":[{"retryDelay":"37s"}]}}', {
+        status: 429,
+      });
+
+    beforeEach(() => {
+      sleep.mockClear();
+      vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    });
+
+    it('waits as long as the provider asks, then asks again', async () => {
+      fetchMock
+        .mockResolvedValueOnce(quota())
+        .mockResolvedValueOnce(
+          Response.json({ data: [{ index: 0, embedding: [1, 0, 0] }] }),
+        );
+
+      expect(await patient.embed(['text'], { retries: 4 })).toEqual([
+        [1, 0, 0],
+      ]);
+      expect(sleep.mock.calls).toEqual([[37_000]]);
+    });
+
+    it('does not retry unless asked to, e.g. for a waiting user', async () => {
+      fetchMock.mockResolvedValue(quota());
+
+      await expect(patient.embed(['text'])).rejects.toThrow(/\(429\)/);
+      expect(sleep).not.toHaveBeenCalled();
+    });
+
+    it('does not retry other errors, e.g. a bad key', async () => {
+      respond(401, 'bad key');
+
+      await expect(patient.embed(['text'], { retries: 4 })).rejects.toThrow(
+        /\(401\)/,
+      );
+      expect(sleep).not.toHaveBeenCalled();
+    });
   });
 });

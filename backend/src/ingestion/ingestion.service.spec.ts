@@ -104,8 +104,10 @@ describe('IngestionService', () => {
     await service.process('doc-1');
 
     expect(embed.mock.calls.map(([texts]) => texts.length)).toEqual([
-      64, 64, 2,
+      32, 32, 32, 32, 2,
     ]);
+    // Processing runs in the background, so a rate-limited request is retried.
+    expect(embed.mock.calls[0][1]).toEqual({ retries: 4 });
   });
 
   it('marks a PDF without a text layer as FAILED with the reason', async () => {

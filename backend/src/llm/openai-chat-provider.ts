@@ -31,7 +31,7 @@ const CONNECT_TIMEOUT_MS = 30_000;
 const COMPLETE_TIMEOUT_MS = 60_000;
 
 // Busy (503) or rate-limited (429): worth asking again later. Other errors (bad key, bad request) are not.
-const RETRYABLE_STATUSES = [429, 503];
+export const RETRYABLE_STATUSES = [429, 503];
 // Only JSON answers are retried: they run in the background. In the chat the user is waiting
 // and has a "Try again" button instead.
 const JSON_RETRIES = 4;

@@ -1,10 +1,11 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication, Logger } from '@nestjs/common';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import { AppModule } from './../src/app.module.js';
 import type { ReportSource } from './../src/documents/otp-reports.js';
 import { ReportImportService } from './../src/documents/report-import.service.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { StorageService } from './../src/storage/storage.service.js';
 import { makePdf } from './make-pdf.js';
 import { TEST_UPLOAD_DIR } from './test-database.js';
 
@@ -108,6 +109,37 @@ describe('Report import (e2e)', () => {
 
     expect(results.map((r) => r.outcome)).toEqual(['skipped', 'imported']);
     expect(download).toHaveBeenCalledTimes(2);
+  });
+
+  it('imports a report again when its earlier processing failed', async () => {
+    const oldFile = await app.get(StorageService).save(pdf, '.pdf');
+    await prisma.document.create({
+      data: {
+        userId,
+        title: 'OTP Bank 1Q 2026 results',
+        type: 'QUARTERLY_REPORT',
+        periodYear: 2026,
+        periodQuarter: 1,
+        language: 'en',
+        fileName: 'OTP_20261Q_e_final.pdf',
+        storagePath: oldFile,
+        status: 'FAILED',
+      },
+    });
+
+    const results = await importer.importReports(
+      userId,
+      [report(1)],
+      vi.fn().mockResolvedValue(pdf),
+    );
+
+    expect(results).toEqual([
+      expect.objectContaining({ outcome: 'imported', detail: 'READY' }),
+    ]);
+    const documents = await prisma.document.findMany({ where: { userId } });
+    expect(documents.map((d) => d.status)).toEqual(['READY']);
+    // The failed document's file is gone; only the new one is stored.
+    expect(await readdir(TEST_UPLOAD_DIR)).toEqual([documents[0].storagePath]);
   });
 
   it('reports a failed download or a file that is not a PDF, and goes on', async () => {

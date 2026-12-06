@@ -45,7 +45,8 @@ Variables set on the command line win over `backend/.env`, so the local database
 ## 3. Demo data, from your machine
 
 Loads the public OTP Bank reports into the Neon database for the shared demo account. It makes paid embedding and
-LLM calls (chunk embeddings and metric extraction), once; running it again only imports what is missing.
+LLM calls (chunk embeddings and metric extraction), once; running it again only imports what is missing or failed.
+On Gemini's free tier it waits whenever a per-minute limit is reached, so it can take half an hour.
 
 ```bash
 cd backend

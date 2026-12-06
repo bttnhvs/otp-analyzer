@@ -14,9 +14,11 @@ import { StorageService } from '../storage/storage.service.js';
 import { chunkPages } from './chunker.js';
 import { NoTextLayerError, PdfTextExtractor } from './pdf-text-extractor.js';
 
-// Chunks sent to the embedding API in one request. 64 chunks of ~750 tokens stay far below the
-// provider's per-request limits, and a 78-page report needs only a few requests.
-const EMBEDDING_BATCH_SIZE = 64;
+// Chunks sent to the embedding API in one request. 32 chunks of ~750 tokens are about 24,000 tokens:
+// below Gemini's free tier limit of 30,000 tokens per minute, so one request can always get through.
+const EMBEDDING_BATCH_SIZE = 32;
+// Processing runs in the background, so a rate-limited request is retried after a wait.
+const EMBEDDING_RETRIES = 4;
 
 // Shown to the user. The technical reason only goes to the server log.
 const FAILED_MESSAGE =
@@ -147,6 +149,7 @@ export class IngestionService
       vectors.push(
         ...(await this.embeddings.embed(
           texts.slice(i, i + EMBEDDING_BATCH_SIZE),
+          { retries: EMBEDDING_RETRIES },
         )),
       );
     }

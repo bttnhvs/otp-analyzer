@@ -264,8 +264,8 @@ Consistent shape: `{ statusCode, message, error }`. Not-owned resources return 4
 2. Background job sets `PROCESSING`.
 3. Extract text **per page**. If there is no text layer, set `FAILED` with a reason.
 4. Chunk each page's text (target roughly 500–800 tokens with overlap). Keep tables intact where possible; never merge chunks across pages, so every chunk has exactly one `pageNumber`.
-5. Embed chunks in batches of 32 (about 24,000 tokens, below Gemini's free limit of 30,000 tokens per minute) and
-   insert them. A rate-limited (429) or busy (503) request is retried after the wait the provider asks for, up to 4
+5. Embed chunks in batches of 8 (at most 24,000 tokens even for number tables, below Gemini's free limit of
+   30,000 tokens per minute) and insert them. A rate-limited (429) or busy (503) request is retried after the wait the provider asks for, up to 4
    times; so is the metric extraction's query embedding. A question in the chat is not retried: the user is waiting.
 6. Set `READY`, or `FAILED` with `errorMessage` on any error in steps 2–5.
 7. For quarterly and annual reports, run metric extraction (5.3) in the same background job

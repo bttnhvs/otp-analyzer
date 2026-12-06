@@ -14,9 +14,11 @@ import { StorageService } from '../storage/storage.service.js';
 import { chunkPages } from './chunker.js';
 import { NoTextLayerError, PdfTextExtractor } from './pdf-text-extractor.js';
 
-// Chunks sent to the embedding API in one request. 32 chunks of ~750 tokens are about 24,000 tokens:
-// below Gemini's free tier limit of 30,000 tokens per minute, so one request can always get through.
-const EMBEDDING_BATCH_SIZE = 32;
+// Chunks sent to the embedding API in one request. Gemini's free tier allows 30,000 tokens per minute,
+// so one request must stay below that. A chunk has at most 3,000 characters; the reports' number tables
+// come out at about 1.4 characters per token (measured), and even at the worst case of one token per
+// character, 8 chunks are at most 24,000 tokens.
+const EMBEDDING_BATCH_SIZE = 8;
 // Processing runs in the background, so a rate-limited request is retried after a wait.
 const EMBEDDING_RETRIES = 4;
 

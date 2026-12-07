@@ -78,8 +78,13 @@ describe('IngestionService', () => {
       where: { id: 'doc-1' },
       data: { status: 'PROCESSING' },
     });
-    const [operations] = prisma.$transaction.mock.calls[0] as [unknown[]];
+    const [operations, options] = prisma.$transaction.mock.calls[0] as [
+      unknown[],
+      unknown,
+    ];
     expect(operations).toHaveLength(3); // 2 chunk inserts + the status update
+    // More than Prisma's defaults: a remote database is slower, and a sleeping one must wake up first.
+    expect(options).toEqual({ timeout: 60_000, maxWait: 20_000 });
     const firstInsert = prisma.$executeRaw.mock.results[0].value as {
       values: unknown[];
     };

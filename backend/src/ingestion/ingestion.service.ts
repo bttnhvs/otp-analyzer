@@ -21,6 +21,12 @@ import { NoTextLayerError, PdfTextExtractor } from './pdf-text-extractor.js';
 const EMBEDDING_BATCH_SIZE = 8;
 // Processing runs in the background, so a rate-limited request is retried after a wait.
 const EMBEDDING_RETRIES = 4;
+// Time allowed for storing all chunks of a document. Prisma's default is 5 seconds: enough next to the
+// database, but not for ~130 inserts sent one by one over the internet (e.g. seeding Neon from a laptop).
+const STORE_CHUNKS_TIMEOUT_MS = 60_000;
+// Time allowed to get a connection for that transaction. Prisma's default is 2 seconds; a free Neon
+// database falls asleep while the embeddings are computed, and waking it up can take longer.
+const STORE_CHUNKS_MAX_WAIT_MS = 20_000;
 
 // Shown to the user. The technical reason only goes to the server log.
 const FAILED_MESSAGE =
@@ -104,24 +110,27 @@ export class IngestionService
       );
 
       // One transaction: the document becomes READY together with all of its chunks, or not at all.
-      await this.prisma.$transaction([
-        // Raw SQL because Prisma cannot write the vector column. The ${} values are sent as
-        // query parameters, not pasted into the SQL text, so the content cannot inject SQL.
-        ...chunks.map(
-          (chunk, i) => this.prisma.$executeRaw`
+      await this.prisma.$transaction(
+        [
+          // Raw SQL because Prisma cannot write the vector column. The ${} values are sent as
+          // query parameters, not pasted into the SQL text, so the content cannot inject SQL.
+          ...chunks.map(
+            (chunk, i) => this.prisma.$executeRaw`
             INSERT INTO "Chunk" ("id", "documentId", "pageNumber", "chunkIndex", "content", "embedding")
             VALUES (${randomUUID()}, ${documentId}, ${chunk.pageNumber}, ${chunk.chunkIndex},
                     ${chunk.content}, ${toVectorLiteral(vectors[i])}::vector)`,
-        ),
-        this.prisma.document.update({
-          where: { id: documentId },
-          data: {
-            status: 'READY',
-            pageCount: pages.length,
-            errorMessage: null,
-          },
-        }),
-      ]);
+          ),
+          this.prisma.document.update({
+            where: { id: documentId },
+            data: {
+              status: 'READY',
+              pageCount: pages.length,
+              errorMessage: null,
+            },
+          }),
+        ],
+        { timeout: STORE_CHUNKS_TIMEOUT_MS, maxWait: STORE_CHUNKS_MAX_WAIT_MS },
+      );
       this.logger.log(
         `Document ${documentId} is ready: ${pages.length} pages, ${chunks.length} chunks`,
       );

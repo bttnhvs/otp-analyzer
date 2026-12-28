@@ -5,8 +5,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { toVectorLiteral } from '../prisma/vector.js';
 
 // Chunks per question (ARCHITECTURE.md 5.2). Enough context for a comparison across a few periods,
-// small enough to keep the prompt cheap.
-export const DEFAULT_TOP_K = 8;
+// small enough to keep the prompt cheap. With 8, the group's own table could be pushed out by the
+// similar tables of its subsidiaries.
+export const DEFAULT_TOP_K = 12;
 
 // Optional filters the user can set before asking (SPEC.md 5.3). The year range is inclusive.
 export interface RetrievalFilters {

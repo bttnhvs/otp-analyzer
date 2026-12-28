@@ -314,7 +314,7 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
 ### 5.2 Question answering (RAG)
 
 1. Embed the user's question.
-2. Vector search over the user's `READY` documents, applying period/type filters, top K chunks (start with K = 8).
+2. Vector search over the user's `READY` documents, applying period/type filters, top K chunks (K = 12; with 8, the group table could be crowded out by the similar tables of the subsidiaries).
 3. Build the prompt: system rules (see CLAUDE.md "Product rules"), retrieved chunks numbered `[1]`…`[K]` and each labelled with document title, period and page, recent conversation history, the question. The system prompt tells the model to mark every fact with the number of its source chunk, e.g. `[2]`.
    Implemented in `chat/prompt-builder.ts`. Details: the last 6 messages of history are sent, with their old `[n]`
    markers removed (they refer to an earlier source list); a full-year document is labelled `full year 2025` so it

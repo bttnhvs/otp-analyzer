@@ -10,8 +10,9 @@ reports are shown on a dashboard.
 **Live demo:** [otp-analyzer.onrender.com](https://otp-analyzer.onrender.com) – click **Try the demo**, no account
 needed. The free server sleeps when idle, so the first request can take about a minute.
 
-**Status:** feature complete for the MVP and deployed. Screenshots and a demo video are still to come, see
-[docs/ROADMAP.md](docs/ROADMAP.md).
+![Demo: a question about ROE answered with its source page, a refusal to give investment advice, and the metrics dashboard](docs/images/demo.gif)
+
+**Status:** the MVP is complete and deployed. Ideas for a second version are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it does
 
@@ -24,6 +25,14 @@ needed. The free server sleeps when idle, so the first request can take about a 
 - **Document library.** Upload PDFs with type and period; they are processed in the background.
 - **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
   reports; it can chat within a daily limit.
+
+## Screenshots
+
+| Chat with sources | Metrics dashboard |
+| --- | --- |
+| ![An answer about ROE with links to the cited pages](docs/images/chat.png) | ![Line charts of the metrics by quarter](docs/images/dashboard.png) |
+| **The source of a chart point** | **Document library** |
+| ![The ROE chart with the page and quoted text of one value](docs/images/metric-source.png) | ![The list of nine processed quarterly reports](docs/images/documents.png) |
 
 ## How it works
 

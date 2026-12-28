@@ -98,8 +98,8 @@ Tick items off as they are completed.
 - [x] Loading, empty and error states reviewed on every page
 - [x] Accessibility pass: keyboard, focus, labels, contrast
 - [x] Dockerfile for the backend; deployment of frontend, backend and database
-- [ ] README: what it is, screenshots, architecture diagram, key decisions and trade-offs, how to run, known limitations
-- [ ] Short demo video or GIF
+- [x] README: what it is, screenshots, architecture diagram, key decisions and trade-offs, how to run, known limitations
+- [x] Short demo video or GIF
 
 **Done when:** a recruiter can open a link, log in as the demo user and try the chat and the dashboard.
 

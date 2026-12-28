@@ -85,7 +85,7 @@ Tick items off as they are completed.
 - [x] `GET /metrics` (user-scoped via `Document`, `granularity` quarter/year, one value per key and period, `value` as number), `PATCH /metrics/:id`
 - [x] Frontend: dashboard with a chart per metric, handling missing quarters, quarterly / annual switch
 - [x] Frontend: source popover on data points; manual correction
-- [ ] Spot-check extracted values against the original reports and note accuracy in the README
+- [x] Spot-check extracted values against the original reports and note accuracy in the README
 
 **Done when:** after loading 8 quarterly reports the dashboard shows the trend of each metric with sources.
 

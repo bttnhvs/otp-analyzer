@@ -19,7 +19,11 @@ describe('buildExtractionPrompt', () => {
     expect(user.content).toContain(
       'Metric: Net interest margin (Hungarian: Nettó kamatmarzs)',
     );
+    expect(user.content).toContain(
+      'Row label in tables (start of it): Net interest margin',
+    );
     expect(user.content).toContain(`Basis: ${nim.basis}`);
+    expect(user.content).toContain('Column heading in tables: 1Q 2026');
     expect(user.content).toContain(
       'Period: the quarter 2026 Q1 alone (not year-to-date)',
     );

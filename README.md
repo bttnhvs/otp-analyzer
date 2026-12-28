@@ -10,8 +10,8 @@ reports are shown on a dashboard.
 **Live demo:** [otp-analyzer.onrender.com](https://otp-analyzer.onrender.com) – click **Try the demo**, no account
 needed. The free server sleeps when idle, so the first request can take about a minute.
 
-**Status:** feature complete for the MVP and deployed; the accuracy check of the extracted metrics is still open.
-See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** feature complete for the MVP and deployed. Screenshots and a demo video are still to come, see
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it does
 
@@ -51,6 +51,19 @@ flowchart LR
 | LLM vendors behind interfaces, called with `fetch` | Swappable by configuration; tests use fakes and cost nothing                                                                                                  | Retry and error handling is our own code                    |
 | Background work in the server process              | No queue to run for the MVP                                                                                                                                   | A restart marks unfinished documents as failed              |
 | Charts as plain SVG                                | No chart library; the points are real elements with keyboard access                                                                                           | Scales and ticks are our own code                           |
+
+## Accuracy of the extracted metrics
+
+All 63 values (7 metrics in the 9 quarterly reports from 2024 Q1 to 2026 Q1) were compared with the group's tables in
+the original reports, with `gemini-flash-lite-latest` as the model:
+
+| Version                                                         | Correct | Wrong | Missing |
+| --------------------------------------------------------------- | ------- | ----- | ------- |
+| Excerpts chosen by similarity search                            | 39      | 17    | 7       |
+| First table with the metric's row label, column named in prompt | 63      | 0     | 0       |
+
+The wrong values were real figures from the wrong table: a subsidiary's, or the older methodology's that the 2024
+reports show next to the new one. Every subsidiary has the same table, so a similarity search cannot tell them apart.
 
 ## Tech stack
 
@@ -143,7 +156,8 @@ The free deployment (Render + Neon, `render.yaml`) is described step by step in 
 
 ## Known limitations
 
-- The accuracy of the extracted metrics has not been measured yet. Check values against the source.
+- The extraction was checked and tuned on the same nine reports, so its accuracy on other reports, such as annual or
+  Hungarian ones, is not known. Check values against the source.
 - The validation cannot detect a figure taken from the wrong row or column of a table.
 - The rules for the assistant (grounded answers, no advice) are prompt instructions; they are tested, but a model
   can still break them.

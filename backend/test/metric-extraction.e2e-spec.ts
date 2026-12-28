@@ -131,16 +131,34 @@ describe('Metric extraction (e2e)', () => {
     });
   });
 
-  it('sends the period and the excerpts with their pages', async () => {
-    await extractFrom('QUARTERLY_REPORT');
+  it('sends the period and the first table with the row of the metric', async () => {
+    // Page 3 repeats the row for a subsidiary; the group's table comes first.
+    const id = await addDocument(prisma, embeddings, userId, [
+      ...pages,
+      'Subsidiary\nNet interest margin 7.7%',
+    ]);
+    await extraction.extract(
+      await prisma.document.findUniqueOrThrow({ where: { id } }),
+    );
 
     const nimPrompt = chat.prompts.find((p) =>
-      p.includes('Net interest margin ('),
+      p.startsWith('Metric: Net interest margin ('),
     )!;
     expect(nimPrompt).toContain(
       'Period: the quarter 2026 Q1 alone (not year-to-date)',
     );
-    expect(nimPrompt).toContain('[page 2]\nCost/income ratio 41.2%');
+    expect(nimPrompt).toContain('[page 1]\nKey figures 2026 Q1');
+    expect(nimPrompt).not.toContain('7.7%');
+  });
+
+  it('falls back to the most similar excerpts when no table has the row label', async () => {
+    await extractFrom('QUARTERLY_REPORT');
+
+    const cet1Prompt = chat.prompts.find((p) =>
+      p.startsWith('Metric: CET1 ratio ('),
+    )!;
+    expect(cet1Prompt).toContain('[page 1]\nKey figures 2026 Q1');
+    expect(cet1Prompt).toContain('[page 2]\nCost/income ratio 41.2%');
   });
 
   it('stores a made-up value as missing: its snippet is not on the page', async () => {

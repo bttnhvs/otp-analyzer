@@ -366,7 +366,7 @@ until K rows pass the filters, and results stay in exact distance order.
 
 ### 5.3 Metric extraction
 
-1. For each metric definition (key, names in HU and EN, unit, basis), retrieve the most relevant chunks of the document. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
+1. For each metric definition (key, names in HU and EN, unit, basis, row label), take the first chunk of the document that contains the metric's row label. OTP's reports show the group's tables first and repeat them for each subsidiary (and in 2024 also with an older methodology); a similarity search mixed these up. Only if no chunk has the label (e.g. a Hungarian report) are the 6 most similar chunks used. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
 2. Ask the chat model for structured JSON: `{ value, reportedUnit, pageNumber, snippet }`, every field nullable
    (`metrics/extraction-prompt.ts`). The model gives the number exactly as the report writes it and the unit the
    report states (`%`, `HUF million`, `HUF billion`, `other`); converting to the definition's unit is done in code,

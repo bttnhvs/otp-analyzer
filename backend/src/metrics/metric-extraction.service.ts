@@ -123,9 +123,26 @@ export class MetricExtractionService {
     }
   }
 
-  // The chunks of this document most similar to the metric's names and basis.
-  // No user filter needed: the document id comes from the ingestion job, not from a request.
+  // The excerpts the model reads. No user filter needed: the document id comes from the ingestion job,
+  // not from a request.
   private async findSources(
+    documentId: string,
+    definition: MetricDefinition,
+  ): Promise<ExtractionSource[]> {
+    // OTP's reports show the group's tables first, then the same tables for each subsidiary. A similarity
+    // search cannot tell them apart, so the first chunk with the metric's row label is used if there is one.
+    // Only one: the 2024 reports repeat the table with an older methodology, and the model mixed them up.
+    const table = await this.prisma.chunk.findFirst({
+      where: { documentId, content: { contains: definition.rowLabel } },
+      orderBy: { chunkIndex: 'asc' },
+      select: { pageNumber: true, content: true },
+    });
+    return table ? [table] : this.findSimilarChunks(documentId, definition);
+  }
+
+  // Fallback for a report with other labels, e.g. a Hungarian one: the chunks of this document
+  // most similar to the metric's names and basis.
+  private async findSimilarChunks(
     documentId: string,
     definition: MetricDefinition,
   ): Promise<ExtractionSource[]> {

@@ -15,6 +15,9 @@ export interface MetricDefinition {
   // Which of the figures in a report is meant. OTP reports many figures both for the quarter and year-to-date,
   // adjusted and as accounted; this text goes into the extraction prompt so the series stays comparable.
   basis: string;
+  // The start of the metric's row in OTP's English report tables, used to find the right table
+  // (MetricExtractionService.findSources).
+  rowLabel: string;
   // Values outside this range are treated as extraction errors and stored as missing (ARCHITECTURE.md 5.3).
   // Wide on purpose: it catches a misread number (e.g. HUF million read as billion), not an unusual quarter.
   plausibleRange: { min: number; max: number };
@@ -27,6 +30,7 @@ export const METRIC_DEFINITIONS = [
       hu: 'Korrigált adózott eredmény',
       en: 'Adjusted profit after tax',
     },
+    rowLabel: 'Consolidated adjusted profit after tax',
     unit: 'HUF bn',
     timing: 'period',
     basis: 'Consolidated, adjusted, for the period itself (not year-to-date)',
@@ -39,6 +43,7 @@ export const METRIC_DEFINITIONS = [
       hu: 'Sajáttőke-arányos megtérülés (ROE)',
       en: 'Return on equity (ROE)',
     },
+    rowLabel: 'ROE (from adjusted profit after tax)',
     unit: '%',
     timing: 'period',
     basis: 'Consolidated, adjusted, for the period (annualized, as reported)',
@@ -47,6 +52,7 @@ export const METRIC_DEFINITIONS = [
   {
     key: 'NIM',
     names: { hu: 'Nettó kamatmarzs', en: 'Net interest margin' },
+    rowLabel: 'Net interest margin',
     unit: '%',
     timing: 'period',
     basis: 'Consolidated, for the period (annualized, as reported)',
@@ -55,6 +61,7 @@ export const METRIC_DEFINITIONS = [
   {
     key: 'COST_INCOME',
     names: { hu: 'Kiadás/bevétel arány', en: 'Cost/income ratio' },
+    rowLabel: 'Cost/income ratio',
     unit: '%',
     timing: 'period',
     basis: 'Consolidated, adjusted, for the period',
@@ -63,6 +70,7 @@ export const METRIC_DEFINITIONS = [
   {
     key: 'RISK_COST_RATE',
     names: { hu: 'Kockázati költség ráta', en: 'Credit risk cost rate' },
+    rowLabel: 'Provision for impairment on loan',
     unit: '%',
     timing: 'period',
     basis: 'Consolidated, for the period (annualized, as reported)',
@@ -72,6 +80,7 @@ export const METRIC_DEFINITIONS = [
   {
     key: 'CET1',
     names: { hu: 'CET1 ráta', en: 'CET1 ratio' },
+    rowLabel: "Common Equity Tier 1 ('CET1')",
     unit: '%',
     timing: 'end-of-period',
     basis: 'Consolidated, at the end of the period',
@@ -80,6 +89,7 @@ export const METRIC_DEFINITIONS = [
   {
     key: 'STAGE3_RATIO',
     names: { hu: 'Stage 3 hitelek aránya', en: 'Stage 3 loan ratio' },
+    rowLabel: 'Stage 3 loans under IFRS 9/gross customer loans',
     unit: '%',
     timing: 'end-of-period',
     basis:

@@ -97,7 +97,7 @@ Tick items off as they are completed.
 - [x] Permanent disclaimer in the UI (not investment advice, not affiliated with OTP Bank)
 - [x] Loading, empty and error states reviewed on every page
 - [x] Accessibility pass: keyboard, focus, labels, contrast
-- [ ] Dockerfile for the backend; deployment of frontend, backend and database
+- [x] Dockerfile for the backend; deployment of frontend, backend and database
 - [ ] README: what it is, screenshots, architecture diagram, key decisions and trade-offs, how to run, known limitations
 - [ ] Short demo video or GIF
 

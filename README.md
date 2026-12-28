@@ -7,8 +7,11 @@ reports are shown on a dashboard.
 
 > Not investment advice. Not affiliated with OTP Bank.
 
-**Status:** feature complete for the MVP; deployment and the accuracy check of the extracted metrics are still
-open. See [docs/ROADMAP.md](docs/ROADMAP.md).
+**Live demo:** [otp-analyzer.onrender.com](https://otp-analyzer.onrender.com) – click **Try the demo**, no account
+needed. The free server sleeps when idle, so the first request can take about a minute.
+
+**Status:** feature complete for the MVP and deployed; the accuracy check of the extracted metrics is still open.
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it does
 
@@ -34,7 +37,7 @@ flowchart LR
 
 - **After an upload:** extract the text page by page → split into chunks that never cross a page → embed → store in
   pgvector. For quarterly and annual reports, ask the chat model for each metric and validate the answer.
-- **For a question:** embed it → find the 8 closest chunks of the user's own documents → stream the answer → map its
+- **For a question:** embed it → find the 12 closest chunks of the user's own documents → stream the answer → map its
   `[n]` markers back to the chunks, so only sources that were really used are listed.
 
 ## Key decisions and trade-offs

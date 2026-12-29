@@ -24,7 +24,8 @@
       border-left: none;
     }
 
-    &[aria-pressed='true'] {
+    &[aria-pressed='true'],
+    &[aria-pressed='true']:hover {
       background: #0969da;
       border-color: #0969da;
       color: #fff;

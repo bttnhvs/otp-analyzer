@@ -1,38 +1,34 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { HealthApi } from '../../core/api/health';
+import { RouterLink } from '@angular/router';
+import { MetricsApi } from '../../core/api/metrics';
+import { formatValue } from '../dashboard/chart-geometry';
+import { formatPeriod } from '../documents/document-labels';
+import { formatChange, latestMetric } from './latest-metric';
 
+// The first page after login: the newest figures, and the way to the three parts of the app.
 @Component({
   selector: 'app-home',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h1>OTP Analyzer</h1>
-    <p>Ask questions about OTP Bank's public reports and follow key metrics.</p>
-
-    <p class="health">
-      Backend:
-      @if (health.isLoading()) {
-        <span>checking…</span>
-      } @else if (health.error()) {
-        <span class="error">unreachable</span>
-        <button type="button" (click)="health.reload()">Retry</button>
-      } @else {
-        <span class="ok">{{ health.value()?.status }}</span>
-      }
-    </p>
-  `,
-  styles: `
-    .ok {
-      color: #1a7f37;
-    }
-    .error {
-      color: #cf222e;
-      margin-right: 0.5rem;
-    }
-  `,
+  imports: [RouterLink],
+  templateUrl: './home.html',
+  styleUrl: './home.scss',
 })
 export class Home {
-  private readonly healthApi = inject(HealthApi);
+  private readonly metricsApi = inject(MetricsApi);
 
-  protected readonly health = rxResource({ stream: () => this.healthApi.check() });
+  protected readonly metrics = rxResource({ stream: () => this.metricsApi.list('quarter') });
+  protected readonly latest = computed(() =>
+    // hasValue() is false after an error, when reading value() would throw.
+    this.metrics.hasValue()
+      ? this.metrics
+          .value()
+          .map(latestMetric)
+          .filter((metric) => metric !== null)
+      : [],
+  );
+
+  protected readonly formatValue = formatValue;
+  protected readonly formatChange = formatChange;
+  protected readonly formatPeriod = formatPeriod;
 }

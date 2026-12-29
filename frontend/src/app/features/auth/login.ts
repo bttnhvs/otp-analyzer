@@ -15,7 +15,23 @@ export const SLOW_LOGIN_MS = 5000;
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h1>Log in</h1>
+      <h1>Ask OTP Bank's reports</h1>
+      <p>
+        An AI assistant that answers from the bank's public reports, with the page of every source.
+      </p>
+      <div class="demo">
+        <button type="button" class="primary" [disabled]="submitting()" (click)="tryDemo()">
+          Try the demo
+        </button>
+        <p class="hint">No account needed: a shared, read-only library of OTP Bank reports.</p>
+        @if (slow()) {
+          <p role="status">
+            The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
+          </p>
+        }
+      </div>
+
+      <h2>Log in</h2>
 
       <label for="email">Email</label>
       <input
@@ -50,13 +66,6 @@ export const SLOW_LOGIN_MS = 5000;
       <button type="submit" [disabled]="submitting()">
         {{ submitting() ? 'Logging in…' : 'Log in' }}
       </button>
-      <button type="button" [disabled]="submitting()" (click)="tryDemo()">Try the demo</button>
-      <p>The demo needs no account: a shared, read-only library of OTP Bank reports.</p>
-      @if (slow()) {
-        <p role="status">
-          The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
-        </p>
-      }
       <p>No account yet? <a routerLink="/register">Register</a></p>
     </form>
   `,

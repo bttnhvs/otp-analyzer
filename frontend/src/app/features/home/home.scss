@@ -1,0 +1,85 @@
+h1 {
+  margin: 0.5rem 0;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.intro,
+.message {
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  margin-top: 1.5rem;
+
+  a {
+    display: block;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--color-accent);
+    }
+  }
+
+  strong {
+    display: block;
+    color: var(--color-accent);
+  }
+}
+
+.metrics li {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.metrics h3 {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.metrics p {
+  margin: 0;
+}
+
+.metrics .value {
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+
+.metrics .change,
+.metrics a {
+  font-size: 0.875rem;
+}
+
+.metrics a {
+  margin-top: auto; // sources line up at the bottom of the row
+  padding-top: 0.5rem;
+}

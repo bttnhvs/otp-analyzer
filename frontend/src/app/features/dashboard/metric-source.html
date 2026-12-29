@@ -42,7 +42,9 @@
           [attr.aria-invalid]="form.controls.value.touched && form.controls.value.invalid"
         />
       </label>
-      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
       <button type="button" (click)="cancel(); focusEditButton()" [disabled]="saving()">
         Cancel
       </button>

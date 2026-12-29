@@ -1,5 +1,5 @@
 <aside aria-label="Conversations">
-  <button type="button" [disabled]="creating()" (click)="newConversation()">
+  <button type="button" class="primary" [disabled]="creating()" (click)="newConversation()">
     {{ creating() ? 'Starting…' : 'New conversation' }}
   </button>
   @if (createError(); as message) {

@@ -3,7 +3,7 @@
   @if (authStore.isDemo()) {
     <p class="demo-note">Uploading is not available in the demo account.</p>
   } @else {
-    <button type="button" (click)="uploadOpen.set(true)">Upload document</button>
+    <button type="button" class="primary" (click)="uploadOpen.set(true)">Upload document</button>
   }
 </div>
 

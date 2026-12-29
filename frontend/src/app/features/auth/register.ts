@@ -43,7 +43,7 @@ import { AuthStore } from '../../core/auth/auth-store';
         <p class="form-error" role="alert">{{ error() }}</p>
       }
 
-      <button type="submit" [disabled]="submitting()">
+      <button type="submit" class="primary" [disabled]="submitting()">
         {{ submitting() ? 'Creating account…' : 'Register' }}
       </button>
       <p>Already registered? <a routerLink="/login">Log in</a></p>

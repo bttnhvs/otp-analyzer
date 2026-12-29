@@ -17,14 +17,21 @@
   }
 
   @if (current.messages.length === 0 && !pending()) {
-    <p class="message">No questions yet. Ask something about your documents.</p>
+    <p class="message">Ask something about your documents, or start with an example:</p>
+    <ul class="examples">
+      @for (example of exampleQuestions; track example) {
+        <li>
+          <button type="button" (click)="ask(example)">{{ example }}</button>
+        </li>
+      }
+    </ul>
   } @else {
     <!-- Announced by screen readers; aria-busy below holds it back until the answer is complete. -->
     <ol class="messages" aria-live="polite">
       @for (message of current.messages; track message.id) {
         <li [class]="message.role === 'USER' ? 'question' : 'answer'">
           <span class="visually-hidden">{{ message.role === 'USER' ? 'You:' : 'Assistant:' }}</span>
-          {{ message.content }}
+          <p class="text">{{ message.content }}</p>
           @if (message.citations; as citations) {
             @if (citations.length > 0) {
               <app-citation-list [citations]="citations" />
@@ -35,11 +42,11 @@
       @if (pending(); as p) {
         <li class="question">
           <span class="visually-hidden">You:</span>
-          {{ p.question }}
+          <p class="text">{{ p.question }}</p>
         </li>
         <li class="answer" aria-busy="true">
           <span class="visually-hidden">Assistant:</span>
-          {{ p.answer || 'Thinking…' }}
+          <p class="text">{{ p.answer || 'Thinking…' }}</p>
           @if (p.citations.length > 0) {
             <app-citation-list [citations]="p.citations" />
           }
@@ -64,7 +71,7 @@
         <button type="button" (click)="retry()">Try again</button>
       </p>
     }
-    <button type="submit" [disabled]="pending() !== null || form.invalid">
+    <button type="submit" class="primary" [disabled]="pending() !== null || form.invalid">
       {{ pending() ? 'Answering…' : 'Send' }}
     </button>
   </form>

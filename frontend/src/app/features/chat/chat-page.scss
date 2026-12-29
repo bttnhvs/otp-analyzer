@@ -9,6 +9,7 @@ aside {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  min-width: 0; // lets a long title be cut off instead of widening the page
   padding-right: 1rem;
   border-right: 1px solid #ddd;
 
@@ -33,11 +34,11 @@ li a {
   text-decoration: none;
 
   &:hover {
-    background: #f6f8fa;
+    background: #eaeef2;
   }
 
   &.active {
-    background: #eaeef2;
+    background: #dde4ea;
     font-weight: 600;
   }
 }
@@ -74,5 +75,11 @@ li a {
   aside {
     padding-right: 0;
     border-right: none;
+  }
+
+  // A long list must not push the open conversation off the screen.
+  ul {
+    max-height: 11rem;
+    overflow-y: auto;
   }
 }

@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { ChatStreamApi, ChatStreamError, type ChatStreamEvent } from '../../core/api/chat-stream';
 import type { CitationDto, ConversationDetailDto } from '../../core/api/conversations';
-import { ConversationThread } from './conversation-thread';
+import { ConversationThread, EXAMPLE_QUESTIONS } from './conversation-thread';
 
 const conversation: ConversationDetailDto = {
   id: 'conv-1',
@@ -79,6 +79,26 @@ describe('ConversationThread', () => {
     expect(items[1].textContent).toContain('It was 4.1% in 2026 Q1 [1].');
   });
 
+  it('sends an example question, then loads the title the backend gave', async () => {
+    await open({ ...conversation, title: 'New conversation', messages: [] });
+
+    element.querySelector<HTMLButtonElement>('.examples button')!.click();
+    expect(send).toHaveBeenCalledWith('conv-1', EXAMPLE_QUESTIONS[0]);
+
+    stream.next({ type: 'token', text: 'It rose.' });
+    stream.next({ type: 'done', messageId: 'msg-2' });
+    stream.complete();
+    fixture.detectChanges();
+    httpTesting
+      .expectOne('/api/conversations/conv-1')
+      .flush({ ...conversation, title: EXAMPLE_QUESTIONS[0] });
+    flushListRequest();
+    await fixture.whenStable();
+
+    expect(element.querySelector('h1')!.textContent).toContain(EXAMPLE_QUESTIONS[0]);
+    expect(element.querySelector('.examples')).toBeNull();
+  });
+
   it('shows the sources under an answer that has citations', async () => {
     const citation: CitationDto = {
       marker: 1,
@@ -100,7 +120,8 @@ describe('ConversationThread', () => {
   it('invites a first question in an empty conversation', async () => {
     await open({ ...conversation, messages: [] });
 
-    expect(element.textContent).toContain('No questions yet');
+    expect(element.textContent).toContain('Ask something about your documents');
+    expect(element.querySelectorAll('.examples button')).toHaveLength(EXAMPLE_QUESTIONS.length);
   });
 
   it('says so when the conversation does not exist', async () => {
@@ -205,7 +226,7 @@ describe('ConversationThread', () => {
       expect(send).toHaveBeenCalledWith('conv-1', 'What was the profit?');
       expect(textarea().value).toBe('');
       expect(element.querySelector<HTMLButtonElement>('form button')!.disabled).toBe(true);
-      expect(items().map(squash)).toEqual(['You: What was the profit?', 'Assistant: Thinking…']);
+      expect(items().map(squash)).toEqual(['You:What was the profit?', 'Assistant:Thinking…']);
 
       emit({ type: 'token', text: 'Profit was ' });
       emit({ type: 'token', text: 'HUF 300 billion [1].' });
@@ -220,7 +241,7 @@ describe('ConversationThread', () => {
 
       expect(element.querySelector('[aria-busy]')).toBeNull();
       const [question, answer] = element.querySelectorAll('.messages li');
-      expect(squash(question.textContent!).trim()).toBe('You: What was the profit?');
+      expect(squash(question.textContent!).trim()).toBe('You:What was the profit?');
       expect(answer.textContent).toContain('Profit was HUF 300 billion [1].');
       // The sources stay under the saved answer.
       expect(answer.querySelector('app-citation-list a')!.getAttribute('href')).toBe(

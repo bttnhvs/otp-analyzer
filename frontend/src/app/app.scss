@@ -5,19 +5,21 @@
 }
 
 .header {
+  background: var(--color-surface);
   display: flex;
   align-items: center;
   flex-wrap: wrap; // narrow screens: the navigation moves to its own line
   gap: 0.5rem 2rem;
   padding: 0.5rem 1.5rem;
   min-height: 2.5rem;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .brand {
   font-weight: 600;
   text-decoration: none;
-  color: inherit;
+  color: var(--color-accent);
+  font-size: 1.125rem;
 }
 
 nav,
@@ -45,10 +47,13 @@ nav,
 
 .content {
   flex: 1;
+  width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
   padding: 1.5rem;
 }
 
 .footer {
   padding: 1rem 1.5rem;
-  border-top: 1px solid #ddd;
+  border-top: 1px solid var(--color-border);
 }

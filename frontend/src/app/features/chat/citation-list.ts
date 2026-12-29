@@ -20,7 +20,9 @@ import { formatPeriod } from '../documents/document-labels';
             [{{ citation.marker }}] {{ citation.title }} · {{ formatPeriod(citation) }} · page
             {{ citation.pageNumber }}
           </a>
-          <q>{{ citation.snippet }}</q>
+          @if (citation.snippet) {
+            <q>{{ citation.snippet }}</q>
+          }
         </li>
       }
     </ol>

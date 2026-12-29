@@ -21,6 +21,13 @@ import { CitationList } from './citation-list';
 // Same limit as the backend's SendMessageDto.
 export const MAX_QUESTION_LENGTH = 2000;
 
+// They work with any library of reports, and show that both languages are understood.
+export const EXAMPLE_QUESTIONS = [
+  'How has the return on equity changed quarter by quarter?',
+  'Which subsidiaries earned the most in the latest quarter?',
+  'Hogyan változott a nettó kamatmarzs negyedévről negyedévre?',
+];
+
 // The question being answered and what has arrived of the answer so far.
 interface PendingAnswer {
   question: string;
@@ -59,6 +66,7 @@ export class ConversationThread {
   protected readonly form = inject(NonNullableFormBuilder).group({
     question: ['', [Validators.required, Validators.maxLength(MAX_QUESTION_LENGTH)]],
   });
+  protected readonly exampleQuestions = EXAMPLE_QUESTIONS;
   protected readonly maxLength = MAX_QUESTION_LENGTH;
   protected readonly pending = signal<PendingAnswer | null>(null);
   // The failed question is kept with the error, so "Try again" can send it again.
@@ -85,6 +93,7 @@ export class ConversationThread {
     if (!question || this.form.invalid || this.pending()) {
       return;
     }
+    const isFirstQuestion = this.conversation.value()?.messages.length === 0;
     this.form.reset();
     this.sendError.set(null);
     this.pending.set({ question, answer: '', citations: [] });
@@ -101,6 +110,11 @@ export class ConversationThread {
           case 'done':
             // The backend has saved both messages: show them as part of the thread.
             this.addToThread(this.pending()!, event.messageId);
+            if (isFirstQuestion) {
+              // The backend named the conversation after it: show the new title here and in the list.
+              this.conversation.reload();
+              this.store.conversations.reload();
+            }
             break;
         }
       },
@@ -123,9 +137,13 @@ export class ConversationThread {
   protected retry(): void {
     const failed = this.sendError();
     if (failed) {
-      this.form.setValue({ question: failed.question });
-      this.send();
+      this.ask(failed.question);
     }
+  }
+
+  protected ask(question: string): void {
+    this.form.setValue({ question });
+    this.send();
   }
 
   // Enter sends, Shift+Enter starts a new line.

@@ -89,7 +89,7 @@ describe('Login', () => {
     vi.useFakeTimers();
     try {
       [...element.querySelectorAll('button')]
-        .find((b) => b.textContent === 'Try the demo')!
+        .find((b) => b.textContent.trim() === 'Try the demo')!
         .click();
       vi.advanceTimersByTime(SLOW_LOGIN_MS - 1);
       fixture.detectChanges();

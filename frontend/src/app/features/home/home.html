@@ -1,0 +1,55 @@
+<h1>Follow OTP Bank through its own reports</h1>
+<p class="intro">
+  Ask questions in English or Hungarian and get answers with the document, period and page they come
+  from.
+</p>
+
+<ul class="actions">
+  <li>
+    <a routerLink="/chat"><strong>Ask a question</strong> Answers with sources</a>
+  </li>
+  <li>
+    <a routerLink="/dashboard"><strong>See the trends</strong> Key metrics by quarter</a>
+  </li>
+  <li>
+    <a routerLink="/documents"><strong>Read the reports</strong> The original PDFs</a>
+  </li>
+</ul>
+
+<h2>Latest figures</h2>
+@if (metrics.error()) {
+  <p class="message error" role="alert">
+    Could not load the metrics.
+    <button type="button" (click)="metrics.reload()">Retry</button>
+  </p>
+} @else if (metrics.isLoading()) {
+  <p class="message">Loading…</p>
+} @else if (latest().length === 0) {
+  <p class="message">
+    No figures yet. They are read from the quarterly reports you
+    <a routerLink="/documents">upload</a>.
+  </p>
+} @else {
+  <ul class="metrics">
+    @for (metric of latest(); track metric.key) {
+      <li>
+        <h3>{{ metric.name }}</h3>
+        <p class="value">{{ formatValue(metric.point.value, metric.unit) }}</p>
+        @if (metric.change !== null) {
+          <p class="change">
+            {{ formatChange(metric.change, metric.unit) }} from the previous quarter
+          </p>
+        }
+        <a
+          [routerLink]="['/documents', metric.point.documentId]"
+          [queryParams]="{ page: metric.point.sourcePage }"
+        >
+          {{ formatPeriod(metric.point) }}
+          @if (metric.point.sourcePage !== null) {
+            · page {{ metric.point.sourcePage }}
+          }
+        </a>
+      </li>
+    }
+  </ul>
+}

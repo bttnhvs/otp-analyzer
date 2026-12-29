@@ -160,6 +160,18 @@ describe('Chat (e2e)', () => {
       ]);
     });
 
+    it('names the conversation after its first question only', async () => {
+      const long = `What was\n the dividend? ${'x'.repeat(200)}`;
+      await sendMessage(conversationId, { content: long });
+      await sendMessage(conversationId, { content: 'And in 2024?' });
+
+      const { title } = await prisma.conversation.findUniqueOrThrow({
+        where: { id: conversationId },
+      });
+      expect(title).toMatch(/^What was the dividend\? x+…$/);
+      expect(title.length).toBeLessThanOrEqual(81);
+    });
+
     it('cites nothing when no document matches', async () => {
       const res = await sendMessage(conversationId, {
         content: 'Who is the CEO?',

@@ -4,6 +4,15 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateConversationDto } from './dto/create-conversation.dto.js';
 
 export const DEFAULT_TITLE = 'New conversation';
+const MAX_TITLE_LENGTH = 80;
+
+// The title a conversation gets from its first question: one line, short enough for the list.
+export function titleFrom(question: string): string {
+  const line = question.replace(/\s+/g, ' ').trim();
+  return line.length <= MAX_TITLE_LENGTH
+    ? line
+    : `${line.slice(0, MAX_TITLE_LENGTH).trimEnd()}…`;
+}
 
 // The fields the API returns. userId stays internal.
 const conversationFields = {

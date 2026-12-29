@@ -1,3 +1,4 @@
+import { KEY_METRICS_HEADING } from './key-metrics.service.js';
 import type { RetrievedChunk } from './retrieval.service.js';
 
 // What the client shows under an answer, and what is saved in Message.citations.
@@ -9,6 +10,7 @@ export interface Citation {
   periodYear: number;
   periodQuarter: number | null;
   pageNumber: number;
+  // Text of the document. Empty for the extracted metrics: their source text is ours, not a quote.
   snippet: string;
 }
 
@@ -44,7 +46,9 @@ export function extractCitations(
       periodYear: chunk.periodYear,
       periodQuarter: chunk.periodQuarter,
       pageNumber: chunk.pageNumber,
-      snippet: toSnippet(chunk.content),
+      snippet: chunk.content.startsWith(KEY_METRICS_HEADING)
+        ? ''
+        : toSnippet(chunk.content),
     };
   });
 }

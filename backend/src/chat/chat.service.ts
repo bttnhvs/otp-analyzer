@@ -6,6 +6,7 @@ import { UsageService } from '../users/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { type Citation, extractCitations } from './citations.js';
 import type { SendMessageDto } from './dto/send-message.dto.js';
+import { DEFAULT_TITLE, titleFrom } from './conversations.service.js';
 import { KeyMetricsService } from './key-metrics.service.js';
 import { buildPrompt, MAX_HISTORY_MESSAGES } from './prompt-builder.js';
 import { RetrievalService } from './retrieval.service.js';
@@ -105,6 +106,11 @@ export class ChatService {
           citations: citations.map((citation) => ({ ...citation })),
           createdAt: new Date(),
         },
+      }),
+      // The first question names the conversation; a title given by the user is kept.
+      this.prisma.conversation.updateMany({
+        where: { id: conversationId, userId, title: DEFAULT_TITLE },
+        data: { title: titleFrom(dto.content) },
       }),
     ]);
     yield { type: 'done', data: { messageId: saved.id } };

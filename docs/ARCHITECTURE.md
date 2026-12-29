@@ -175,7 +175,7 @@ All routes are prefixed with `/api`. All except `health`, `auth/register` and `a
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/conversations` | List |
-| POST | `/conversations` | Body `{ title? }` (default "New conversation"); returns `{ id, title, createdAt }` |
+| POST | `/conversations` | Body `{ title? }` (default "New conversation", replaced by the first question once it is answered); returns `{ id, title, createdAt }` |
 | GET | `/conversations/:id` | Conversation with messages, oldest first |
 | DELETE | `/conversations/:id` | Delete |
 | POST | `/conversations/:id/messages` | Body `{ content, filters? }`, `filters` = `{ type?, fromYear?, toYear? }` (inclusive year range); response is a Server-Sent Events stream |
@@ -332,7 +332,7 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
    Implemented in `chat/citations.ts`. `marker` is the number used in the answer text: the answer is streamed
    before the citations are known, so its `[3]` cannot be renumbered, and the client matches markers to sources
    by this field. Markers outside `1…K` are ignored, `[1, 3]` is read like `[1][3]`, and `snippet` is the first
-   200 characters of the chunk on one line.
+   200 characters of the chunk on one line (empty for the extracted metrics, which are not a quote).
 
 The user message and the assistant message are saved together, in one transaction, only after the answer is
 complete. If the client disconnects (closes the tab, navigates away) or the LLM call fails, the server aborts the

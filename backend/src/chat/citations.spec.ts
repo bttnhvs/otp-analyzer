@@ -1,4 +1,5 @@
 import { extractCitations, SNIPPET_LENGTH } from './citations.js';
+import { KEY_METRICS_HEADING } from './key-metrics.service.js';
 import type { RetrievedChunk } from './retrieval.service.js';
 
 function chunk(n: number, content = `Content of chunk ${n}`): RetrievedChunk {
@@ -72,5 +73,11 @@ describe('extractCitations', () => {
     expect(citation.snippet.startsWith('Net interest margin x')).toBe(true);
     expect(citation.snippet.endsWith('…')).toBe(true);
     expect(citation.snippet.length).toBe(SNIPPET_LENGTH + 1);
+  });
+
+  it('has no quote for the extracted metrics', () => {
+    const metrics = chunk(1, `${KEY_METRICS_HEADING}:\nROE: 21.5 %`);
+
+    expect(extractCitations('[1]', [metrics])[0].snippet).toBe('');
   });
 });

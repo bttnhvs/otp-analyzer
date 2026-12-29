@@ -28,6 +28,8 @@ needed. The free server sleeps when idle, so the first request can take about a 
 
 ## Screenshots
 
+![The home page: the latest value of seven metrics, each with its change and source page](docs/images/home.png)
+
 | Chat with sources | Metrics dashboard |
 | --- | --- |
 | ![An answer about ROE with links to the cited pages](docs/images/chat.png) | ![Line charts of the metrics by quarter](docs/images/dashboard.png) |
@@ -129,8 +131,8 @@ Free alternative for the chat model: Google Gemini's OpenAI-compatible API. Get 
 API"), `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_API_KEY` to the Gemini key and
 `LLM_CHAT_MODEL` to a Gemini model name from AI Studio.
 
-Open http://localhost:4200 and register an account. The home page shows the backend health status; uploaded PDFs
-are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
+Open http://localhost:4200 and register an account. The home page shows the latest figures of your reports;
+uploaded PDFs are stored under `backend/uploads/` (configurable with `UPLOAD_DIR`).
 
 ## Scripts
 

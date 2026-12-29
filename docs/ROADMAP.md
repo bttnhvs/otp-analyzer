@@ -100,6 +100,7 @@ Tick items off as they are completed.
 - [x] Dockerfile for the backend; deployment of frontend, backend and database
 - [x] README: what it is, screenshots, architecture diagram, key decisions and trade-offs, how to run, known limitations
 - [x] Short demo video or GIF
+- [x] Shared visual design, home page with the latest figures, example questions, conversations named after their first question
 
 **Done when:** a recruiter can open a link, log in as the demo user and try the chat and the dashboard.
 

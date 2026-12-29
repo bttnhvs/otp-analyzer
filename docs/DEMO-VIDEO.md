@@ -1,5 +1,7 @@
 # Demo video – script
 
+The README already has a short GIF (`docs/images/demo.gif`). This script is for an optional, longer video.
+
 A screen recording of about 90 seconds for the README and job applications. It shows the three things that make
 the project worth a look: answers with sources, the refusal to give investment advice, and metrics that keep their
 evidence.

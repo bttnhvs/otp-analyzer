@@ -6,6 +6,7 @@ import { UsageService } from '../users/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { type Citation, extractCitations } from './citations.js';
 import type { SendMessageDto } from './dto/send-message.dto.js';
+import { KeyMetricsService } from './key-metrics.service.js';
 import { buildPrompt, MAX_HISTORY_MESSAGES } from './prompt-builder.js';
 import { RetrievalService } from './retrieval.service.js';
 
@@ -21,6 +22,7 @@ export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly retrieval: RetrievalService,
+    private readonly keyMetrics: KeyMetricsService,
     private readonly chat: ChatProvider,
     private readonly usage: UsageService,
     private readonly users: UsersService,
@@ -66,11 +68,11 @@ export class ChatService {
     });
     history.reverse();
 
-    const chunks = await this.retrieval.search(
-      userId,
-      dto.content,
-      dto.filters,
-    );
+    // The sources of the answer: text found by similarity, then the metrics extracted from the reports.
+    const chunks = [
+      ...(await this.retrieval.search(userId, dto.content, dto.filters)),
+      ...(await this.keyMetrics.findSources(userId, dto.filters)),
+    ];
     const messages = buildPrompt({ question: dto.content, chunks, history });
 
     let answer = '';

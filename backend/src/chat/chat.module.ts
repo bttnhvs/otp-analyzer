@@ -5,6 +5,7 @@ import { ChatService } from './chat.service.js';
 import { ConversationsController } from './conversations.controller.js';
 import { ConversationsService } from './conversations.service.js';
 import { DemoCleanupService } from './demo-cleanup.service.js';
+import { KeyMetricsService } from './key-metrics.service.js';
 import { RetrievalService } from './retrieval.service.js';
 
 // Conversations, retrieval, prompt building and streaming answers (ARCHITECTURE.md 2).
@@ -14,6 +15,7 @@ import { RetrievalService } from './retrieval.service.js';
   providers: [
     ChatService,
     ConversationsService,
+    KeyMetricsService,
     RetrievalService,
     DemoCleanupService,
   ],

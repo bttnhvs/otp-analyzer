@@ -40,13 +40,14 @@ needed. The free server sleeps when idle, so the first request can take about a 
 flowchart LR
   UI["Angular app"] -->|"HTTP and SSE"| API["NestJS API"]
   API --> DB[("PostgreSQL + pgvector")]
-  API --> FS["PDF files on disk"]
+  API --> FS["PDF files: local disk, or PostgreSQL when deployed"]
   API --> AI["Chat and embedding APIs"]
 ```
 
 - **After an upload:** extract the text page by page → split into chunks that never cross a page → embed → store in
   pgvector. For quarterly and annual reports, ask the chat model for each metric and validate the answer.
-- **For a question:** embed it → find the 12 closest chunks of the user's own documents → stream the answer → map its
+- **For a question:** embed it → find the 12 closest chunks of the user's own documents → add
+  the metrics already extracted from them → stream the answer → map its
   `[n]` markers back to the chunks, so only sources that were really used are listed.
 
 ## Key decisions and trade-offs
@@ -73,6 +74,19 @@ the original reports, with `gemini-flash-lite-latest` as the model:
 
 The wrong values were real figures from the wrong table: a subsidiary's, or the older methodology's that the 2024
 reports show next to the new one. Every subsidiary has the same table, so a similarity search cannot tell them apart.
+
+## Accuracy of the chat
+
+21 questions (7 metrics in 3 quarters, English and Hungarian) were asked with the same model and compared with the
+reports:
+
+| Sources given to the model                          | Correct answers |
+| --------------------------------------------------- | --------------- |
+| 12 closest chunks                                   | 13 of 21        |
+| 12 closest chunks and the extracted metrics         | 21 of 21        |
+
+The cause was the same as above: the search found the tables of the Hungarian business or a subsidiary. This is a small
+sample about the seven metrics; questions about other figures still depend on the similarity search alone.
 
 ## Tech stack
 
@@ -174,7 +188,9 @@ The free deployment (Render + Neon, `render.yaml`) is described step by step in 
 - The same report in two languages can fill the search results with near-duplicates.
 - The demo account is shared: visitors see each other's conversations (deleted after 24 hours) and share one daily
   message limit.
-- Uploaded files are stored on local disk, and processing runs inside one server process.
+- Processing runs inside one server process, without a queue; a restart interrupts it.
+- The deployed app stores the PDFs in the database, because the free server loses its disk on every restart. That is fine
+  for a few reports, not for many.
 
 ## Documentation
 

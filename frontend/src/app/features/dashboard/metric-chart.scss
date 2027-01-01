@@ -1,25 +1,40 @@
 figure {
   margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
+  padding: 1.25rem;
   border-radius: var(--radius);
   background: var(--color-surface);
 }
 
 figcaption {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 1rem;
 
   h2 {
     margin: 0;
     font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.latest {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+
+  strong {
+    color: var(--color-text);
+    margin-right: 0.25rem;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
   }
 }
 
 .unit,
 .empty {
-  color: #555;
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 
@@ -31,12 +46,12 @@ svg {
 }
 
 .grid {
-  stroke: #eee;
+  stroke: var(--color-border);
 }
 
 .y-label,
 .x-label {
-  fill: #555;
+  fill: var(--color-muted);
   font-size: 12px;
 }
 
@@ -49,10 +64,16 @@ svg {
   text-anchor: middle;
 }
 
+.area {
+  fill: var(--color-accent);
+  fill-opacity: 0.12;
+}
+
 .line {
   fill: none;
-  stroke: #0969da;
+  stroke: var(--color-accent);
   stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .mark {
@@ -68,23 +89,27 @@ svg {
 }
 
 .dot {
-  fill: #0969da;
+  fill: var(--color-accent);
+}
+
+.newest .dot {
+  fill: var(--color-highlight);
 }
 
 // A corrected value is hollow, so it stands out from the extracted ones.
 .edited .dot {
-  fill: #fff;
-  stroke: #0969da;
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
   stroke-width: 2;
 }
 
 // Not found in the report: a small grey mark on the axis.
 .missing .dot {
-  fill: #6e7781;
+  fill: var(--color-muted);
 }
 
 .mark:focus-visible .dot,
 .mark[aria-pressed='true'] .dot {
-  stroke: #1f2328;
+  stroke: var(--color-text);
   stroke-width: 3;
 }

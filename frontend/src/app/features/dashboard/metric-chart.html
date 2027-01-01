@@ -1,7 +1,14 @@
 <figure>
   <figcaption>
     <h2>{{ series().names.en }}</h2>
-    <span class="unit">{{ series().unit }}</span>
+    @if (latest(); as value) {
+      <p class="latest">
+        <strong>{{ value.text }}</strong>
+        {{ value.periodLabel }}
+      </p>
+    } @else {
+      <span class="unit">{{ series().unit }}</span>
+    }
   </figcaption>
 
   @if (series().points.length > 0) {
@@ -25,6 +32,7 @@
       @for (label of xLabels(); track label.index) {
         <text class="x-label" [attr.x]="label.x" [attr.y]="axisY + 20">{{ label.label }}</text>
       }
+      <path class="area" [attr.d]="area()" />
       <path class="line" [attr.d]="path()" />
       <!-- SVG has no <button>, so the marks get the button role and keyboard handling by hand. -->
       @for (dot of dots(); track dot.point.id) {
@@ -33,6 +41,7 @@
           class="mark"
           [class.edited]="dot.point.manuallyEdited"
           [class.missing]="dot.missing"
+          [class.newest]="dot.point.id === latest()?.id"
           role="button"
           tabindex="0"
           [attr.aria-label]="dot.title"

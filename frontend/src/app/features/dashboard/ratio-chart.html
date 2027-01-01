@@ -38,7 +38,7 @@
           <title>{{ dot.title }}</title>
           <!-- Invisible and larger than the dot, so the tooltip is easy to reach. -->
           <circle class="hit" [attr.cx]="dot.x" [attr.cy]="dot.y" r="12" />
-          <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
+          <circle class="dot" [class.newest]="$last" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
         </g>
       }
     </svg>

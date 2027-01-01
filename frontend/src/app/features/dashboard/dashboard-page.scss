@@ -7,39 +7,32 @@
 
 .switch {
   display: flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
 
   button {
-    padding: 0.375rem 0.75rem;
-    font: inherit;
-    border: 1px solid #ccc;
-    background: #fff;
-    cursor: pointer;
+    padding: 0.375rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--color-muted);
 
-    &:first-child {
-      border-radius: 0.375rem 0 0 0.375rem;
-    }
-
-    &:last-child {
-      border-radius: 0 0.375rem 0.375rem 0;
-      border-left: none;
-    }
-
-    &[aria-pressed='true'],
-    &[aria-pressed='true']:hover {
-      background: #0969da;
-      border-color: #0969da;
-      color: #fff;
+    &[aria-pressed='true'] {
+      background: var(--color-raised);
+      color: var(--color-text);
+      font-weight: 600;
     }
   }
 }
 
 .hint,
 .message {
-  color: #555;
+  color: var(--color-muted);
 }
 
 .error {
-  color: #cf222e;
+  color: var(--color-danger);
 }
 
 .charts {

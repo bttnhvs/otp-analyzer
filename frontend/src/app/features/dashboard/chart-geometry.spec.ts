@@ -1,5 +1,5 @@
 import type { MetricPointDto } from '../../core/api/metrics';
-import { formatValue, linePath, niceTicks, periodRange } from './chart-geometry';
+import { areaPath, formatValue, linePath, niceTicks, periodRange } from './chart-geometry';
 
 function point(periodYear: number, periodQuarter: number | null): MetricPointDto {
   return {
@@ -62,6 +62,13 @@ describe('linePath', () => {
 
   it('is empty without values', () => {
     expect(linePath([null, null])).toBe('');
+  });
+});
+
+describe('areaPath', () => {
+  it('closes each stretch down to the axis, so a gap stays empty', () => {
+    const points = [{ x: 0, y: 5 }, { x: 10, y: 3 }, null, { x: 30, y: 4 }];
+    expect(areaPath(points, 20)).toBe('M0,20 L0,5 L10,3 L10,20 Z M30,20 L30,4 L30,20 Z');
   });
 });
 

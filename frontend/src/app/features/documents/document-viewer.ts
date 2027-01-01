@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   computed,
-  effect,
   inject,
   input,
   signal,
@@ -14,6 +13,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { DocumentsApi } from '../../core/api/documents';
 import { AuthStore } from '../../core/auth/auth-store';
+import { objectUrl, pdfPageUrl } from '../../shared/object-url';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
@@ -55,40 +55,23 @@ export class DocumentViewer {
   protected readonly deleteError = signal<string | null>(null);
 
   // A blob: URL pointing at the downloaded PDF in browser memory.
-  protected readonly objectUrl = signal<string | null>(null);
+  // value() throws while the resource is in an error state, so check hasValue() first.
+  protected readonly objectUrl = objectUrl(() =>
+    this.file.hasValue() ? this.file.value() : undefined,
+  );
 
   protected readonly viewerUrl = computed(() => {
     const url = this.objectUrl();
-    if (!url) {
-      return null;
-    }
     const page = Number(this.page());
-    const fragment = Number.isInteger(page) && page > 0 ? `#page=${page}` : '';
-    // Angular blocks unknown iframe sources. This one is safe: a blob: URL we created
-    // from our own API response, not something taken from user input.
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url + fragment);
+    return (
+      url && pdfPageUrl(this.sanitizer, url, Number.isInteger(page) && page > 0 ? `${page}` : null)
+    );
   });
 
   protected readonly notFound = computed(() => {
     const error = this.document.error() ?? this.file.error();
     return error instanceof HttpErrorResponse && error.status === 404;
   });
-
-  constructor() {
-    // The object URL keeps the PDF in memory until it is revoked. onCleanup runs when a new
-    // file arrives and when the viewer is destroyed, so no URL outlives its page.
-    effect((onCleanup) => {
-      // value() throws while the resource is in an error state, so check hasValue() first.
-      const blob = this.file.hasValue() ? this.file.value() : undefined;
-      if (!blob) {
-        this.objectUrl.set(null);
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      this.objectUrl.set(url);
-      onCleanup(() => URL.revokeObjectURL(url));
-    });
-  }
 
   // Loads both again; only the failed one would be enough, but the two always belong together.
   protected retry(): void {

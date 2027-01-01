@@ -9,7 +9,14 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { Granularity, MetricSeriesDto } from '../../core/api/metrics';
-import { formatValue, linePath, niceTicks, periodIndex, type Period } from './chart-geometry';
+import {
+  areaPath,
+  formatValue,
+  linePath,
+  niceTicks,
+  periodIndex,
+  type Period,
+} from './chart-geometry';
 import { MetricSource } from './metric-source';
 
 // Drawing area in SVG units. The SVG scales to the card's width through its viewBox.
@@ -72,9 +79,11 @@ export class MetricChart {
     })),
   );
 
-  protected readonly path = computed(() =>
-    linePath(this.positions().map(({ x, y }) => (y === null ? null : { x, y }))),
+  private readonly linePoints = computed(() =>
+    this.positions().map(({ x, y }) => (y === null ? null : { x, y })),
   );
+  protected readonly path = computed(() => linePath(this.linePoints()));
+  protected readonly area = computed(() => areaPath(this.linePoints(), this.axisY));
 
   // A selectable mark for every stored value. One that was not found sits on the axis,
   // so it can still be opened and filled in by hand.
@@ -99,6 +108,20 @@ export class MetricChart {
           ],
     ),
   );
+
+  // The newest value: stated next to the name and highlighted in the chart.
+  protected readonly latest = computed(() => {
+    const dot = this.dots()
+      .filter((d) => !d.missing)
+      .at(-1);
+    return dot?.point.value == null
+      ? null
+      : {
+          id: dot.point.id,
+          periodLabel: dot.periodLabel,
+          text: formatValue(dot.point.value, this.series().unit),
+        };
+  });
 
   private readonly marks = viewChildren<ElementRef<SVGGElement>>('mark');
 

@@ -20,20 +20,20 @@ import { DOCUMENT_STATUS_LABELS } from './document-labels';
       white-space: nowrap;
     }
     :host(.badge--uploaded) {
-      background: #eaeef2;
-      color: #424a53;
+      background: var(--color-raised);
+      color: var(--color-text);
     }
     :host(.badge--processing) {
-      background: #fff8c5;
-      color: #7d4e00;
+      background: #453a1f;
+      color: #ffdf8f;
     }
     :host(.badge--ready) {
-      background: #dafbe1;
-      color: #116329;
+      background: #1f4033;
+      color: #9fe3bf;
     }
     :host(.badge--failed) {
-      background: #ffebe9;
-      color: #a40e26;
+      background: #4d2a2c;
+      color: #ffb4ae;
     }
   `,
 })

@@ -1,5 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type WritableSignal,
+  inject,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -14,23 +20,33 @@ export const SLOW_LOGIN_MS = 5000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
-    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h1>Ask OTP Bank's reports</h1>
+    <section class="intro">
+      <h1>Ask OTP&nbsp;Bank's reports</h1>
       <p>
         An AI assistant that answers from the bank's public reports, with the page of every source.
       </p>
-      <div class="demo">
-        <button type="button" class="primary" [disabled]="submitting()" (click)="tryDemo()">
-          Try the demo
-        </button>
-        <p class="hint">No account needed: a shared, read-only library of OTP Bank reports.</p>
-        @if (slow()) {
-          <p role="status">
-            The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
-          </p>
-        }
-      </div>
+      <button type="button" class="primary" [disabled]="submitting()" (click)="tryDemo()">
+        Try the demo
+      </button>
+      <p class="hint">No account needed: a shared, read-only library of OTP Bank reports.</p>
+      @if (slow()) {
+        <p role="status">
+          The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
+        </p>
+      }
+      @if (demoError(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
 
+      <figure>
+        <figcaption>Example answer</figcaption>
+        <p class="question">What was the return on equity in the first quarter of 2026?</p>
+        <p>In the first quarter of 2026, OTP Group's return on equity was 12.8% <b>[1]</b>.</p>
+        <p class="source"><b>1</b> OTP Bank 1Q 2026 results <span>2026 Q1 · page 2</span></p>
+      </figure>
+    </section>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
       <h2>Log in</h2>
 
       <label for="email">Email</label>
@@ -69,6 +85,88 @@ export const SLOW_LOGIN_MS = 5000;
       <p>No account yet? <a routerLink="/register">Register</a></p>
     </form>
   `,
+  styles: `
+    :host {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+      align-items: center;
+      gap: 3rem;
+      max-width: 64rem;
+      margin: 0 auto;
+      padding: 2rem 0;
+    }
+
+    .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      font-size: 1.125rem;
+
+      .primary {
+        padding: 0.75rem 1.5rem;
+      }
+    }
+
+    h1,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.25rem, 5vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .hint,
+    figcaption,
+    .source span {
+      color: var(--color-muted);
+      font-size: 0.875rem;
+    }
+
+    .error {
+      color: var(--color-danger);
+    }
+
+    figure {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      margin: 1rem 0 0;
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      background: var(--color-surface);
+      font-size: 1rem;
+    }
+
+    .question {
+      align-self: flex-end;
+      padding: 0.625rem 0.875rem;
+      border-radius: var(--radius) var(--radius) 0.25rem var(--radius);
+      background: var(--color-raised);
+    }
+
+    .source {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+
+      span {
+        margin-left: auto;
+      }
+    }
+
+    b {
+      color: var(--color-accent);
+    }
+  `,
 })
 export class Login {
   private readonly authApi = inject(AuthApi);
@@ -81,7 +179,9 @@ export class Login {
     password: ['', Validators.required],
   });
   protected readonly submitting = signal(false);
+  // Shown next to the button that failed.
   protected readonly error = signal<string | null>(null);
+  protected readonly demoError = signal<string | null>(null);
   // The free host puts the backend to sleep after 15 idle minutes; the first request wakes it up.
   protected readonly slow = signal(false);
 
@@ -90,13 +190,13 @@ export class Login {
       this.form.markAllAsTouched();
       return;
     }
-    this.start(this.authApi.login(this.form.getRawValue()), (err) =>
+    this.start(this.authApi.login(this.form.getRawValue()), this.error, (err) =>
       err.status === 401 ? 'Wrong email or password.' : 'Login failed. Please try again.',
     );
   }
 
   protected tryDemo(): void {
-    this.start(this.authApi.demo(), (err) =>
+    this.start(this.authApi.demo(), this.demoError, (err) =>
       err.status === 404
         ? 'The demo is not available here.'
         : 'Could not open the demo. Please try again.',
@@ -106,10 +206,12 @@ export class Login {
   // Both ways in end the same: store the session and go home, or show why it failed.
   private start(
     request: Observable<AuthResponse>,
+    error: WritableSignal<string | null>,
     errorMessage: (err: HttpErrorResponse) => string,
   ): void {
     this.submitting.set(true);
     this.error.set(null);
+    this.demoError.set(null);
     const slowTimer = setTimeout(() => this.slow.set(true), SLOW_LOGIN_MS);
     const done = () => {
       clearTimeout(slowTimer);
@@ -125,7 +227,7 @@ export class Login {
       error: (err: HttpErrorResponse) => {
         done();
         this.submitting.set(false);
-        this.error.set(errorMessage(err));
+        error.set(errorMessage(err));
       },
     });
   }

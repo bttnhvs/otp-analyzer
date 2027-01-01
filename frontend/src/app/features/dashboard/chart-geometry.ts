@@ -67,6 +67,24 @@ export function linePath(points: ({ x: number; y: number } | null)[]): string {
   return path.trim();
 }
 
+// The area between the line and the axis. Each stretch of the line is closed separately,
+// so a gap in the line is a gap in the area too.
+export function areaPath(points: ({ x: number; y: number } | null)[], axisY: number): string {
+  let path = '';
+  points.forEach((point, i) => {
+    if (point === null) {
+      return;
+    }
+    const startsStretch = !points[i - 1];
+    const endsStretch = !points[i + 1];
+    path += startsStretch
+      ? `M${point.x},${axisY} L${point.x},${point.y} `
+      : `L${point.x},${point.y} `;
+    path += endsStretch ? `L${point.x},${axisY} Z ` : '';
+  });
+  return path.trim();
+}
+
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 // "18.3%" or "267.93 HUF bn".

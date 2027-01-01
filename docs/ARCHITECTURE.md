@@ -544,7 +544,13 @@ search and print.
 
 Installable web app: `public/manifest.webmanifest` gives the name, colors and icons, so a browser offers to install
 the site. `icon-maskable-512.png` has a full background and a smaller drawing, because Android cuts icons to its own
-shape; iOS uses `apple-touch-icon.png`. There is no service worker yet, so nothing is stored for offline use.
+shape; iOS uses `apple-touch-icon.png`.
+
+Service worker (`@angular/service-worker`, `ngsw-config.json`, production builds only): it stores the app's own files on
+the device, so the app opens at once, also without a connection. API answers are not stored: old figures must not look
+current, and one user's data must not stay on a shared device. The pdf.js worker file is large and only stored after its
+first use. After a deployment the stored version opens first, while the new one downloads; `shared/app-status.ts` then
+offers a reload. The same component says when the device has no network.
 
 ## 8. Configuration
 

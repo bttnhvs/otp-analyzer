@@ -146,7 +146,7 @@ The same web app, opened from an icon on the home screen. No native code and no 
 
 - [x] Web app manifest and icons: installable, opens without the browser's address bar
 - [x] Cited PDF pages readable on a phone (mobile browsers do not show a PDF inside a page reliably)
-- [ ] Service worker: the app opens fast and says so when there is no connection; data is not cached
+- [x] Service worker: the app opens fast and says so when there is no connection; data is not cached
 - [ ] Try it on a real phone
 
 **Done when:** the app is installed on a phone, and a chat answer's source page can be read there.

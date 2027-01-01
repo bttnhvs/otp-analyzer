@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from './core/auth/auth-store';
+import { AppStatus } from './shared/app-status';
 import { Disclaimer } from './shared/disclaimer';
 
 // The icons are SVG paths on a 24×24 grid, drawn as outlines (app.scss).
@@ -12,7 +13,7 @@ const NAV_ITEMS = [
 ];
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Disclaimer],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AppStatus, Disclaimer],
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.logged-in]': 'authStore.isLoggedIn()' },

@@ -30,7 +30,7 @@ needed. The free server sleeps when idle, so the first request can take about a 
   price of the newest report. No notifications: without a live price feed the app cannot know when the price changes.
 - **Document library.** Upload PDFs with type and period; they are processed in the background.
 - **On a phone.** The site can be installed to the home screen (browser menu → *Add to home screen* or *Install app*) and
-  then opens in full screen like an app. It needs an internet connection.
+  then opens in full screen like an app. The app itself is stored on the phone; the data needs an internet connection.
 - **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
   reports; it can chat within a daily limit.
 

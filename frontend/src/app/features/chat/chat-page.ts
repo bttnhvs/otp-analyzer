@@ -4,12 +4,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ConversationsApi } from '../../core/api/conversations';
 import { ChatStore } from './chat-store';
+import { SourcePanel } from './source-panel';
 
-// The chat layout: conversation list on the left, the open conversation (child route) on the right.
+// The chat layout: conversation list, the open conversation (child route), and the source
+// opened from an answer.
 @Component({
   selector: 'app-chat-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [DatePipe, RouterLink, RouterLinkActive, RouterOutlet, SourcePanel],
+  host: { '[class.source-open]': 'store.source() !== null' },
   templateUrl: './chat-page.html',
   styleUrl: './chat-page.scss',
 })

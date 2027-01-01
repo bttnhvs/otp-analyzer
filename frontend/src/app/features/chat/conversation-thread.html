@@ -31,10 +31,20 @@
       @for (message of current.messages; track message.id) {
         <li [class]="message.role === 'USER' ? 'question' : 'answer'">
           <span class="visually-hidden">{{ message.role === 'USER' ? 'You:' : 'Assistant:' }}</span>
-          <p class="text">{{ message.content }}</p>
+          <p class="text">
+            <app-answer-text
+              [text]="message.content"
+              [citations]="message.citations ?? []"
+              (opened)="store.source.set($event)"
+            />
+          </p>
           @if (message.citations; as citations) {
             @if (citations.length > 0) {
-              <app-citation-list [citations]="citations" />
+              <app-citation-list
+                [citations]="citations"
+                [selected]="store.source()"
+                (opened)="store.source.set($event)"
+              />
             }
           }
         </li>
@@ -48,7 +58,11 @@
           <span class="visually-hidden">Assistant:</span>
           <p class="text">{{ p.answer || 'Thinking…' }}</p>
           @if (p.citations.length > 0) {
-            <app-citation-list [citations]="p.citations" />
+            <app-citation-list
+              [citations]="p.citations"
+              [selected]="store.source()"
+              (opened)="store.source.set($event)"
+            />
           }
         </li>
       }
@@ -59,7 +73,7 @@
     <label class="visually-hidden" for="question">Your question</label>
     <textarea
       id="question"
-      rows="3"
+      rows="2"
       placeholder="Ask about your documents…"
       formControlName="question"
       [attr.maxlength]="maxLength"

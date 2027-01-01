@@ -8,6 +8,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,11 +16,10 @@ import { Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
 import { ChatStreamApi, ChatStreamError } from '../../core/api/chat-stream';
 import { ConversationsApi, type CitationDto, type MessageDto } from '../../core/api/conversations';
+import { AnswerText } from './answer-text';
 import { ChatStore } from './chat-store';
 import { CitationList } from './citation-list';
-
-// Same limit as the backend's SendMessageDto.
-export const MAX_QUESTION_LENGTH = 2000;
+import { MAX_QUESTION_LENGTH } from './question-limit';
 
 // They work with any library of reports, and show that both languages are understood.
 export const EXAMPLE_QUESTIONS = [
@@ -38,7 +38,7 @@ interface PendingAnswer {
 // One conversation with its messages and a box to ask the next question. Route: /chat/:id
 @Component({
   selector: 'app-conversation-thread',
-  imports: [ReactiveFormsModule, CitationList],
+  imports: [ReactiveFormsModule, AnswerText, CitationList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conversation-thread.html',
   styleUrl: './conversation-thread.scss',
@@ -46,7 +46,7 @@ interface PendingAnswer {
 export class ConversationThread {
   private readonly api = inject(ConversationsApi);
   private readonly chatStream = inject(ChatStreamApi);
-  private readonly store = inject(ChatStore);
+  protected readonly store = inject(ChatStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -77,13 +77,30 @@ export class ConversationThread {
   protected readonly deleteError = signal<string | null>(null);
 
   constructor() {
-    // Opening another conversation, or leaving the page, stops the answer in progress.
+    // Opening another conversation, or leaving the page, closes the source and stops the answer
+    // in progress.
     // The backend then aborts the model call and saves nothing.
     effect((onCleanup) => {
       this.id();
       onCleanup(() => {
         this.stopAnswer();
         this.sendError.set(null);
+        this.store.source.set(null);
+      });
+    });
+
+    // A question typed on the home page is sent as soon as its new conversation has loaded.
+    effect(() => {
+      if (!this.conversation.hasValue()) {
+        return;
+      }
+      const { id } = this.conversation.value();
+      // untracked: sending reads and writes other signals, which must not run this effect again.
+      untracked(() => {
+        const question = this.store.takeQuestion(id);
+        if (question) {
+          this.ask(question);
+        }
       });
     });
   }

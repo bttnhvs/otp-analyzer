@@ -1,0 +1,58 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  button {
+    flex: none;
+    padding: 0.25rem 0.75rem;
+    font-size: 1.25rem;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+
+  &:focus {
+    outline: none; // focused by script, to move the reading position here
+  }
+}
+
+p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+// The cited text, marked the way a highlighter would.
+q {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-small);
+  background: var(--color-mark);
+  color: var(--color-on-accent);
+  font-size: 0.875rem;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  border-radius: var(--radius-small);
+}

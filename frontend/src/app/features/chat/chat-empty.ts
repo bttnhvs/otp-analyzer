@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   styles: `
     .message {
-      color: #555;
+      color: var(--color-muted);
     }
   `,
 })

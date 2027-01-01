@@ -33,3 +33,7 @@
 <section class="main">
   <router-outlet />
 </section>
+
+@if (store.source(); as source) {
+  <app-source-panel [citation]="source" (closed)="store.source.set(null)" />
+}

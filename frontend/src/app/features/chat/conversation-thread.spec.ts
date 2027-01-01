@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
 import { ChatStreamApi, ChatStreamError, type ChatStreamEvent } from '../../core/api/chat-stream';
 import type { CitationDto, ConversationDetailDto } from '../../core/api/conversations';
+import { ChatStore } from './chat-store';
 import { ConversationThread, EXAMPLE_QUESTIONS } from './conversation-thread';
 
 const conversation: ConversationDetailDto = {
@@ -99,6 +100,22 @@ describe('ConversationThread', () => {
     expect(element.querySelector('.examples')).toBeNull();
   });
 
+  it('sends the question typed on the home page, once', async () => {
+    const store = TestBed.inject(ChatStore);
+    store.handOver('conv-1', 'How did ROE change?');
+    await open({ ...conversation, messages: [] });
+
+    expect(send).toHaveBeenCalledExactlyOnceWith('conv-1', 'How did ROE change?');
+    expect(store.takeQuestion('conv-1')).toBeNull();
+  });
+
+  it('does not send a question that waits for another conversation', async () => {
+    TestBed.inject(ChatStore).handOver('conv-2', 'How did ROE change?');
+    await open();
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('shows the sources under an answer that has citations', async () => {
     const citation: CitationDto = {
       marker: 1,
@@ -115,6 +132,27 @@ describe('ConversationThread', () => {
     const lists = element.querySelectorAll('app-citation-list');
     expect(lists).toHaveLength(1);
     expect(lists[0].closest('li')!.className).toBe('answer');
+  });
+
+  it('opens the source of a marker, and closes it when leaving the conversation', async () => {
+    const citation: CitationDto = {
+      marker: 1,
+      documentId: 'doc-1',
+      title: 'Q1 2026 report',
+      periodYear: 2026,
+      periodQuarter: 1,
+      pageNumber: 4,
+      snippet: '',
+    };
+    const [question, answer] = conversation.messages;
+    await open({ ...conversation, messages: [question, { ...answer, citations: [citation] }] });
+    const store = TestBed.inject(ChatStore);
+
+    element.querySelector<HTMLButtonElement>('app-answer-text button')!.click();
+    expect(store.source()).toEqual(citation);
+
+    fixture.destroy();
+    expect(store.source()).toBeNull();
   });
 
   it('invites a first question in an empty conversation', async () => {
@@ -244,9 +282,7 @@ describe('ConversationThread', () => {
       expect(squash(question.textContent!).trim()).toBe('You:What was the profit?');
       expect(answer.textContent).toContain('Profit was HUF 300 billion [1].');
       // The sources stay under the saved answer.
-      expect(answer.querySelector('app-citation-list a')!.getAttribute('href')).toBe(
-        '/documents/doc-1?page=4',
-      );
+      expect(answer.querySelector('app-citation-list')!.textContent).toContain('page 4');
       expect(element.querySelector<HTMLButtonElement>('form button')!.textContent).toContain(
         'Send',
       );

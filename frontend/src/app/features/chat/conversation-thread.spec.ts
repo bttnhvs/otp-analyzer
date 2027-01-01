@@ -269,7 +269,7 @@ describe('ConversationThread', () => {
       emit({ type: 'token', text: 'Profit was ' });
       emit({ type: 'token', text: 'HUF 300 billion [1].' });
       expect(element.querySelector('[aria-busy="true"]')!.textContent).toContain(
-        'Profit was HUF 300 billion [1].',
+        'Profit was HUF 300 billion.',
       );
 
       emit({ type: 'citations', citations: [citation] });

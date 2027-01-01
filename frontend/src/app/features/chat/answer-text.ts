@@ -1,10 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { CitationDto } from '../../core/api/conversations';
 
-type Segment = { text: string } | { citation: CitationDto };
+// `number` is what the reader sees: the sources of an answer are numbered from 1, in the order of the list
+// under it. The marker in the text is the position in the prompt, so an only source could be "[21]".
+type Segment = { text: string } | { citation: CitationDto; number: number };
 
 // "[2]", and also "[1, 3]". Same pattern as the backend's citations.ts.
 const MARKER = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
+
+// For an answer that is still arriving: its sources are not known yet, so its markers cannot be numbered.
+// Also removes a marker that is only half there, e.g. "[2".
+export function withoutMarkers(answer: string): string {
+  return answer.replace(/\s*\[[\d,\s]*(\]|$)/g, '');
+}
 
 // Cuts an answer into plain text and source markers. "[1, 3]" becomes two markers.
 // A marker with an unknown number stays plain text: there is no source to open.
@@ -14,13 +22,13 @@ export function splitAnswer(answer: string, citations: CitationDto[]): Segment[]
   for (const match of answer.matchAll(MARKER)) {
     const cited = match[1]
       .split(',')
-      .map((number) => citations.find((citation) => citation.marker === Number(number)))
-      .filter((citation) => citation !== undefined);
+      .map((marker) => citations.findIndex((citation) => citation.marker === Number(marker)))
+      .filter((index) => index !== -1);
     if (cited.length === 0) {
       continue;
     }
     segments.push({ text: answer.slice(end, match.index) });
-    segments.push(...cited.map((citation) => ({ citation })));
+    segments.push(...cited.map((index) => ({ citation: citations[index], number: index + 1 })));
     end = match.index + match[0].length;
   }
   segments.push({ text: answer.slice(end) });
@@ -38,8 +46,8 @@ export function splitAnswer(answer: string, citations: CitationDto[]): Segment[]
       @if ('citation' in segment) {
         <button
           type="button"
-          [attr.aria-label]="'Open source ' + segment.citation.marker"
-          [textContent]="'[' + segment.citation.marker + ']'"
+          [attr.aria-label]="'Open source ' + segment.number"
+          [textContent]="'[' + segment.number + ']'"
           (click)="opened.emit(segment.citation)"
         ></button>
       } @else {

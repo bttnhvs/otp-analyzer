@@ -16,7 +16,7 @@ import { Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
 import { ChatStreamApi, ChatStreamError } from '../../core/api/chat-stream';
 import { ConversationsApi, type CitationDto, type MessageDto } from '../../core/api/conversations';
-import { AnswerText } from './answer-text';
+import { AnswerText, withoutMarkers } from './answer-text';
 import { ChatStore } from './chat-store';
 import { CitationList } from './citation-list';
 import { MAX_QUESTION_LENGTH } from './question-limit';
@@ -66,6 +66,7 @@ export class ConversationThread {
   protected readonly form = inject(NonNullableFormBuilder).group({
     question: ['', [Validators.required, Validators.maxLength(MAX_QUESTION_LENGTH)]],
   });
+  protected readonly withoutMarkers = withoutMarkers;
   protected readonly exampleQuestions = EXAMPLE_QUESTIONS;
   protected readonly maxLength = MAX_QUESTION_LENGTH;
   protected readonly pending = signal<PendingAnswer | null>(null);

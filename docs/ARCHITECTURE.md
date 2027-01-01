@@ -344,7 +344,8 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
 5. Parse the `[n]` markers from the full answer and map them back to the retrieved chunks. Send the `citations` event with **only the referenced chunks** (in marker order), save the assistant message, send `done`. An answer with no markers (e.g. "not found in the documents" or an advice refusal) has an empty citation list.
    Implemented in `chat/citations.ts`. `marker` is the number used in the answer text: the answer is streamed
    before the citations are known, so its `[3]` cannot be renumbered, and the client matches markers to sources
-   by this field. Markers outside `1…K` are ignored, `[1, 3]` is read like `[1][3]`, and `snippet` is the first
+   by this field. The reader sees other numbers: the client numbers the sources of each answer from 1, in the
+   order of the list, and hides the markers while the answer is still arriving. Markers outside `1…K` are ignored, `[1, 3]` is read like `[1][3]`, and `snippet` is the first
    200 characters of the chunk on one line (empty for the extracted metrics, which are not a quote).
 
 The user message and the assistant message are saved together, in one transaction, only after the answer is

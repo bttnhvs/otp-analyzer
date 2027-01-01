@@ -32,12 +32,12 @@ describe('CitationList', () => {
     return { fixture, buttons: [...element.querySelectorAll('button')] };
   }
 
-  it('lists each source with its marker, title, period and page', () => {
+  it('lists each source with its number, title, period and page', () => {
     const { buttons } = render([quarterly, annual]);
 
     expect(buttons.map((b) => [...b.children].map((part) => part.textContent))).toEqual([
       ['1', 'Q1 2026 report', '2026 Q1 · page 4'],
-      ['3', 'Annual report 2025', '2025 · page 12'],
+      ['2', 'Annual report 2025', '2025 · page 12'],
     ]);
   });
 

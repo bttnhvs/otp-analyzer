@@ -16,7 +16,7 @@ import { formatPeriod } from '../documents/document-labels';
             [attr.aria-pressed]="citation === selected()"
             (click)="opened.emit(citation)"
           >
-            <strong>{{ citation.marker }}</strong>
+            <strong>{{ $index + 1 }}</strong>
             <span class="title">{{ citation.title }}</span>
             <span class="place">{{ formatPeriod(citation) }} · page {{ citation.pageNumber }}</span>
           </button>

@@ -119,7 +119,7 @@ describe('Metrics (e2e)', () => {
 
     const res = await getMetrics(anna.token).expect(200);
 
-    expect(res.body).toHaveLength(7);
+    expect(res.body).toHaveLength(10);
   });
 
   it('keeps quarterly and full-year values apart', async () => {
@@ -175,6 +175,51 @@ describe('Metrics (e2e)', () => {
 
   it('requires a login', async () => {
     await request(app.getHttpServer()).get('/api/metrics').expect(401);
+  });
+
+  it("calculates the valuation from the user's own reports only", async () => {
+    const anna = await register('anna@example.com');
+    const bela = await register('bela@example.com');
+    await prisma.document.create({
+      data: {
+        userId: anna.userId,
+        title: 'Q1 2026 report',
+        type: 'QUARTERLY_REPORT',
+        periodYear: 2026,
+        periodQuarter: 1,
+        language: 'en',
+        fileName: 'report.pdf',
+        storagePath: 'not-used',
+        status: 'READY',
+        metricValues: {
+          create: [
+            { key: 'CLOSING_PRICE', value: 35420, unit: 'HUF', sourcePage: 2 },
+            {
+              key: 'BOOK_VALUE_PER_SHARE',
+              value: 22930,
+              unit: 'HUF',
+              sourcePage: 2,
+            },
+          ],
+        },
+      },
+    });
+
+    const annas = await getMetrics(anna.token, '/valuation').expect(200);
+    const belas = await getMetrics(bela.token, '/valuation').expect(200);
+
+    expect(annas.body).toEqual([
+      expect.objectContaining({
+        periodYear: 2026,
+        periodQuarter: 1,
+        priceToBook: 1.54,
+        priceToEarnings: null,
+      }) as unknown,
+    ]);
+    expect(belas.body).toEqual([]);
+    await request(app.getHttpServer())
+      .get('/api/metrics/valuation')
+      .expect(401);
   });
 
   describe('PATCH /metrics/:id', () => {

@@ -47,6 +47,37 @@ describe('validateExtraction', () => {
     });
   });
 
+  it('stores an amount per share in HUF, and rejects it misread as a decimal', () => {
+    const price: Definition = {
+      unit: 'HUF',
+      plausibleRange: { min: 1000, max: 500_000 },
+    };
+    const page = [
+      { pageNumber: 2, content: 'Closing price (HUF) 25,000 35,100 35,420' },
+    ];
+    const answer = {
+      value: 35420,
+      reportedUnit: 'HUF',
+      pageNumber: 2,
+      snippet: 'Closing price (HUF) ... 35,420',
+    };
+
+    expect(validateExtraction(answer, price, page)).toMatchObject({
+      ok: true,
+      metric: { value: 35420, sourcePage: 2 },
+    });
+    expect(
+      validateExtraction({ ...answer, value: 35.42 }, price, page).ok,
+    ).toBe(false);
+    expect(
+      validateExtraction(
+        { ...answer, reportedUnit: 'HUF million' },
+        price,
+        page,
+      ).ok,
+    ).toBe(false);
+  });
+
   it('converts HUF million to HUF billion in code', () => {
     const result = validate(
       {

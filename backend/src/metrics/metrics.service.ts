@@ -11,6 +11,11 @@ import {
   type MetricSeries,
   type StoredMetric,
 } from './metric-series.js';
+import {
+  buildValuation,
+  VALUATION_KEYS,
+  type ValuationPoint,
+} from './valuation.js';
 
 // The MetricValue and document fields a dashboard point needs.
 const STORED_METRIC_SELECT = {
@@ -59,6 +64,16 @@ export class MetricsService {
       select: STORED_METRIC_SELECT,
     });
     return buildSeries(rows.map(toStored), keys, query.granularity);
+  }
+
+  // P/B and P/E by quarter. Built from the same series as the dashboard, so a corrected value counts here too.
+  async valuation(userId: string): Promise<ValuationPoint[]> {
+    return buildValuation(
+      await this.list(userId, {
+        granularity: 'quarter',
+        keys: [...VALUATION_KEYS],
+      }),
+    );
   }
 
   // Manual correction (SPEC.md 5.4). The source page and snippet stay: they show what the report said,

@@ -28,6 +28,7 @@ export const NOT_FOUND: ExtractedMetric = {
 const CONVERSIONS: Record<MetricUnit, Partial<Record<ReportedUnit, number>>> = {
   '%': { '%': 1 },
   'HUF bn': { 'HUF billion': 1, 'HUF million': 1 / 1000 },
+  HUF: { HUF: 1 },
 };
 
 // Share of the snippet's words that must be on the page. Below 1, so a quote that skips words

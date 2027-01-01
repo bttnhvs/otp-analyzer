@@ -194,6 +194,7 @@ SSE event types for the message stream:
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/metrics?granularity=quarter\|year&keys=ROE,NIM&fromYear=&toYear=` | Time series for the dashboard; `granularity` defaults to `quarter` |
+| GET | `/metrics/valuation` | P/B and P/E by quarter, calculated from the extracted share data |
 | PATCH | `/metrics/:id` | Manual correction: `{ value }` (a number in the metric's unit, up to 4 decimals), sets `manuallyEdited`; returns the updated point. `sourcePage` and `sourceSnippet` are kept as the report's evidence. Another user's metric is 404 |
 
 `granularity=quarter` returns only values whose document has a `periodQuarter`; `granularity=year` returns only
@@ -220,6 +221,18 @@ All values stay stored; only the response is de-duplicated (`metrics/metric-seri
 One series per requested key (all keys when `keys` is omitted), in the order of the metric definitions; a key
 without data has `points: []`. Points are oldest first. `value` is a number, or `null` when the metric was not
 found in the document, so the chart can show the gap. `id` is the `MetricValue` id used by `PATCH /metrics/:id`.
+
+`GET /metrics/valuation` returns one point per quarter, oldest first (`metrics/valuation.ts`):
+
+```
+[{ periodYear, periodQuarter, closingPrice, bookValuePerShare,   // points as above, with their source
+   epsLastFourQuarters, priceToBook, priceToEarnings }]
+```
+
+P/E is the closing price divided by the adjusted EPS of the last four quarters; it is `null` when one of the four
+is missing or their sum is not positive. It differs from the P/E printed in OTP's reports (2026 Q1: 8.0 here, 8.7
+there). It is calculated on purpose: the same formula then works for a price the user types in, and the printed
+figures are not consistent (2024 Q2 is 6.9 in one report and 5.1 in the next).
 
 ### Demo user restrictions
 
@@ -372,7 +385,7 @@ until K rows pass the filters, and results stay in exact distance order.
 1. For each metric definition (key, names in HU and EN, unit, basis, row label), take the first chunk of the document that contains the metric's row label. OTP's reports show the group's tables first and repeat them for each subsidiary (and in 2024 also with an older methodology); a similarity search mixed these up. Only if no chunk has the label (e.g. a Hungarian report) are the 6 most similar chunks used. The basis (see SPEC.md 5.4) is part of the extraction prompt, so the model picks e.g. the quarterly adjusted figure, not the year-to-date or accounting one.
 2. Ask the chat model for structured JSON: `{ value, reportedUnit, pageNumber, snippet }`, every field nullable
    (`metrics/extraction-prompt.ts`). The model gives the number exactly as the report writes it and the unit the
-   report states (`%`, `HUF million`, `HUF billion`, `other`); converting to the definition's unit is done in code,
+   report states (`%`, `HUF million`, `HUF billion`, `HUF`, `other`); converting to the definition's unit is done in code,
    because a model converting units is a source of errors. The period is spelled out
    (`the quarter 2026 Q1 alone (not year-to-date)`, `the full year 2025`, `at the end of 2025`).
 3. Validate the response (`metrics/extraction-validation.ts`): the shape; a reported unit that fits the metric
@@ -466,7 +479,7 @@ browser tab cannot send one. The viewer loads the file through `HttpClient` with
 viewer is destroyed. Opening at a page uses the `#page=N` fragment on the object URL.
 
 Charts: the dashboard draws its line charts as plain SVG in an Angular component (`features/dashboard/metric-chart.ts`),
-with the scale, tick and gap logic as pure functions in `chart-geometry.ts`. No chart library: seven small line
+with the scale, tick and gap logic as pure functions in `chart-geometry.ts`. No chart library: ten small line
 charts do not need one, SVG points are real DOM elements (needed for the source popover and keyboard access), and
 every line stays explainable. All charts share one time axis from the earliest to the latest period of any metric;
 a missing period, or a value that was not found, lifts the pen, so the line shows a gap instead of dropping to zero.
@@ -474,7 +487,12 @@ A value that was not found still gets a small grey mark on the axis, so it can b
 Selecting a point (click, or Tab and Enter/Space; the marks have the `button` role) opens its source in a panel
 under the chart (`metric-source.ts`): value, document link at the page, the quoted snippet, and a form for
 `PATCH /metrics/:id`. A panel instead of a floating popover needs no positioning and works on small screens.
-After a correction the dashboard reloads the metrics; the selection is kept by id, so the panel stays open.
+After a correction the dashboard reloads the metrics and the valuation; the selection is kept by id, so the panel stays open.
+
+Valuation (`features/dashboard/valuation.ts`, quarterly view only): two charts (`ratio-chart.ts`, not selectable because
+their points are calculated), a table with links to the source pages, and a calculator. The typed share price is
+divided in the browser by the newest book value and four-quarter EPS from `GET /metrics/valuation`; it is not stored
+or sent to the server. The page names the quarter each figure is from, because it may not be the newest report.
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
 

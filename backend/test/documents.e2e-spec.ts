@@ -264,7 +264,7 @@ describe('Documents (e2e)', () => {
       const metrics = await prisma.metricValue.findMany({
         where: { documentId: document.id },
       });
-      expect(metrics).toHaveLength(7);
+      expect(metrics).toHaveLength(10);
       expect(metrics.every((metric) => metric.value === null)).toBe(true);
     });
 

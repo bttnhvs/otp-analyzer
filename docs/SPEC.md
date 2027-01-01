@@ -32,7 +32,8 @@ It is also a portfolio project that demonstrates:
 - "What changed since the previous quarter?" summary when a new report is uploaded
 - Country / subsidiary breakdown
 - Personal notes attached to documents
-- Share price and valuation ratios (P/E, P/BV) from a market data API
+- Valuation ratios (P/E, P/BV) by quarter, calculated from the share data in the reports, and for a share price the
+  user types in. No market data API: showing exchange prices publicly needs a licence
 
 ### Out of scope
 
@@ -122,6 +123,9 @@ After a quarterly or annual report is processed, key metrics are extracted with 
 | Credit risk cost rate | `RISK_COST_RATE` | % | Consolidated, for the quarter (annualized, as reported) |
 | CET1 ratio | `CET1` | % | Consolidated, end of period |
 | Stage 3 loan ratio | `STAGE3_RATIO` | % | Consolidated, end of period |
+| Closing share price | `CLOSING_PRICE` | HUF | Last trading day of the period |
+| Earnings per share | `EPS` | HUF | Consolidated, diluted, adjusted, for the quarter (not year-to-date) |
+| Book value per share | `BOOK_VALUE_PER_SHARE` | HUF | Consolidated, end of period, not tangible |
 
 OTP reports many figures both for the quarter and year-to-date, and profit both adjusted and as accounted.
 The basis column fixes which one is extracted, so the series stays comparable across quarters.

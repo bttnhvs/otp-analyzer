@@ -17,7 +17,9 @@ import {
 } from './extraction-validation.js';
 import {
   METRIC_DEFINITIONS,
+  METRIC_KEYS,
   type MetricDefinition,
+  type MetricKey,
 } from './metric-definitions.js';
 
 // Only these report the metrics of SPEC.md 5.4 for a clear period (ARCHITECTURE.md 5.1, step 6).
@@ -40,7 +42,11 @@ export class MetricExtractionService {
 
   // Never throws for one metric: a failed model call or a rejected answer is stored as missing
   // and logged, so one bad answer (or a busy model) does not cost the other metrics.
-  async extract(document: Document): Promise<void> {
+  // keys: only these metrics; the others keep their stored values.
+  async extract(
+    document: Document,
+    keys: readonly MetricKey[] = METRIC_KEYS,
+  ): Promise<void> {
     if (!EXTRACTED_TYPES.includes(document.type)) {
       return;
     }
@@ -52,7 +58,7 @@ export class MetricExtractionService {
     const editedKeys = new Set(edited.map(({ key }) => key));
     // One metric after the other, not in parallel: a free-tier model allows only a few requests per minute.
     for (const definition of METRIC_DEFINITIONS) {
-      if (editedKeys.has(definition.key)) {
+      if (!keys.includes(definition.key) || editedKeys.has(definition.key)) {
         continue;
       }
       const metric = await this.extractOne(document, definition);
@@ -72,9 +78,10 @@ export class MetricExtractionService {
   }
 
   // Runs the extraction again on all of a user's processed reports, e.g. after the prompt was improved
-  // (`npm run extract:metrics`). Returns how many metrics were found per report.
+  // or a metric was added (`npm run extract:metrics`). Returns how many metrics were found per report.
   async extractForUser(
     userId: string,
+    keys: readonly MetricKey[] = METRIC_KEYS,
   ): Promise<{ title: string; found: number }[]> {
     const documents = await this.prisma.document.findMany({
       where: { userId, status: 'READY', type: { in: EXTRACTED_TYPES } },
@@ -83,7 +90,7 @@ export class MetricExtractionService {
     const results: { title: string; found: number }[] = [];
     for (const document of documents) {
       this.logger.log(`Extracting the metrics of ${document.title}…`);
-      await this.extract(document);
+      await this.extract(document, keys);
       const found = await this.prisma.metricValue.count({
         where: { documentId: document.id, value: { not: null } },
       });

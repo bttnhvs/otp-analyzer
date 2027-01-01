@@ -115,7 +115,7 @@ describe('Metric extraction (e2e)', () => {
 
     const metrics = await extractFrom('QUARTERLY_REPORT');
 
-    expect(Object.keys(metrics)).toHaveLength(7);
+    expect(Object.keys(metrics)).toHaveLength(10);
     expect(metrics.NIM).toEqual({
       value: 4.1,
       unit: '%',
@@ -232,6 +232,26 @@ describe('Metric extraction (e2e)', () => {
       expect(
         chat.prompts.some((p) => p.includes('Net interest margin (')),
       ).toBe(false);
+    });
+
+    it('extracts only the requested metrics and leaves the others alone', async () => {
+      const id = await addDocument(prisma, embeddings, userId, pages);
+      await prisma.metricValue.create({
+        data: { documentId: id, key: 'ROE', value: 18.3, unit: '%' },
+      });
+      chat.script = { 'Net interest margin': nimAnswer };
+
+      await extraction.extractForUser(userId, ['NIM']);
+
+      const rows = await prisma.metricValue.findMany({
+        where: { documentId: id },
+        orderBy: { key: 'asc' },
+      });
+      expect(rows.map((row) => [row.key, Number(row.value)])).toEqual([
+        ['NIM', 4.1],
+        ['ROE', 18.3],
+      ]);
+      expect(chat.prompts).toHaveLength(1);
     });
 
     it("re-extracts the user's ready reports only, and counts what was found", async () => {

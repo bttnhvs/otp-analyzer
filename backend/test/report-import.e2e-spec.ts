@@ -93,8 +93,8 @@ describe('Report import (e2e)', () => {
       [1, 'OTP_20261Q_e_final.pdf'],
       [2, 'OTP_20262Q_e_final.pdf'],
     ]);
-    // Processing includes the metric extraction.
-    expect(await prisma.metricValue.count()).toBe(14);
+    // Processing includes the metric extraction: 10 metrics per report.
+    expect(await prisma.metricValue.count()).toBe(20);
   });
 
   it('skips reports the user already has, so it can run again', async () => {

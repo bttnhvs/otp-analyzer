@@ -10,6 +10,9 @@ describe('METRIC_DEFINITIONS', () => {
       'RISK_COST_RATE',
       'CET1',
       'STAGE3_RATIO',
+      'CLOSING_PRICE',
+      'EPS',
+      'BOOK_VALUE_PER_SHARE',
     ]);
   });
 

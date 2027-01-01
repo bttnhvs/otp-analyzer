@@ -1,7 +1,8 @@
 // The metrics extracted from reports (SPEC.md 5.4). This file is the only place that knows them:
 // another company or document domain needs a new list here, not changes across the code.
 
-export type MetricUnit = 'HUF bn' | '%';
+// 'HUF' is for amounts per share.
+export type MetricUnit = 'HUF bn' | 'HUF' | '%';
 
 // 'period': a flow over the reporting period (quarter, or full year in an annual report), e.g. profit.
 // 'end-of-period': a balance at the last day of the period, e.g. a capital ratio.
@@ -95,6 +96,46 @@ export const METRIC_DEFINITIONS = [
     basis:
       'Consolidated, gross Stage 3 loans as a share of gross loans, at the end of the period',
     plausibleRange: { min: 0, max: 30 },
+  },
+  // The share data at the end of the group's main table: what the valuation ratios are calculated from.
+  {
+    key: 'CLOSING_PRICE',
+    names: { hu: 'Részvény záróára', en: 'Closing share price' },
+    // The rows "Highest closing price" and "Lowest closing price" do not match: the search is case-sensitive.
+    rowLabel: 'Closing price (HUF)',
+    unit: 'HUF',
+    timing: 'end-of-period',
+    basis:
+      'Closing price of one OTP share on the last trading day of the period (not the highest or lowest)',
+    // The lower bounds also reject "35,420" misread as 35.42.
+    plausibleRange: { min: 1000, max: 500_000 },
+  },
+  {
+    key: 'EPS',
+    names: {
+      hu: 'Egy részvényre jutó korrigált nyereség (EPS)',
+      en: 'Adjusted earnings per share (EPS)',
+    },
+    rowLabel: 'EPS diluted (HUF) (from adjusted profit after tax)',
+    unit: 'HUF',
+    timing: 'period',
+    basis:
+      'Consolidated, diluted, from adjusted profit after tax, for the period itself (not year-to-date)',
+    // Negative in a quarter with a loss.
+    plausibleRange: { min: -10_000, max: 50_000 },
+  },
+  {
+    key: 'BOOK_VALUE_PER_SHARE',
+    names: {
+      hu: 'Egy részvényre jutó saját tőke',
+      en: 'Book value per share',
+    },
+    rowLabel: 'Book Value Per Share (HUF)',
+    unit: 'HUF',
+    timing: 'end-of-period',
+    basis:
+      'Consolidated, at the end of the period, not the tangible book value',
+    plausibleRange: { min: 1000, max: 500_000 },
   },
 ] as const satisfies readonly MetricDefinition[];
 

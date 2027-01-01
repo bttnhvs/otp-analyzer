@@ -23,6 +23,11 @@ export class MetricsController {
     return this.metrics.list(user.id, query);
   }
 
+  @Get('valuation')
+  valuation(@CurrentUser() user: AuthUser) {
+    return this.metrics.valuation(user.id);
+  }
+
   @Patch(':id')
   @UseGuards(NoDemoGuard)
   update(

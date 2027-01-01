@@ -29,6 +29,8 @@ needed. The free server sleeps when idle, so the first request can take about a 
   value, its period and source, and the price used. P/B and P/E are checked at the price you type in, or at the closing
   price of the newest report. No notifications: without a live price feed the app cannot know when the price changes.
 - **Document library.** Upload PDFs with type and period; they are processed in the background.
+- **On a phone.** The site can be installed to the home screen (browser menu → *Add to home screen* or *Install app*) and
+  then opens in full screen like an app. It needs an internet connection.
 - **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
   reports; it can chat within a daily limit.
 

@@ -537,6 +537,10 @@ Rules (`features/dashboard/rules.ts`, quarterly view only): the list, the add fo
 valuation calculator is passed on by the dashboard page, and the backend checks the rules again 300 ms after the last
 key press. The home page shows only how many rules are met, at the newest closing price.
 
+Installable web app: `public/manifest.webmanifest` gives the name, colors and icons, so a browser offers to install
+the site. `icon-maskable-512.png` has a full background and a smaller drawing, because Android cuts icons to its own
+shape; iOS uses `apple-touch-icon.png`. There is no service worker yet, so nothing is stored for offline use.
+
 ## 8. Configuration
 
 `backend/.env.example`:

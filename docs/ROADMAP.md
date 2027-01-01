@@ -140,6 +140,17 @@ The user's own conditions on the figures, checked on every visit; facts only (se
 
 **Done when:** the user sees which of their own rules are met, with the value, period and price used.
 
+## V1.4 – Installable on a phone (PWA)
+
+The same web app, opened from an icon on the home screen. No native code and no app store.
+
+- [x] Web app manifest and icons: installable, opens without the browser's address bar
+- [ ] Cited PDF pages readable on a phone (mobile browsers do not show a PDF inside a page reliably)
+- [ ] Service worker: the app opens fast and says so when there is no connection; data is not cached
+- [ ] Try it on a real phone
+
+**Done when:** the app is installed on a phone, and a chat answer's source page can be read there.
+
 ## v2 backlog
 
 - Quarter-over-quarter change summary on upload

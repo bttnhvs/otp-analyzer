@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "OTP Analyzer",
+  "short_name": "OTP Analyzer",
+  "description": "Ask questions about OTP Bank's public reports and get answers with page-level sources. An independent portfolio project.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1c1b22",
+  "theme_color": "#1c1b22",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

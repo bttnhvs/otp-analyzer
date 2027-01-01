@@ -10,6 +10,11 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <!-- Installing to the home screen: the manifest describes the app; iOS takes its icon from the link. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <!-- The same as --color-page in styles.scss. -->
+    <meta name="theme-color" content="#1c1b22" />
   </head>
   <body>
     <app-root></app-root>

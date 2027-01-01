@@ -34,11 +34,11 @@ needed. The free server sleeps when idle, so the first request can take about a 
 
 ## Screenshots
 
-![The home page: a question box, return on equity in a large chart, and a tile with the latest value and trend of each metric](docs/images/home.png)
+![The home page: a question box, how many of the user's rules are met, return on equity in a large chart, and a tile with the latest value and trend of each metric](docs/images/home.png)
 
 | Chat with sources | Metrics dashboard |
 | --- | --- |
-| ![An answer about ROE with links to the cited pages](docs/images/chat.png) | ![Line charts of the metrics by quarter](docs/images/dashboard.png) |
+| ![An answer about ROE with links to the cited pages](docs/images/chat.png) | ![The user's rules with their results, and line charts of the metrics by quarter](docs/images/dashboard.png) |
 | **The source of a chart point** | **Document library** |
 | ![The ROE chart with the page and quoted text of one value](docs/images/metric-source.png) | ![The list of eleven processed quarterly reports](docs/images/documents.png) |
 

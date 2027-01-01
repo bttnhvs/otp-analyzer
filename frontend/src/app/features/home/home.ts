@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MetricsApi } from '../../core/api/metrics';
+import { RulesApi } from '../../core/api/rules';
 import { formatValue } from '../dashboard/chart-geometry';
 import { formatPeriod } from '../documents/document-labels';
 import { AskBox } from './ask-box';
@@ -20,8 +21,18 @@ import { TrendChart } from './trend-chart';
 })
 export class Home {
   private readonly metricsApi = inject(MetricsApi);
+  private readonly rulesApi = inject(RulesApi);
 
   protected readonly metrics = rxResource({ stream: () => this.metricsApi.list('quarter') });
+
+  // Only a short count here; an error or an empty list shows nothing (the rules live on the metrics page).
+  private readonly rules = rxResource({ stream: () => this.rulesApi.list() });
+  protected readonly rulesSummary = computed(() => {
+    const rules = this.rules.hasValue() ? this.rules.value() : [];
+    return rules.length === 0
+      ? null
+      : `${rules.filter((rule) => rule.met).length} of ${rules.length} met`;
+  });
 
   // The metrics that have a value, each with its newest figure and its whole history.
   protected readonly tiles = computed(() =>

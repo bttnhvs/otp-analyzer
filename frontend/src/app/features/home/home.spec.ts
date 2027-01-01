@@ -1,5 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  type TestRequest,
+} from '@angular/common/http/testing';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MetricSeriesDto } from '../../core/api/metrics';
@@ -26,6 +30,7 @@ const roe: MetricSeriesDto = {
 
 describe('Home', () => {
   let httpTesting: HttpTestingController;
+  let rulesRequest: TestRequest;
   let fixture: ComponentFixture<Home>;
   let element: HTMLElement;
 
@@ -48,11 +53,13 @@ describe('Home', () => {
     fixture.detectChanges();
     // The question box uses the chat store, and creating that loads the conversation list.
     httpTesting.expectOne('/api/conversations').flush([]);
+    rulesRequest = httpTesting.expectOne('/api/rules');
   });
 
   afterEach(() => vi.unstubAllGlobals());
 
   it('shows the latest value with its period, change and source page', async () => {
+    rulesRequest.flush([]);
     httpTesting.expectOne(URL).flush([roe]);
     await fixture.whenStable();
 
@@ -67,6 +74,7 @@ describe('Home', () => {
 
   it('shows the metric of the selected tile in the large chart', async () => {
     const margin = { ...roe, key: 'NIM', names: { hu: 'NIM', en: 'Net interest margin' } };
+    rulesRequest.flush([]);
     httpTesting.expectOne(URL).flush([margin, roe]);
     await fixture.whenStable();
     const title = () => element.querySelector('.featured h2')!.textContent;
@@ -80,7 +88,18 @@ describe('Home', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('counts the rules that are met, and shows nothing without rules', async () => {
+    httpTesting.expectOne(URL).flush([roe]);
+    expect(element.querySelector('.rules')).toBeNull();
+
+    rulesRequest.flush([{ met: true }, { met: false }, { met: null }]);
+    await fixture.whenStable();
+
+    expect(element.querySelector('.rules')!.textContent).toContain('My rules: 1 of 3 met');
+  });
+
   it('points to the documents when there are no figures yet', async () => {
+    rulesRequest.flush([]);
     httpTesting.expectOne(URL).flush([{ ...roe, points: [] }]);
     await fixture.whenStable();
 
@@ -88,6 +107,7 @@ describe('Home', () => {
   });
 
   it('shows an error with retry when the metrics cannot be loaded', async () => {
+    rulesRequest.flush([]);
     httpTesting.expectOne(URL).flush(null, { status: 504, statusText: 'Gateway Timeout' });
     await fixture.whenStable();
 

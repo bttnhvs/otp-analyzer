@@ -1,15 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MetricsApi, type Granularity } from '../../core/api/metrics';
 import { periodRange } from './chart-geometry';
 import { MetricChart } from './metric-chart';
+import { Rules } from './rules';
 import { Valuation } from './valuation';
 
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MetricChart, RouterLink, Valuation],
+  imports: [MetricChart, RouterLink, Rules, Valuation],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })
@@ -29,6 +37,12 @@ export class DashboardPage {
   });
 
   protected readonly valuation = rxResource({ stream: () => this.api.valuation() });
+
+  // The share price typed in the calculator. Cleared with the switch, because the calculator starts empty again.
+  protected readonly price = linkedSignal<Granularity, number | null>({
+    source: this.granularity,
+    computation: () => null,
+  });
 
   // A corrected value can also change the ratios calculated from it.
   protected reload(): void {

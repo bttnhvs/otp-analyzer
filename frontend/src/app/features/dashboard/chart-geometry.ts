@@ -87,8 +87,11 @@ export function areaPath(points: ({ x: number; y: number } | null)[], axisY: num
 
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
-// "18.3%" or "267.93 HUF bn".
-export function formatValue(value: number, unit: MetricUnit): string {
+// "18.3%", "267.93 HUF bn", or "1.82" for a ratio, which has no unit.
+export function formatValue(value: number, unit: MetricUnit | null): string {
   const number = numberFormat.format(value);
+  if (unit === null) {
+    return number;
+  }
   return unit === '%' ? `${number}%` : `${number} ${unit}`;
 }

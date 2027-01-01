@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import type { ValuationPointDto } from '../../core/api/metrics';
 import { formatPeriod } from '../documents/document-labels';
 import { formatValue } from './chart-geometry';
@@ -19,9 +20,16 @@ import { RatioChart } from './ratio-chart';
 export class Valuation {
   readonly points = input.required<ValuationPointDto[]>(); // oldest first
 
-  // Not saved anywhere: it is only used for the calculation on this page.
+  // Not saved anywhere: it is only used for the calculations on this page.
   protected readonly priceControl = new FormControl<number | null>(null);
   private readonly price = toSignal(this.priceControl.valueChanges, { initialValue: null });
+
+  // The rules on the same page are checked at this price too; an invalid price counts as none.
+  readonly priceChange = outputFromObservable(
+    this.priceControl.valueChanges.pipe(
+      map((price) => (price !== null && price > 0 ? price : null)),
+    ),
+  );
 
   protected readonly invalidPrice = computed(() => {
     const price = this.price();

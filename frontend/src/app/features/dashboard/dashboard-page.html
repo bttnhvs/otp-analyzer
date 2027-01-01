@@ -20,7 +20,10 @@
       <button type="button" (click)="valuation.reload()">Retry</button>
     </p>
   } @else if (valuation.hasValue()) {
-    <app-valuation [points]="valuation.value()" />
+    <app-valuation [points]="valuation.value()" (priceChange)="price.set($event)" />
+  }
+  @if (metrics.hasValue()) {
+    <app-rules [metrics]="metrics.value()" [price]="price()" />
   }
 }
 

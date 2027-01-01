@@ -25,6 +25,9 @@ needed. The free server sleeps when idle, so the first request can take about a 
 - **Valuation.** P/B and P/E by quarter, calculated from the share data in the reports, and a calculator that compares
   a share price you type in with the past quarters. Facts only: it never says buy or sell. P/E uses the adjusted
   earnings of the last four quarters, so it differs slightly from the P/E OTP prints.
+- **Rules.** Save your own conditions, such as "P/B below 1.5" or "CET1 below 16%", and see which ones are met, with the
+  value, its period and source, and the price used. P/B and P/E are checked at the price you type in, or at the closing
+  price of the newest report. No notifications: without a live price feed the app cannot know when the price changes.
 - **Document library.** Upload PDFs with type and period; they are processed in the background.
 - **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
   reports; it can chat within a daily limit.
@@ -149,7 +152,7 @@ uploaded PDFs are stored under `backend/uploads/` (configurable with `UPLOAD_DIR
 | `npm run test:llm`                   | live LLM tests (†)                                                        | –               |
 | `npm run import:reports -- <email>`  | download and process OTP's public quarterly reports for a user (‡)        | –               |
 | `npm run extract:metrics -- <email>` | extract the metrics of a user's documents again, or only the metric keys given after the email; keeps manual corrections | –               |
-| `npm run seed:demo`                  | create the demo user and load the public reports (§)                      | –               |
+| `npm run seed:demo`                  | create the demo user, its example rules, and load the public reports (§)                    | –               |
 | `npm run lint`                       | oxlint                                                                    | angular-eslint  |
 | `npm run lint:types`                 | type-aware oxlint                                                         | –               |
 | `npm run format`                     | Prettier                                                                  | Prettier        |

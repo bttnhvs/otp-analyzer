@@ -129,6 +129,17 @@ Dark analyst workspace: a menu on the left, the data and the source page next to
 
 **Done when:** every page follows the new design on desktop and on a phone.
 
+## V1.3 – Rules
+
+The user's own conditions on the figures, checked on every visit; facts only (see SPEC.md 5.5).
+
+- [x] Backend: `Rule` table, evaluation with unit tests, `/rules` API with e2e tests
+- [x] Frontend: rules section on the metrics page, short summary on the home page
+- [x] Example rules in the demo account; README
+- [x] Deploy: run the migration on the live database, then push
+
+**Done when:** the user sees which of their own rules are met, with the value, period and price used.
+
 ## v2 backlog
 
 - Quarter-over-quarter change summary on upload

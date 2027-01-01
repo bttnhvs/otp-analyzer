@@ -42,6 +42,9 @@ describe('DashboardPage', () => {
     expect(request.request.params.get('granularity')).toBe('quarter');
     request.flush(response);
     httpTesting.expectOne('/api/metrics/valuation').flush(valuation);
+    fixture.detectChanges();
+    // The rules are loaded once the metrics are there.
+    (await vi.waitFor(() => httpTesting.expectOne('/api/rules'))).flush([]);
     await fixture.whenStable();
     return fixture;
   }
@@ -91,6 +94,30 @@ describe('DashboardPage', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('app-valuation')).toBeNull();
+  });
+
+  it('checks the rules at the price typed in the calculator', async () => {
+    const fixture = await render(
+      [series('ROE', [[1, 18]])],
+      [
+        {
+          periodYear: 2026,
+          periodQuarter: 1,
+          closingPrice: null,
+          bookValuePerShare: null,
+          epsLastFourQuarters: null,
+          priceToBook: 1.54,
+          priceToEarnings: null,
+        },
+      ],
+    );
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#share-price');
+    input.value = '45000';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    await vi.waitFor(() => httpTesting.expectOne('/api/rules?price=45000'));
   });
 
   it('shows an empty state before any report is processed', async () => {

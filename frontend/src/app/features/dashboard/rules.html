@@ -1,0 +1,112 @@
+<section aria-labelledby="rules-title">
+  <h2 id="rules-title" #heading tabindex="-1">My rules</h2>
+  <p class="hint">
+    Your own conditions on the figures. A rule only compares numbers; it does not say what to do.
+  </p>
+
+  @if (rules.error()) {
+    <p class="error" role="alert">
+      Could not load the rules.
+      <button type="button" (click)="rules.reload()">Retry</button>
+    </p>
+  } @else if (list(); as list) {
+    <!-- Announced when a new price or rule changes the result. -->
+    <p class="summary" aria-live="polite">
+      {{ list.length === 0 ? 'No rules yet.' : metCount() + ' of ' + list.length + ' met' }}
+    </p>
+    @if (list.length > 0) {
+      <ul>
+        @for (rule of list; track rule.id) {
+          <li>
+            <span class="status" [class.met]="rule.met">
+              {{ rule.met === null ? 'No data' : rule.met ? 'Met' : 'Not met' }}
+            </span>
+            <div class="rule">
+              <p class="condition">{{ describe(rule) }}</p>
+              <p class="details">
+                @if (rule.current; as current) {
+                  Now {{ formatValue(current.value, rule.unit) }}
+                  @if (current.price !== null) {
+                    at
+                    {{
+                      current.price === price()
+                        ? 'your price'
+                        : 'the ' + formatPeriod(current) + ' closing price'
+                    }}
+                    ({{ formatValue(current.price, 'HUF') }})
+                  }
+                  ·
+                  @if (current.documentId !== null) {
+                    <a
+                      [routerLink]="['/documents', current.documentId]"
+                      [queryParams]="{ page: current.sourcePage }"
+                    >
+                      {{ formatPeriod(current) }}
+                      @if (current.sourcePage !== null) {
+                        · page {{ current.sourcePage }}
+                      }
+                    </a>
+                  } @else {
+                    earnings of four quarters to {{ formatPeriod(current) }}
+                  }
+                } @else {
+                  No figure to compare with yet.
+                }
+              </p>
+            </div>
+            @if (!authStore.isDemo()) {
+              <button
+                type="button"
+                [attr.aria-label]="'Delete rule: ' + describe(rule)"
+                (click)="remove(rule)"
+              >
+                Delete
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  @if (authStore.isDemo()) {
+    <p class="hint">Adding and deleting rules is not available in the demo account.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="add()">
+      <label>
+        Figure
+        <select formControlName="subject">
+          @for (subject of subjects(); track subject.key) {
+            <option [value]="subject.key">{{ subject.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Condition
+        <select formControlName="condition">
+          <option value="BELOW">is below</option>
+          <option value="ABOVE">is above</option>
+        </select>
+      </label>
+      <label>
+        Value{{ thresholdUnit() ? ' (' + thresholdUnit() + ')' : '' }}
+        <input
+          type="number"
+          step="any"
+          formControlName="threshold"
+          aria-describedby="rule-threshold-error"
+          [attr.aria-invalid]="form.controls.threshold.touched && form.controls.threshold.invalid"
+        />
+      </label>
+      <button type="submit" class="primary" [disabled]="saving()">
+        {{ saving() ? 'Adding…' : 'Add rule' }}
+      </button>
+      @if (form.controls.threshold.touched && form.controls.threshold.hasError('required')) {
+        <p class="error" id="rule-threshold-error">Enter a number.</p>
+      }
+    </form>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+</section>

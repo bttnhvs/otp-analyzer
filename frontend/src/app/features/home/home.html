@@ -2,6 +2,12 @@
 
 <app-ask-box />
 
+@if (rulesSummary(); as summary) {
+  <p class="rules">
+    <a routerLink="/dashboard">My rules</a>: {{ summary }}, with the figures of the newest report
+  </p>
+}
+
 @if (metrics.error()) {
   <p class="message error" role="alert">
     Could not load the metrics.

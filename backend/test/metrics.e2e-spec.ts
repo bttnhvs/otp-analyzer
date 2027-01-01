@@ -97,6 +97,7 @@ describe('Metrics (e2e)', () => {
         key: 'ROE',
         names: expect.any(Object) as unknown,
         unit: '%',
+        betterWhen: 'higher',
         points: [
           expect.objectContaining({
             periodYear: 2026,

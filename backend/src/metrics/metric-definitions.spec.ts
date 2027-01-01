@@ -16,6 +16,12 @@ describe('METRIC_DEFINITIONS', () => {
     ]);
   });
 
+  it('does not judge the share price', () => {
+    expect(
+      METRIC_DEFINITIONS.filter((d) => d.betterWhen === null).map((d) => d.key),
+    ).toEqual(['CLOSING_PRICE']);
+  });
+
   it('has a unique key, both names, a basis and a valid range for every metric', () => {
     expect(new Set(METRIC_KEYS).size).toBe(METRIC_KEYS.length);
     for (const definition of METRIC_DEFINITIONS) {

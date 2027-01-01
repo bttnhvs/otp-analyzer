@@ -42,6 +42,7 @@ describe('buildSeries', () => {
     expect(series.map((s) => s.key)).toEqual(['ROE', 'NIM']);
     expect(series[0]).toMatchObject({
       unit: '%',
+      betterWhen: 'higher',
       names: { en: 'Return on equity (ROE)' },
     });
     expect(series[1].points).toEqual([]);

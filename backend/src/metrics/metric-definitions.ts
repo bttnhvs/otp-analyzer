@@ -13,6 +13,9 @@ export interface MetricDefinition {
   names: { hu: string; en: string };
   unit: MetricUnit;
   timing: MetricTiming;
+  // Which direction is favourable for the bank. null for the share price: whether a higher price is good
+  // depends on the reader, and saying so would be close to investment advice.
+  betterWhen: 'higher' | 'lower' | null;
   // Which of the figures in a report is meant. OTP reports many figures both for the quarter and year-to-date,
   // adjusted and as accounted; this text goes into the extraction prompt so the series stays comparable.
   basis: string;
@@ -34,6 +37,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Consolidated adjusted profit after tax',
     unit: 'HUF bn',
     timing: 'period',
+    betterWhen: 'higher',
     basis: 'Consolidated, adjusted, for the period itself (not year-to-date)',
     // Annual reports give the full year, so the upper bound is well above a quarterly profit.
     plausibleRange: { min: -1000, max: 5000 },
@@ -47,6 +51,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'ROE (from adjusted profit after tax)',
     unit: '%',
     timing: 'period',
+    betterWhen: 'higher',
     basis: 'Consolidated, adjusted, for the period (annualized, as reported)',
     plausibleRange: { min: -50, max: 60 },
   },
@@ -56,6 +61,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Net interest margin',
     unit: '%',
     timing: 'period',
+    betterWhen: 'higher',
     basis: 'Consolidated, for the period (annualized, as reported)',
     plausibleRange: { min: 0, max: 10 },
   },
@@ -65,6 +71,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Cost/income ratio',
     unit: '%',
     timing: 'period',
+    betterWhen: 'lower',
     basis: 'Consolidated, adjusted, for the period',
     plausibleRange: { min: 0, max: 150 },
   },
@@ -74,6 +81,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Provision for impairment on loan',
     unit: '%',
     timing: 'period',
+    betterWhen: 'lower',
     basis: 'Consolidated, for the period (annualized, as reported)',
     // Negative when provisions are released.
     plausibleRange: { min: -5, max: 10 },
@@ -84,6 +92,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: "Common Equity Tier 1 ('CET1')",
     unit: '%',
     timing: 'end-of-period',
+    betterWhen: 'higher',
     basis: 'Consolidated, at the end of the period',
     plausibleRange: { min: 0, max: 40 },
   },
@@ -93,6 +102,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Stage 3 loans under IFRS 9/gross customer loans',
     unit: '%',
     timing: 'end-of-period',
+    betterWhen: 'lower',
     basis:
       'Consolidated, gross Stage 3 loans as a share of gross loans, at the end of the period',
     plausibleRange: { min: 0, max: 30 },
@@ -105,6 +115,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Closing price (HUF)',
     unit: 'HUF',
     timing: 'end-of-period',
+    betterWhen: null,
     basis:
       'Closing price of one OTP share on the last trading day of the period (not the highest or lowest)',
     // The lower bounds also reject "35,420" misread as 35.42.
@@ -119,6 +130,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'EPS diluted (HUF) (from adjusted profit after tax)',
     unit: 'HUF',
     timing: 'period',
+    betterWhen: 'higher',
     basis:
       'Consolidated, diluted, from adjusted profit after tax, for the period itself (not year-to-date)',
     // Negative in a quarter with a loss.
@@ -133,6 +145,7 @@ export const METRIC_DEFINITIONS = [
     rowLabel: 'Book Value Per Share (HUF)',
     unit: 'HUF',
     timing: 'end-of-period',
+    betterWhen: 'higher',
     basis:
       'Consolidated, at the end of the period, not the tangible book value',
     plausibleRange: { min: 1000, max: 500_000 },

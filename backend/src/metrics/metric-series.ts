@@ -1,6 +1,7 @@
 import type { DocumentType } from '../generated/prisma/enums.js';
 import {
   METRIC_DEFINITIONS,
+  type MetricDefinition,
   type MetricKey,
   type MetricUnit,
 } from './metric-definitions.js';
@@ -45,6 +46,7 @@ export interface MetricSeries {
   key: MetricKey;
   names: { hu: string; en: string };
   unit: MetricUnit;
+  betterWhen: MetricDefinition['betterWhen'];
   points: MetricPoint[]; // oldest period first
 }
 
@@ -59,6 +61,7 @@ export function buildSeries(
     key: d.key,
     names: d.names,
     unit: d.unit,
+    betterWhen: d.betterWhen,
     points: pickOnePerPeriod(
       rows.filter((row) => row.key === d.key),
       granularity,

@@ -31,7 +31,13 @@
     </header>
   }
 
-  @if (viewerUrl(); as url) {
+  @if (!embedsPdf && objectUrl(); as url) {
+    <app-pdf-page
+      [url]="url"
+      [page]="pageNumber()"
+      [title]="document.value()?.title ?? 'PDF document'"
+    />
+  } @else if (viewerUrl(); as url) {
     <iframe [src]="url" [title]="document.value()?.title ?? 'PDF document'"></iframe>
   } @else {
     <p class="message">Loading the PDF…</p>

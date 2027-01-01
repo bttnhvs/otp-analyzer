@@ -22,6 +22,8 @@
     Could not load the PDF.
     <button type="button" (click)="file.reload()">Retry</button>
   </p>
+} @else if (!embedsPdf && blobUrl(); as url) {
+  <app-pdf-page [url]="url" [page]="citation().pageNumber" [title]="citation().title" />
 } @else {
   <!-- A loop over one item: a new URL builds a new iframe. The built-in PDF viewer does not
        reliably jump when only the #page part of its address changes. -->

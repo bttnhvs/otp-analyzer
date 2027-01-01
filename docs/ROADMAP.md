@@ -145,7 +145,7 @@ The user's own conditions on the figures, checked on every visit; facts only (se
 The same web app, opened from an icon on the home screen. No native code and no app store.
 
 - [x] Web app manifest and icons: installable, opens without the browser's address bar
-- [ ] Cited PDF pages readable on a phone (mobile browsers do not show a PDF inside a page reliably)
+- [x] Cited PDF pages readable on a phone (mobile browsers do not show a PDF inside a page reliably)
 - [ ] Service worker: the app opens fast and says so when there is no connection; data is not cached
 - [ ] Try it on a real phone
 

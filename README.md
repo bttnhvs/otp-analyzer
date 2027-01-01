@@ -103,7 +103,7 @@ sample about the seven metrics; questions about other figures still depend on th
 
 ## Tech stack
 
-- **Frontend:** Angular (standalone components, signals, typed reactive forms), Vitest, angular-eslint
+- **Frontend:** Angular (standalone components, signals, typed reactive forms), pdfjs-dist (PDF pages on phones), Vitest, angular-eslint
 - **Backend:** NestJS, Prisma, JWT auth guard, argon2, pdfjs-dist (PDF text), Vitest, oxlint
 - **AI:** any OpenAI-compatible chat and embedding API; model defaults `gpt-5-mini` and `text-embedding-3-small` (without API keys: fake providers)
 - **Database:** PostgreSQL with pgvector (Docker)

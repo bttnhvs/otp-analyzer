@@ -14,15 +14,17 @@ import { Router, RouterLink } from '@angular/router';
 import { DocumentsApi } from '../../core/api/documents';
 import { AuthStore } from '../../core/auth/auth-store';
 import { objectUrl, pdfPageUrl } from '../../shared/object-url';
+import { PdfPage } from '../../shared/pdf-page';
+import { EMBEDS_PDF } from '../../shared/pdf-renderer';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
 
-// Shows one document's PDF in the browser's built-in viewer. Route: /documents/:id?page=N
+// Shows one document's PDF: in the browser's built-in viewer, or page by page on a phone. Route: /documents/:id?page=N
 @Component({
   selector: 'app-document-viewer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StatusBadge],
+  imports: [PdfPage, RouterLink, StatusBadge],
   templateUrl: './document-viewer.html',
   styleUrl: './document-viewer.scss',
 })
@@ -33,6 +35,7 @@ export class DocumentViewer {
   private readonly store = inject(DocumentsStore);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly authStore = inject(AuthStore);
+  protected readonly embedsPdf = inject(EMBEDS_PDF);
 
   // Bound from the route by withComponentInputBinding(): :id and the optional ?page= query param.
   readonly id = input.required<string>();
@@ -60,12 +63,16 @@ export class DocumentViewer {
     this.file.hasValue() ? this.file.value() : undefined,
   );
 
+  // null when ?page= is missing or not a page number.
+  protected readonly pageNumber = computed(() => {
+    const page = Number(this.page());
+    return Number.isInteger(page) && page > 0 ? page : null;
+  });
+
   protected readonly viewerUrl = computed(() => {
     const url = this.objectUrl();
-    const page = Number(this.page());
-    return (
-      url && pdfPageUrl(this.sanitizer, url, Number.isInteger(page) && page > 0 ? `${page}` : null)
-    );
+    const page = this.pageNumber();
+    return url && pdfPageUrl(this.sanitizer, url, page === null ? null : `${page}`);
   });
 
   protected readonly notFound = computed(() => {

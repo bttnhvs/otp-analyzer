@@ -15,6 +15,8 @@ import { RouterLink } from '@angular/router';
 import type { CitationDto } from '../../core/api/conversations';
 import { DocumentsApi } from '../../core/api/documents';
 import { objectUrl, pdfPageUrl } from '../../shared/object-url';
+import { PdfPage } from '../../shared/pdf-page';
+import { EMBEDS_PDF } from '../../shared/pdf-renderer';
 import { formatPeriod } from '../documents/document-labels';
 
 // In percent. An A4 page about fills the panel. Fitting to the width (view=FitH) does not work:
@@ -25,7 +27,7 @@ const ZOOM = 52;
 @Component({
   selector: 'app-source-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [PdfPage, RouterLink],
   host: { role: 'region', 'aria-labelledby': 'source-title', '(keydown.escape)': 'close()' },
   templateUrl: './source-panel.html',
   styleUrl: './source-panel.scss',
@@ -33,6 +35,7 @@ const ZOOM = 52;
 export class SourcePanel {
   private readonly documentsApi = inject(DocumentsApi);
   private readonly sanitizer = inject(DomSanitizer);
+  protected readonly embedsPdf = inject(EMBEDS_PDF);
 
   readonly citation = input.required<CitationDto>();
   readonly closed = output<void>();
@@ -45,7 +48,7 @@ export class SourcePanel {
     stream: ({ params }) => this.documentsApi.file(params),
   });
   // value() throws after an error, so check hasValue() first.
-  private readonly blobUrl = objectUrl(() =>
+  protected readonly blobUrl = objectUrl(() =>
     this.file.hasValue() ? this.file.value() : undefined,
   );
   protected readonly viewerUrl = computed(() => {

@@ -537,6 +537,11 @@ Rules (`features/dashboard/rules.ts`, quarterly view only): the list, the add fo
 valuation calculator is passed on by the dashboard page, and the backend checks the rules again 300 ms after the last
 key press. The home page shows only how many rules are met, at the newest closing price.
 
+On phones and tablets (`EMBEDS_PDF` in `shared/pdf-renderer.ts`) the app draws the PDF itself, one page at a time, with
+`pdfjs-dist` (`shared/pdf-page.ts`): Chrome on Android shows nothing in such an iframe, and Safari on iOS only the first
+page. The library is loaded only when a PDF is opened this way. A desktop keeps the browser's viewer, which can also
+search and print.
+
 Installable web app: `public/manifest.webmanifest` gives the name, colors and icons, so a browser offers to install
 the site. `icon-maskable-512.png` has a full background and a smaller drawing, because Android cuts icons to its own
 shape; iOS uses `apple-touch-icon.png`. There is no service worker yet, so nothing is stored for offline use.

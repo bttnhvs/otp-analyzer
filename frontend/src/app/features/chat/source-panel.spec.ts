@@ -3,6 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { CitationDto } from '../../core/api/conversations';
+import { fakePdfRenderer } from '../../shared/fake-pdf-renderer';
+import { EMBEDS_PDF, PdfRenderer } from '../../shared/pdf-renderer';
 import { SourcePanel } from './source-panel';
 
 const citation: CitationDto = {
@@ -20,21 +22,32 @@ describe('SourcePanel', () => {
   let httpTesting: HttpTestingController;
   let fixture: ComponentFixture<SourcePanel>;
   let element: HTMLElement;
+  let embedsPdf: boolean;
 
   beforeEach(() => {
+    embedsPdf = true;
     // jsdom does not implement object URLs.
     URL.createObjectURL = vi.fn(() => 'blob:http://localhost/pdf-1');
     URL.revokeObjectURL = vi.fn();
     TestBed.configureTestingModule({
       imports: [SourcePanel],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: EMBEDS_PDF, useFactory: () => embedsPdf },
+        { provide: PdfRenderer, useValue: fakePdfRenderer(9) },
+      ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  function create() {
     fixture = TestBed.createComponent(SourcePanel);
     element = fixture.nativeElement;
     fixture.componentRef.setInput('citation', citation);
     fixture.detectChanges();
-  });
+  }
 
   async function flushFile() {
     httpTesting.expectOne(FILE).flush(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
@@ -42,6 +55,7 @@ describe('SourcePanel', () => {
   }
 
   it('shows the cited page with its period and the cited text', async () => {
+    create();
     await flushFile();
 
     expect(element.textContent).toContain('Q1 2026 report');
@@ -53,6 +67,7 @@ describe('SourcePanel', () => {
   });
 
   it('jumps to another page of the same report without downloading it again', async () => {
+    create();
     await flushFile();
     const before = element.querySelector('iframe');
 
@@ -65,7 +80,17 @@ describe('SourcePanel', () => {
     expect(after).not.toBe(before);
   });
 
+  it('draws the cited page itself where the browser cannot embed a PDF', async () => {
+    embedsPdf = false;
+    create();
+    await flushFile();
+
+    expect(element.querySelector('iframe')).toBeNull();
+    expect(element.querySelector('app-pdf-page')!.textContent).toContain('Page 4 of 9');
+  });
+
   it('offers a retry when the PDF cannot be loaded', async () => {
+    create();
     httpTesting.expectOne(FILE).flush(new Blob(), { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
 
@@ -77,6 +102,7 @@ describe('SourcePanel', () => {
   });
 
   it('closes with the button and with Escape', async () => {
+    create();
     await flushFile();
     const closed = vi.fn();
     fixture.componentInstance.closed.subscribe(closed);

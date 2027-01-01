@@ -1,0 +1,56 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+
+  button {
+    padding: 0.5rem 0.75rem;
+
+    &[aria-pressed='true'] {
+      border-color: var(--color-accent);
+    }
+  }
+
+  // Next to the page buttons when there is room, otherwise on its own line.
+  button:last-child {
+    margin-left: auto;
+  }
+}
+
+.page {
+  overflow: auto;
+  border-radius: var(--radius-small);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  background: white;
+
+  // Table figures are too small to read when a whole A4 page fits a phone.
+  &.zoomed {
+    width: 250%;
+  }
+
+  &.drawing {
+    opacity: 0.5;
+  }
+}

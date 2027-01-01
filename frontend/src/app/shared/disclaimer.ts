@@ -15,7 +15,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styles: `
     :host {
       display: block;
-      color: #555;
+      color: var(--color-muted);
       font-size: 0.8125rem;
     }
 

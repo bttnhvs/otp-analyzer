@@ -2,18 +2,17 @@
   <a class="brand" routerLink="/">OTP Analyzer</a>
   @if (authStore.isLoggedIn()) {
     <nav aria-label="Main">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >Home</a
-      >
-      <a routerLink="/documents" routerLinkActive="active" ariaCurrentWhenActive="page"
-        >Documents</a
-      >
-      <a routerLink="/chat" routerLinkActive="active" ariaCurrentWhenActive="page">Chat</a>
-      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Metrics</a>
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+          {{ item.label }}
+        </a>
+      }
     </nav>
   }
   <div class="account">
@@ -27,10 +26,12 @@
   </div>
 </header>
 
-<main class="content">
-  <router-outlet />
-</main>
+<div class="page">
+  <main class="content">
+    <router-outlet />
+  </main>
 
-<footer class="footer">
-  <app-disclaimer />
-</footer>
+  <footer class="footer">
+    <app-disclaimer />
+  </footer>
+</div>

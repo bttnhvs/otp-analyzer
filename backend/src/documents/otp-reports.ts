@@ -11,6 +11,8 @@ export interface ReportSource {
 }
 
 const BASE_URL = 'https://www.otpgroup.info/static/sw/file';
+// OTP publishes its reports in this folder since the 2026 Q2 one.
+const NEW_BASE_URL = 'https://www.otpgroup.info/static/investor-relations';
 
 // OTP Bank's quarterly results reports in English, from the investor relations announcements
 // (https://www.otpgroup.info/investor-relations/announcements). The Q2, Q3 and Q4 reports also show
@@ -26,15 +28,21 @@ export const OTP_REPORTS: ReportSource[] = [
   quarterly(2025, 3),
   quarterly(2025, 4),
   quarterly(2026, 1),
+  quarterly(2026, 2, NEW_BASE_URL),
+  quarterly(2026, 3, NEW_BASE_URL),
 ];
 
-function quarterly(year: number, quarter: number): ReportSource {
+function quarterly(
+  year: number,
+  quarter: number,
+  baseUrl = BASE_URL,
+): ReportSource {
   return {
     title: `OTP Bank ${quarter}Q ${year} results`,
     type: 'QUARTERLY_REPORT',
     periodYear: year,
     periodQuarter: quarter,
     language: 'en',
-    url: `${BASE_URL}/OTP_${year}${quarter}Q_e_final.pdf`,
+    url: `${baseUrl}/OTP_${year}${quarter}Q_e_final.pdf`,
   };
 }

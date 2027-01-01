@@ -18,7 +18,7 @@ Browser ──► otp-analyzer (Render static site, CDN)
 | The API server's disk is wiped on every restart | Files on disk do not last | `STORAGE_DRIVER=database`: the PDFs are stored in PostgreSQL |
 | The hourly job only runs while the API is awake | Old demo conversations could stay | The cleanup also runs at every startup |
 | Render: no pre-deploy command on the free plan | Migrations cannot run as a deploy step | They are run by hand, from your machine (step 2) |
-| Neon: 1 GB per project | PDFs, chunks and vectors share it | `MAX_UPLOAD_MB=20`; the demo reports take about 14 MB of files |
+| Neon: 1 GB per project | PDFs, chunks and vectors share it | `MAX_UPLOAD_MB=20`; the demo reports take about 20 MB of files |
 | Neon: 100 compute hours a month; it sleeps after 5 idle minutes | A short extra wait after a pause | Plenty for a demo with occasional visitors |
 
 The LLM and embedding calls are not free: they run on your API key and are capped by the daily limits

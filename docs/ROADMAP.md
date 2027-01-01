@@ -104,12 +104,24 @@ Tick items off as they are completed.
 
 **Done when:** a recruiter can open a link, log in as the demo user and try the chat and the dashboard.
 
+## V1.1 – Valuation (v2 backlog item, started)
+
+Uses the share data printed in the quarterly reports; no market data API (see SPEC.md 3).
+
+- [x] Extract closing share price, EPS and book value per share
+- [x] Calculate P/B and P/E (price / EPS of the last four quarters) in the backend, with unit tests
+- [x] Frontend: valuation section with a calculator for a share price the user types in; facts only, no buy or sell signal
+- [x] Spot-check against the reports and note the accuracy and the P/E method in the README
+- [x] Load the reports published after 2026 Q1 (2026 Q2 and Q3)
+- [ ] Deploy: extract the new metrics and load the new reports in the live demo account
+
+**Done when:** the user sees how today's price compares with the past quarters' P/B and P/E, with sources.
+
 ## v2 backlog
 
 - Quarter-over-quarter change summary on upload
 - Country / subsidiary breakdown
 - Notes on documents
-- Share price and valuation ratios
 - Queue-based ingestion
 - Hybrid search (keyword + vector) and reranking
 - i18n (Hungarian / English UI)

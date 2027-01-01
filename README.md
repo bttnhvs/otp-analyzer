@@ -19,16 +19,19 @@ needed. The free server sleeps when idle, so the first request can take about a 
 - **Chat with citations.** Answers are streamed and based on excerpts of the uploaded reports. Each source under an answer opens
   the PDF at the cited page. If the reports do not contain the answer, the assistant is instructed to say so; asked
   for investment advice, to decline and offer facts instead.
-- **Metrics dashboard.** Seven metrics (profit after tax, ROE, net interest margin, cost/income, risk cost rate,
-  CET1, Stage 3 ratio) as quarterly or annual charts. Every extracted value keeps its page and the quoted text;
+- **Metrics dashboard.** Ten metrics (profit after tax, ROE, net interest margin, cost/income, risk cost rate,
+  CET1, Stage 3 ratio, closing share price, earnings and book value per share) as quarterly or annual charts. Every extracted value keeps its page and the quoted text;
   a wrong value can be corrected by hand. A missing value is a gap, never a zero.
+- **Valuation.** P/B and P/E by quarter, calculated from the share data in the reports, and a calculator that compares
+  a share price you type in with the past quarters. Facts only: it never says buy or sell. P/E uses the adjusted
+  earnings of the last four quarters, so it differs slightly from the P/E OTP prints.
 - **Document library.** Upload PDFs with type and period; they are processed in the background.
 - **Accounts.** Users only see their own data. A shared, read-only demo account can be seeded with OTP's public
   reports; it can chat within a daily limit.
 
 ## Screenshots
 
-![The home page: the latest value of seven metrics, each with its change and source page](docs/images/home.png)
+![The home page: the latest value of the metrics, each with its change and source page](docs/images/home.png)
 
 | Chat with sources | Metrics dashboard |
 | --- | --- |
@@ -66,7 +69,7 @@ flowchart LR
 
 ## Accuracy of the extracted metrics
 
-All 63 values (7 metrics in the 9 quarterly reports from 2024 Q1 to 2026 Q1) were compared with the group's tables in
+The 63 values of the first seven metrics (in the 9 quarterly reports from 2024 Q1 to 2026 Q1) were compared with the group's tables in
 the original reports, with `gemini-flash-lite-latest` as the model:
 
 | Version                                                         | Correct | Wrong | Missing |
@@ -76,6 +79,9 @@ the original reports, with `gemini-flash-lite-latest` as the model:
 
 The wrong values were real figures from the wrong table: a subsidiary's, or the older methodology's that the 2024
 reports show next to the new one. Every subsidiary has the same table, so a similarity search cannot tell them apart.
+
+The share data (closing price, EPS, book value per share) was added later and checked the same way: 27 of 27 correct.
+The reports of 2026 Q2 and Q3 were loaded after the tuning, without changing it: 20 of 20 values correct.
 
 ## Accuracy of the chat
 
@@ -142,7 +148,7 @@ uploaded PDFs are stored under `backend/uploads/` (configurable with `UPLOAD_DIR
 | `npm run test:e2e`                   | API e2e tests (\*)                                                        | –               |
 | `npm run test:llm`                   | live LLM tests (†)                                                        | –               |
 | `npm run import:reports -- <email>`  | download and process OTP's public quarterly reports for a user (‡)        | –               |
-| `npm run extract:metrics -- <email>` | extract the metrics of a user's documents again; keeps manual corrections | –               |
+| `npm run extract:metrics -- <email>` | extract the metrics of a user's documents again, or only the metric keys given after the email; keeps manual corrections | –               |
 | `npm run seed:demo`                  | create the demo user and load the public reports (§)                      | –               |
 | `npm run lint`                       | oxlint                                                                    | angular-eslint  |
 | `npm run lint:types`                 | type-aware oxlint                                                         | –               |
@@ -181,7 +187,7 @@ The free deployment (Render + Neon, `render.yaml`) is described step by step in 
 
 ## Known limitations
 
-- The extraction was checked and tuned on the same nine reports, so its accuracy on other reports, such as annual or
+- The extraction was checked and tuned on OTP's English quarterly reports, so its accuracy on other reports, such as annual or
   Hungarian ones, is not known. Check values against the source.
 - The validation cannot detect a figure taken from the wrong row or column of a table.
 - The rules for the assistant (grounded answers, no advice) are prompt instructions; they are tested, but a model

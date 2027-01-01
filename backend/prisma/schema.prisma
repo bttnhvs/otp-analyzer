@@ -29,6 +29,11 @@ enum MessageRole {
   ASSISTANT
 }
 
+enum RuleCondition {
+  BELOW
+  ABOVE
+}
+
 enum UsageKind {
   CHAT_MESSAGE
   DOCUMENT_UPLOAD
@@ -44,6 +49,7 @@ model User {
   documents     Document[]
   conversations Conversation[]
   usageEvents   UsageEvent[]
+  rules         Rule[]
 }
 
 model Document {
@@ -168,4 +174,21 @@ model Message {
 
   // A conversation's messages are read in order.
   @@index([conversationId, createdAt])
+}
+
+// A condition the user wants to watch, e.g. "P/B below 1.5" (SPEC.md 5.5). Only the condition is stored:
+// whether it is met is calculated on every read (src/rules/rule-evaluation.ts), so it is never out of date.
+model Rule {
+  id        String        @id @default(uuid())
+  userId    String
+  subject   String // a RuleSubject from src/rules/rule-subjects.ts, e.g. "PRICE_TO_BOOK" or "CET1"
+  condition RuleCondition
+  threshold Decimal       @db.Decimal(12, 4) // in the subject's unit
+  createdAt DateTime      @default(now())
+
+  // Deleting a user deletes their rules too.
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The rule list shows one user's rules, oldest first.
+  @@index([userId, createdAt])
 }

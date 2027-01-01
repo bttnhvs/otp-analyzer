@@ -33,6 +33,7 @@ environment variables and accessed only through the interfaces in section 6.
 | `ingestion` | PDF text extraction, chunking, embedding, status updates |
 | `chat` | Conversations, retrieval, prompt building, streaming answers |
 | `metrics` | Metric extraction, storage, query, manual correction |
+| `rules` | The user's own conditions on the figures, checked on every read |
 | `llm` | `ChatProvider` and `EmbeddingProvider` interfaces and implementations |
 | `prisma` | `PrismaService` shared by all modules |
 
@@ -48,6 +49,7 @@ enum DocumentType   { QUARTERLY_REPORT ANNUAL_REPORT INVESTOR_PRESENTATION ANNOU
 enum DocumentStatus { UPLOADED PROCESSING READY FAILED }
 enum MessageRole    { USER ASSISTANT }
 enum UsageKind      { CHAT_MESSAGE DOCUMENT_UPLOAD }
+enum RuleCondition  { BELOW ABOVE }
 
 model User {
   id           String   @id @default(uuid())
@@ -124,12 +126,21 @@ model UsageEvent {
   kind      UsageKind
   createdAt DateTime  @default(now())
 }
+
+model Rule {
+  id        String        @id @default(uuid())
+  userId    String
+  subject   String        // PRICE_TO_BOOK, PRICE_TO_EARNINGS or a metric key
+  condition RuleCondition
+  threshold Decimal       // in the subject's unit
+  createdAt DateTime      @default(now())
+}
 ```
 
 Notes:
 
 - Deleting a `Document` cascades to its `Chunk` and `MetricValue` rows; deleting a `Conversation` cascades to its `Message` rows.
-- Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `Conversation(userId, createdAt)`, `Message(conversationId, createdAt)`, `UsageEvent(userId, kind, createdAt)`, an HNSW index on `Chunk.embedding`.
+- Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `Conversation(userId, createdAt)`, `Message(conversationId, createdAt)`, `UsageEvent(userId, kind, createdAt)`, `Rule(userId, createdAt)`, an HNSW index on `Chunk.embedding`.
 - `MetricValue` has no period columns of its own; its period is the period of its `Document`. Queries already join
   `Document` for the `userId` filter, so a copy would only add a way for the two to disagree.
 - Daily limits count `UsageEvent` rows, not `Document` or `Message` rows. Counting existing rows would let a user
@@ -234,21 +245,46 @@ is missing or their sum is not positive. It differs from the P/E printed in OTP'
 there). It is calculated on purpose: the same formula then works for a price the user types in, and the printed
 figures are not consistent (2024 Q2 is 6.9 in one report and 5.1 in the next).
 
+### Rules
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/rules?price=45000` | The user's rules with their result, oldest first. `price` is optional and not stored |
+| POST | `/rules` | `{ subject, condition, threshold }`; at most 20 rules per user (409) |
+| DELETE | `/rules/:id` | Another user's rule is 404 |
+
+`subject` is `PRICE_TO_BOOK`, `PRICE_TO_EARNINGS` or a metric key; `condition` is `BELOW` or `ABOVE` (strict, so an
+equal value does not meet the rule). Response shape of the list:
+
+```
+[{ id, subject, names: { hu, en }, unit, condition, threshold, met,
+   current: { value, periodYear, periodQuarter, price, documentId, sourcePage } }]
+```
+
+Only the condition is stored. The result is calculated on every read (`rules/rule-evaluation.ts`), so a new report
+or a corrected metric counts at once. A metric is compared with its newest quarterly value. P/B and P/E divide the
+user's price, or the closing price of the newest quarter without one, by the newest book value or four-quarter EPS.
+`met` and `current` are `null` when there is no figure to compare with. `documentId` and `sourcePage` are `null`
+for P/E, whose earnings come from four reports.
+
+There are no e-mail or push notifications: without a market data API the app cannot know that the price changed.
+
 ### Demo user restrictions
 
 The demo user is created by `npm run seed:demo` (`backend/src/cli/seed-demo.ts`): it creates or updates the user
-`DEMO_EMAIL` with `isDemo = true` and the password `DEMO_PASSWORD`, then imports the public OTP reports listed in
+`DEMO_EMAIL` with `isDemo = true` and the password `DEMO_PASSWORD`, adds the example rules (`rules/demo-rules.ts`) if
+it has none, then imports the public OTP reports listed in
 `documents/otp-reports.ts` with the same service as `npm run import:reports`. Running it again only updates the
 password, imports missing reports and imports again the ones whose processing `FAILED`. It refuses to use the email of a registered, non-demo user. It is a Nest
 command, not a Prisma seed, because processing the reports needs the app's embedding and chat providers.
 
 Requests from a user with `isDemo = true`:
 
-- cannot upload or delete documents and cannot correct metrics (403 with a clear message),
+- cannot upload or delete documents, correct metrics, or add or delete rules (403 with a clear message),
 - can create conversations and send messages within a stricter daily message limit (`DEMO_DAILY_MESSAGE_LIMIT`).
 
 The 403 comes from `NoDemoGuard` (`auth/no-demo.guard.ts`), added with `@UseGuards` to `POST /documents`,
-`DELETE /documents/:id` and `PATCH /metrics/:id`. It loads the user from the database instead of reading a flag
+`DELETE /documents/:id`, `PATCH /metrics/:id`, `POST /rules` and `DELETE /rules/:id`. It loads the user from the database instead of reading a flag
 from the token, so the database is the only source of truth. Guards run before interceptors, so a demo upload is
 rejected before the file is read. The message limit is shared by everyone using the demo account.
 The frontend reads `isDemo` from `GET /auth/me` (`AuthStore.isDemo`) and hides the upload, delete and correct
@@ -496,6 +532,10 @@ divided in the browser by the newest book value and four-quarter EPS from `GET /
 or sent to the server. The page names the quarter each figure is from, because it may not be the newest report.
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
+
+Rules (`features/dashboard/rules.ts`, quarterly view only): the list, the add form and delete. The price typed in the
+valuation calculator is passed on by the dashboard page, and the backend checks the rules again 300 ms after the last
+key press. The home page shows only how many rules are met, at the newest closing price.
 
 ## 8. Configuration
 

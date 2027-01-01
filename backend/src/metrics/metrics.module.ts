@@ -11,6 +11,6 @@ import { MetricsService } from './metrics.service.js';
   imports: [LlmModule, UsersModule],
   controllers: [MetricsController],
   providers: [MetricExtractionService, MetricsService],
-  exports: [MetricExtractionService],
+  exports: [MetricExtractionService, MetricsService],
 })
 export class MetricsModule {}

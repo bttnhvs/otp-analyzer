@@ -20,7 +20,7 @@ export class NoDemoGuard implements CanActivate {
     const found = await this.users.findById(user.id);
     if (found?.isDemo) {
       throw new ForbiddenException(
-        'The demo account cannot upload or delete documents or correct metrics. Register your own account to do this.',
+        'The demo account cannot upload or delete documents, correct metrics or change rules. Register your own account to do this.',
       );
     }
     return true;

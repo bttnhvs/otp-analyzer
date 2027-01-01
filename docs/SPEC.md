@@ -34,6 +34,7 @@ It is also a portfolio project that demonstrates:
 - Personal notes attached to documents
 - Valuation ratios (P/E, P/BV) by quarter, calculated from the share data in the reports, and for a share price the
   user types in. No market data API: showing exchange prices publicly needs a licence
+- The user's own rules on the figures (e.g. "P/B below 1.5"), checked when the page is opened; no notifications
 
 ### Out of scope
 
@@ -145,6 +146,19 @@ Acceptance:
 - [ ] Each stored metric value has a source page and snippet.
 - [ ] A metric that was not found in a document is stored as missing, not as zero.
 - [ ] The chart handles gaps (missing quarters) without breaking.
+
+### 5.5 Rules
+
+- The user can save conditions on the figures, e.g. "P/B below 1.5" or "CET1 below 16%", and delete them.
+- A rule can watch P/B, P/E or any extracted metric.
+- For each rule the app shows whether it is met, the current value and its period; P/B and P/E also show the price used.
+- P/B and P/E use the price the user types in, or the closing price of the newest report without one.
+
+**Acceptance criteria**
+
+- A result states a fact about the user's own condition. It never suggests buying, selling or holding.
+- A user never sees or changes another user's rules; the demo user can read the example rules but not change them.
+- A rule without a figure to compare with says so instead of showing a result.
 
 ## 6. Non-functional requirements
 

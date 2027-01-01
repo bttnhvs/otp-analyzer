@@ -81,7 +81,10 @@ function sumOfLastFour(
 }
 
 // Rounded to two decimals. null without a positive divisor: a P/E of a loss-making year has no meaning.
-function ratio(price: number | null, perShare: number | null): number | null {
+export function ratio(
+  price: number | null,
+  perShare: number | null,
+): number | null {
   if (price === null || perShare === null || perShare <= 0) {
     return null;
   }

@@ -101,8 +101,8 @@
       <button type="submit" class="primary" [disabled]="saving()">
         {{ saving() ? 'Adding…' : 'Add rule' }}
       </button>
-      @if (form.controls.threshold.touched && form.controls.threshold.hasError('required')) {
-        <p class="error" id="rule-threshold-error">Enter a number.</p>
+      @if (form.controls.threshold.touched && form.controls.threshold.invalid) {
+        <p class="error" id="rule-threshold-error">Enter a number with at most two decimals.</p>
       }
     </form>
   }

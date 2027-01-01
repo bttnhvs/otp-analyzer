@@ -30,6 +30,9 @@ const RATIOS: { key: string; name: string; unit: MetricUnit | null }[] = [
 // Wait until the user stops typing the price before asking the backend.
 const TYPING_PAUSE_MS = 300;
 
+// The same limit as in the backend's CreateRuleDto.
+const AT_MOST_TWO_DECIMALS = /^-?\d+(\.\d{1,2})?$/;
+
 // The user's own conditions on the figures and whether they are met (SPEC.md 5.5).
 // Shows facts only: a met rule is not a signal to buy or sell.
 @Component({
@@ -71,7 +74,10 @@ export class Rules {
   protected readonly form = new FormGroup({
     subject: new FormControl('PRICE_TO_BOOK', { nonNullable: true }),
     condition: new FormControl<RuleCondition>('BELOW', { nonNullable: true }),
-    threshold: new FormControl<number | null>(null, [Validators.required]),
+    threshold: new FormControl<number | null>(null, [
+      Validators.required,
+      Validators.pattern(AT_MOST_TWO_DECIMALS),
+    ]),
   });
   private readonly subjectKey = toSignal(this.form.controls.subject.valueChanges, {
     initialValue: this.form.controls.subject.value,

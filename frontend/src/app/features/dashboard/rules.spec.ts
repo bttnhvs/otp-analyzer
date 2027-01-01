@@ -128,12 +128,12 @@ describe('Rules', () => {
     expect(element.querySelector('input')!.value).toBe('');
   });
 
-  it('asks for a value before sending', async () => {
+  it.each(['', '1.125'])('asks for a valid value before sending: "%s"', async (threshold) => {
     await render([]);
 
-    submit('');
+    submit(threshold);
 
-    expect(text('.error')).toEqual(['Enter a number.']);
+    expect(text('.error')).toEqual(['Enter a number with at most two decimals.']);
     httpTesting.expectNone({ method: 'POST' });
   });
 

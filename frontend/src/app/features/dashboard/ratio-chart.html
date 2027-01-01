@@ -1,4 +1,4 @@
-<figure>
+<figure #figure>
   <figcaption>
     <h3>{{ name() }}</h3>
     @if (atYourPrice(); as ratio) {
@@ -9,12 +9,12 @@
   @if (dots().length === 0) {
     <p class="empty">Not enough quarters yet.</p>
   } @else {
-    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="summary()">
+    <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height" role="img" [attr.aria-label]="summary()">
       @for (tick of ticks(); track tick) {
         <line
           class="grid"
           [attr.x1]="plotLeft"
-          [attr.x2]="plotRight"
+          [attr.x2]="plotRight()"
           [attr.y1]="y(tick)"
           [attr.y2]="y(tick)"
         />
@@ -27,7 +27,7 @@
         <line
           class="your-price"
           [attr.x1]="plotLeft"
-          [attr.x2]="plotRight"
+          [attr.x2]="plotRight()"
           [attr.y1]="y(ratio)"
           [attr.y2]="y(ratio)"
         />

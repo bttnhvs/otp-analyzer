@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MetricPointDto, ValuationPointDto } from '../../core/api/metrics';
+import { ResizeObserverStub } from '../../shared/resize-observer-stub';
 import { Valuation } from './valuation';
 
 function figure(value: number): MetricPointDto {
@@ -37,6 +38,9 @@ const Q1: ValuationPointDto = {
 };
 
 describe('Valuation', () => {
+  beforeEach(() => vi.stubGlobal('ResizeObserver', ResizeObserverStub));
+  afterEach(() => vi.unstubAllGlobals());
+
   async function render(points: ValuationPointDto[]) {
     TestBed.configureTestingModule({ imports: [Valuation], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Valuation);

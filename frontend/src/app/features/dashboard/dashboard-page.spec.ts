@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MetricSeriesDto, ValuationPointDto } from '../../core/api/metrics';
+import { ResizeObserverStub } from '../../shared/resize-observer-stub';
 import { DashboardPage } from './dashboard-page';
 
 function series(key: string, values: [number, number | null][]): MetricSeriesDto {
@@ -25,6 +26,9 @@ function series(key: string, values: [number, number | null][]): MetricSeriesDto
 }
 
 describe('DashboardPage', () => {
+  beforeEach(() => vi.stubGlobal('ResizeObserver', ResizeObserverStub));
+  afterEach(() => vi.unstubAllGlobals());
+
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {

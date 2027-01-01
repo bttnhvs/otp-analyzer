@@ -6,27 +6,26 @@ import {
   input,
   output,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import type { Granularity, MetricSeriesDto } from '../../core/api/metrics';
+import { elementWidth } from '../../shared/element-width';
 import {
   areaPath,
   formatValue,
   linePath,
   niceTicks,
   periodIndex,
+  periodsWithLabel,
   type Period,
 } from './chart-geometry';
 import { MetricSource } from './metric-source';
 
-// Drawing area in SVG units. The SVG scales to the card's width through its viewBox.
-// About the card's real width, so text and marks are shown at about their real size.
-const WIDTH = 400;
-const HEIGHT = 200;
+// The drawing is in real pixels: as wide as the card, with a fixed height.
+const HEIGHT = 220;
 // right: half of the last period label has to fit next to the plot.
-const MARGIN = { top: 12, right: 28, bottom: 28, left: 48 };
-// At most this many period labels under the axis, so "2026 Q1" labels do not overlap.
-const MAX_X_LABELS = 5;
+const MARGIN = { top: 12, right: 28, bottom: 28, left: 54 };
 
 const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
@@ -44,10 +43,11 @@ export class MetricChart {
   readonly periods = input.required<Period[]>();
   readonly granularity = input.required<Granularity>();
 
-  protected readonly width = WIDTH;
+  private readonly figure = viewChild.required<ElementRef<HTMLElement>>('figure');
+  protected readonly width = elementWidth(() => this.figure().nativeElement, 400);
   protected readonly height = HEIGHT;
   protected readonly plotLeft = MARGIN.left;
-  protected readonly plotRight = WIDTH - MARGIN.right;
+  protected readonly plotRight = computed(() => this.width() - MARGIN.right);
   protected readonly axisY = HEIGHT - MARGIN.bottom;
 
   // The value of each period, null where the report had none or there is no report.
@@ -146,12 +146,12 @@ export class MetricChart {
     this.marks()[index]?.nativeElement.focus();
   }
 
-  protected readonly xLabels = computed(() => {
-    const every = Math.ceil(this.periods().length / MAX_X_LABELS);
-    return this.positions()
-      .filter((_, i) => i % every === 0)
-      .map(({ period, x }) => ({ ...period, x }));
-  });
+  protected readonly xLabels = computed(() =>
+    periodsWithLabel(this.positions(), this.plotRight() - this.plotLeft).map(({ period, x }) => ({
+      ...period,
+      x,
+    })),
+  );
 
   // What a screen reader announces instead of the drawing.
   protected readonly summary = computed(() => {
@@ -179,8 +179,8 @@ export class MetricChart {
   private x(i: number): number {
     const count = this.periods().length;
     if (count <= 1) {
-      return (this.plotLeft + this.plotRight) / 2;
+      return (this.plotLeft + this.plotRight()) / 2;
     }
-    return this.plotLeft + (i * (this.plotRight - this.plotLeft)) / (count - 1);
+    return this.plotLeft + (i * (this.plotRight() - this.plotLeft)) / (count - 1);
   }
 }

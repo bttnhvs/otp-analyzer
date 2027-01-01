@@ -3,6 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MetricPointDto, MetricSeriesDto } from '../../core/api/metrics';
+import { ResizeObserverStub } from '../../shared/resize-observer-stub';
 import { periodRange } from './chart-geometry';
 import { MetricChart } from './metric-chart';
 
@@ -34,6 +35,9 @@ function roe(points: MetricPointDto[]): MetricSeriesDto {
 }
 
 describe('MetricChart', () => {
+  beforeEach(() => vi.stubGlobal('ResizeObserver', ResizeObserverStub));
+  afterEach(() => vi.unstubAllGlobals());
+
   let fixture: ComponentFixture<MetricChart>;
 
   beforeEach(() => {

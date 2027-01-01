@@ -1,5 +1,12 @@
 import type { MetricPointDto } from '../../core/api/metrics';
-import { areaPath, formatValue, linePath, niceTicks, periodRange } from './chart-geometry';
+import {
+  areaPath,
+  formatValue,
+  linePath,
+  niceTicks,
+  periodRange,
+  periodsWithLabel,
+} from './chart-geometry';
 
 function point(periodYear: number, periodQuarter: number | null): MetricPointDto {
   return {
@@ -77,5 +84,18 @@ describe('formatValue', () => {
     expect(formatValue(18.25, '%')).toBe('18.25%');
     expect(formatValue(1267.934, 'HUF bn')).toBe('1,267.93 HUF bn');
     expect(formatValue(35420, 'HUF')).toBe('35,420 HUF');
+  });
+});
+
+describe('periodsWithLabel', () => {
+  const periods = [1, 2, 3, 4, 5, 6, 7];
+
+  it('labels every period when there is room', () => {
+    expect(periodsWithLabel(periods, 800)).toEqual(periods);
+  });
+
+  it('skips periods in a narrow chart, but never the newest', () => {
+    expect(periodsWithLabel(periods, 240)).toEqual([1, 4, 7]);
+    expect(periodsWithLabel(periods, 10)).toEqual([7]);
   });
 });

@@ -85,6 +85,17 @@ export function areaPath(points: ({ x: number; y: number } | null)[], axisY: num
   return path.trim();
 }
 
+// Room for one "2026 Q1" label under the axis, in pixels.
+const X_LABEL_WIDTH = 76;
+
+// As many of the periods as have room for a label, counted back from the newest one,
+// so that one always has a label.
+export function periodsWithLabel<T>(periods: T[], plotWidth: number): T[] {
+  const fitting = Math.max(Math.floor(plotWidth / X_LABEL_WIDTH), 1);
+  const every = Math.ceil(periods.length / fitting);
+  return periods.filter((_, i) => (periods.length - 1 - i) % every === 0);
+}
+
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 // "18.3%", "267.93 HUF bn", or "1.82" for a ratio, which has no unit.

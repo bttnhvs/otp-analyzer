@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { linePath, niceTicks } from './chart-geometry';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  input,
+  viewChild,
+} from '@angular/core';
+import { elementWidth } from '../../shared/element-width';
+import { linePath, niceTicks, periodsWithLabel } from './chart-geometry';
 
 export interface RatioPoint {
   label: string; // "2026 Q1"
@@ -7,10 +15,8 @@ export interface RatioPoint {
 }
 
 // The same drawing area as MetricChart, so the charts of the page look alike.
-const WIDTH = 400;
-const HEIGHT = 200;
-const MARGIN = { top: 12, right: 28, bottom: 28, left: 48 };
-const MAX_X_LABELS = 5;
+const HEIGHT = 220;
+const MARGIN = { top: 12, right: 28, bottom: 28, left: 54 };
 
 const ratioFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
@@ -27,10 +33,11 @@ export class RatioChart {
   readonly points = input.required<RatioPoint[]>();
   readonly atYourPrice = input<number | null>(null);
 
-  protected readonly width = WIDTH;
+  private readonly figure = viewChild.required<ElementRef<HTMLElement>>('figure');
+  protected readonly width = elementWidth(() => this.figure().nativeElement, 400);
   protected readonly height = HEIGHT;
   protected readonly plotLeft = MARGIN.left;
-  protected readonly plotRight = WIDTH - MARGIN.right;
+  protected readonly plotRight = computed(() => this.width() - MARGIN.right);
   protected readonly axisY = HEIGHT - MARGIN.bottom;
 
   protected readonly ticks = computed(() => {
@@ -60,10 +67,9 @@ export class RatioChart {
     ),
   );
 
-  protected readonly xLabels = computed(() => {
-    const every = Math.ceil(this.points().length / MAX_X_LABELS);
-    return this.positions().filter((_, i) => i % every === 0);
-  });
+  protected readonly xLabels = computed(() =>
+    periodsWithLabel(this.positions(), this.plotRight() - this.plotLeft),
+  );
 
   // What a screen reader announces instead of the drawing.
   protected readonly summary = computed(() =>
@@ -84,7 +90,7 @@ export class RatioChart {
   private x(i: number): number {
     const count = this.points().length;
     return count <= 1
-      ? (this.plotLeft + this.plotRight) / 2
-      : this.plotLeft + (i * (this.plotRight - this.plotLeft)) / (count - 1);
+      ? (this.plotLeft + this.plotRight()) / 2
+      : this.plotLeft + (i * (this.plotRight() - this.plotLeft)) / (count - 1);
   }
 }

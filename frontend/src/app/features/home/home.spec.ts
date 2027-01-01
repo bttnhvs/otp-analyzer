@@ -7,6 +7,7 @@ import {
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { MetricSeriesDto } from '../../core/api/metrics';
+import { ResizeObserverStub } from '../../shared/resize-observer-stub';
 import { Home } from './home';
 
 const URL = '/api/metrics?granularity=quarter';
@@ -35,14 +36,7 @@ describe('Home', () => {
   let element: HTMLElement;
 
   beforeEach(() => {
-    // jsdom has no layout, so it has no ResizeObserver either; the chart keeps its default width.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
+    vi.stubGlobal('ResizeObserver', ResizeObserverStub);
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

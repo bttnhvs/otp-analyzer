@@ -1,4 +1,4 @@
-<figure>
+<figure #figure>
   <figcaption>
     <h2>{{ series().names.en }}</h2>
     @if (latest(); as value) {
@@ -16,12 +16,16 @@
       <p class="empty">No value found in the reports yet. Select a mark to fill it in.</p>
     }
     <!-- "group", not "img": an image would hide the selectable marks from screen readers. -->
-    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="group" [attr.aria-label]="summary()">
+    <svg
+      [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+      role="group"
+      [attr.aria-label]="summary()"
+    >
       @for (tick of yTicks(); track tick) {
         <line
           class="grid"
           [attr.x1]="plotLeft"
-          [attr.x2]="plotRight"
+          [attr.x2]="plotRight()"
           [attr.y1]="y(tick)"
           [attr.y2]="y(tick)"
         />

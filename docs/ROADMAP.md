@@ -104,7 +104,7 @@ Tick items off as they are completed.
 
 **Done when:** a recruiter can open a link, log in as the demo user and try the chat and the dashboard.
 
-## V1.1 – Valuation (v2 backlog item, started)
+## V1.1 – Valuation (v2 backlog item)
 
 Uses the share data printed in the quarterly reports; no market data API (see SPEC.md 3).
 
@@ -113,9 +113,21 @@ Uses the share data printed in the quarterly reports; no market data API (see SP
 - [x] Frontend: valuation section with a calculator for a share price the user types in; facts only, no buy or sell signal
 - [x] Spot-check against the reports and note the accuracy and the P/E method in the README
 - [x] Load the reports published after 2026 Q1 (2026 Q2 and Q3)
-- [ ] Deploy: extract the new metrics and load the new reports in the live demo account
+- [x] Deploy: extract the new metrics and load the new reports in the live demo account
 
 **Done when:** the user sees how today's price compares with the past quarters' P/B and P/E, with sources.
+
+## V1.2 – New visual design
+
+Dark analyst workspace: a menu on the left, the data and the source page next to each other.
+
+- [x] Dark design tokens, self-hosted font, side navigation (top bar on small screens)
+- [x] Home: question box, one large chart and a tile with a small trend line for each metric
+- [x] Chat: the cited page opens next to the answer
+- [x] Metrics, documents and login pages in the new layout
+- [x] New README screenshots and demo GIF
+
+**Done when:** every page follows the new design on desktop and on a phone.
 
 ## v2 backlog
 

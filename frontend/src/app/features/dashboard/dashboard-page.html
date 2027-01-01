@@ -13,6 +13,17 @@
   </div>
 </div>
 
+@if (granularity() === 'quarter') {
+  @if (valuation.error()) {
+    <p class="message error" role="alert">
+      Could not load the valuation.
+      <button type="button" (click)="valuation.reload()">Retry</button>
+    </p>
+  } @else if (valuation.hasValue()) {
+    <app-valuation [points]="valuation.value()" />
+  }
+}
+
 <p class="hint">
   {{
     granularity() === 'quarter'
@@ -42,7 +53,7 @@
         [series]="metric"
         [periods]="periods()"
         [granularity]="granularity()"
-        (corrected)="metrics.reload()"
+        (corrected)="reload()"
       />
     }
   </div>

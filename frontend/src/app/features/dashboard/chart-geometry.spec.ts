@@ -69,5 +69,6 @@ describe('formatValue', () => {
   it('writes the unit the way the reports do', () => {
     expect(formatValue(18.25, '%')).toBe('18.25%');
     expect(formatValue(1267.934, 'HUF bn')).toBe('1,267.93 HUF bn');
+    expect(formatValue(35420, 'HUF')).toBe('35,420 HUF');
   });
 });

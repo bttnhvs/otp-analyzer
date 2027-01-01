@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { MetricSeriesDto } from '../../core/api/metrics';
+import type { MetricSeriesDto, ValuationPointDto } from '../../core/api/metrics';
 import { DashboardPage } from './dashboard-page';
 
 function series(key: string, values: [number, number | null][]): MetricSeriesDto {
@@ -35,12 +35,13 @@ describe('DashboardPage', () => {
     httpTesting = TestBed.inject(HttpTestingController);
   });
 
-  async function render(response: MetricSeriesDto[]) {
+  async function render(response: MetricSeriesDto[], valuation: ValuationPointDto[] = []) {
     const fixture = TestBed.createComponent(DashboardPage);
     fixture.detectChanges();
     const request = httpTesting.expectOne((req) => req.url === '/api/metrics');
     expect(request.request.params.get('granularity')).toBe('quarter');
     request.flush(response);
+    httpTesting.expectOne('/api/metrics/valuation').flush(valuation);
     await fixture.whenStable();
     return fixture;
   }
@@ -69,6 +70,29 @@ describe('DashboardPage', () => {
     expect(annual.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('shows the valuation with the quarterly values only', async () => {
+    const fixture = await render(
+      [series('ROE', [[1, 18]])],
+      [
+        {
+          periodYear: 2026,
+          periodQuarter: 1,
+          closingPrice: null,
+          bookValuePerShare: null,
+          epsLastFourQuarters: null,
+          priceToBook: 1.54,
+          priceToEarnings: null,
+        },
+      ],
+    );
+    expect(fixture.nativeElement.querySelector('app-valuation h2').textContent).toBe('Valuation');
+
+    fixture.nativeElement.querySelectorAll('.switch button')[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-valuation')).toBeNull();
+  });
+
   it('shows an empty state before any report is processed', async () => {
     const fixture = await render([series('ROE', [])]);
 
@@ -82,6 +106,7 @@ describe('DashboardPage', () => {
     httpTesting
       .expectOne((req) => req.url === '/api/metrics')
       .flush('', { status: 500, statusText: 'Server Error' });
+    httpTesting.expectOne('/api/metrics/valuation').flush([]);
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(

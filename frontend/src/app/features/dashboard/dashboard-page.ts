@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { MetricsApi, type Granularity } from '../../core/api/metrics';
 import { periodRange } from './chart-geometry';
 import { MetricChart } from './metric-chart';
+import { Valuation } from './valuation';
 
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MetricChart, RouterLink],
+  imports: [MetricChart, RouterLink, Valuation],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })
@@ -26,6 +27,14 @@ export class DashboardPage {
     params: () => this.granularity(),
     stream: ({ params }) => this.api.list(params),
   });
+
+  protected readonly valuation = rxResource({ stream: () => this.api.valuation() });
+
+  // A corrected value can also change the ratios calculated from it.
+  protected reload(): void {
+    this.metrics.reload();
+    this.valuation.reload();
+  }
 
   // One time axis for all charts, from the earliest to the latest period of any metric,
   // so the charts line up under each other.

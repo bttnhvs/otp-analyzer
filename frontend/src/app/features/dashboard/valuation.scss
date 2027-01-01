@@ -1,0 +1,83 @@
+section {
+  margin-bottom: 2rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.hint,
+.basis,
+.calculator p {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+}
+
+.basis,
+.result,
+.calculator p {
+  font-size: 0.875rem;
+}
+
+.calculator {
+  margin: 1rem 0;
+
+  label {
+    display: block;
+    font-weight: 600;
+  }
+
+  input {
+    width: min(12rem, 100%);
+    margin-top: 0.25rem;
+    padding: 0.5rem;
+  }
+
+  .error {
+    color: var(--color-danger);
+  }
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.result {
+  margin: 0.5rem 0 0;
+}
+
+details {
+  margin-top: 1rem;
+}
+
+summary {
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.table {
+  margin-top: 0.5rem;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child {
+  text-align: left;
+}

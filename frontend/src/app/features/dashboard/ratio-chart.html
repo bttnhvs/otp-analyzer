@@ -1,0 +1,46 @@
+<figure>
+  <figcaption>
+    <h3>{{ name() }}</h3>
+    @if (atYourPrice(); as ratio) {
+      <span class="legend">at your price: {{ format(ratio) }}</span>
+    }
+  </figcaption>
+
+  @if (dots().length === 0) {
+    <p class="empty">Not enough quarters yet.</p>
+  } @else {
+    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img" [attr.aria-label]="summary()">
+      @for (tick of ticks(); track tick) {
+        <line
+          class="grid"
+          [attr.x1]="plotLeft"
+          [attr.x2]="plotRight"
+          [attr.y1]="y(tick)"
+          [attr.y2]="y(tick)"
+        />
+        <text class="y-label" [attr.x]="plotLeft - 8" [attr.y]="y(tick)">{{ format(tick) }}</text>
+      }
+      @for (label of xLabels(); track label.label) {
+        <text class="x-label" [attr.x]="label.x" [attr.y]="axisY + 20">{{ label.label }}</text>
+      }
+      @if (atYourPrice(); as ratio) {
+        <line
+          class="your-price"
+          [attr.x1]="plotLeft"
+          [attr.x2]="plotRight"
+          [attr.y1]="y(ratio)"
+          [attr.y2]="y(ratio)"
+        />
+      }
+      <path class="line" [attr.d]="path()" />
+      @for (dot of dots(); track dot.title) {
+        <g>
+          <title>{{ dot.title }}</title>
+          <!-- Invisible and larger than the dot, so the tooltip is easy to reach. -->
+          <circle class="hit" [attr.cx]="dot.x" [attr.cy]="dot.y" r="12" />
+          <circle class="dot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="5" />
+        </g>
+      }
+    </svg>
+  }
+</figure>

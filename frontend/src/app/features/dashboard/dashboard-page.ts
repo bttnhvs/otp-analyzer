@@ -13,11 +13,12 @@ import { periodRange } from './chart-geometry';
 import { MetricChart } from './metric-chart';
 import { Rules } from './rules';
 import { Valuation } from './valuation';
+import { WhatChanged } from './what-changed';
 
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MetricChart, RouterLink, Rules, Valuation],
+  imports: [MetricChart, RouterLink, Rules, Valuation, WhatChanged],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })

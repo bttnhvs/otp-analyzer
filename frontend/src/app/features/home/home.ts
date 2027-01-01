@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MetricsApi } from '../../core/api/metrics';
 import { RulesApi } from '../../core/api/rules';
 import { formatValue } from '../dashboard/chart-geometry';
+import { quarterChanges } from '../dashboard/quarter-changes';
 import { formatPeriod } from '../documents/document-labels';
 import { AskBox } from './ask-box';
 import { formatChange, latestMetric } from './latest-metric';
@@ -44,6 +45,15 @@ export class Home {
         })
       : [],
   );
+
+  // How many figures of the newest quarter moved which way. null without an earlier quarter to compare with.
+  protected readonly changes = computed(() => {
+    const changes = quarterChanges(this.metrics.hasValue() ? this.metrics.value() : []);
+    const verdicts = changes?.rows.map((row) => row.sincePrevious?.verdict) ?? [];
+    const better = verdicts.filter((verdict) => verdict === 'better').length;
+    const worse = verdicts.filter((verdict) => verdict === 'worse').length;
+    return changes && better + worse > 0 ? { ...changes, better, worse } : null;
+  });
 
   // The metric in the large chart; selecting a tile changes it.
   protected readonly selectedKey = signal('ROE');

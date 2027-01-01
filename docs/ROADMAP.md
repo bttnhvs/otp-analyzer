@@ -151,9 +151,18 @@ The same web app, opened from an icon on the home screen. No native code and no 
 
 **Done when:** the app is installed on a phone, and a chat answer's source page can be read there.
 
+## V1.5 – What changed
+
+The newest quarter at a glance, from the extracted metrics; no LLM call until the user asks "Why?".
+
+- [x] Backend: the favourable direction of each metric
+- [x] Metrics page: change since the previous quarter and since a year earlier, with sources; one line on the home page
+- [x] "Why?" starts a chat question about one change
+
+**Done when:** after loading a new report the user sees in one table what moved, and can ask why.
+
 ## v2 backlog
 
-- Quarter-over-quarter change summary on upload
 - Country / subsidiary breakdown
 - Notes on documents
 - Queue-based ingestion

@@ -1,13 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { ConversationsApi } from '../../core/api/conversations';
 import { ChatStore } from '../chat/chat-store';
 import { MAX_QUESTION_LENGTH } from '../chat/question-limit';
 
-// Starts a conversation with a question typed on the home page. The chat page sends the question
-// and shows the answer.
+// Starts a conversation with a question typed on the home page. The chat page shows the answer.
 @Component({
   selector: 'app-ask-box',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,9 +58,7 @@ import { MAX_QUESTION_LENGTH } from '../chat/question-limit';
   `,
 })
 export class AskBox {
-  private readonly api = inject(ConversationsApi);
   private readonly chatStore = inject(ChatStore);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -84,15 +79,10 @@ export class AskBox {
     const question = this.form.controls.question.value.trim();
     this.starting.set(true);
     this.failed.set(false);
-    this.api
-      .create()
+    this.chatStore
+      .startWith(question)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (conversation) => {
-          this.chatStore.handOver(conversation.id, question);
-          this.chatStore.conversations.reload();
-          void this.router.navigate(['/chat', conversation.id]);
-        },
         error: () => {
           this.starting.set(false);
           this.failed.set(true);

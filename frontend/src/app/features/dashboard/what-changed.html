@@ -1,0 +1,73 @@
+@if (changes(); as changes) {
+  <section aria-labelledby="changes-title">
+    <h2 id="changes-title">What changed in {{ changes.quarter }}</h2>
+    <p class="hint">
+      Better and worse describe the bank's figures, not the share. The first quarter of a year
+      carries the yearly bank taxes, so look at the year-earlier column too. Each value is the one
+      first published for its quarter; a later report may have corrected it slightly.
+    </p>
+
+    @if (failed()) {
+      <p class="error" role="alert">Could not start a conversation. Try again.</p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Figure</th>
+          <th scope="col">Since {{ changes.previousQuarter }}</th>
+          <th scope="col">Since {{ changes.yearBefore }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of changes.rows; track row.key) {
+          <tr>
+            <th scope="row">
+              {{ row.name }}
+              <span class="value">
+                @if (row.point !== null && row.point.value !== null) {
+                  <strong>{{ formatValue(row.point.value, row.unit) }}</strong>
+                  &ngsp;
+                  <a
+                    [routerLink]="['/documents', row.point.documentId]"
+                    [queryParams]="{ page: row.point.sourcePage }"
+                  >
+                    {{ row.point.sourcePage === null ? 'report' : 'page ' + row.point.sourcePage }}
+                    <span class="visually-hidden">of the report with {{ row.name }}</span>
+                  </a>
+                } @else {
+                  not found
+                }
+              </span>
+            </th>
+            @for (change of [row.sincePrevious, row.sinceYearBefore]; track $index) {
+              <td>
+                @if (change === null) {
+                  –
+                } @else {
+                  <span class="amount">{{ formatChange(change.amount, row.unit) }}</span>
+                  &ngsp;
+                  @if (change.verdict !== null) {
+                    <span class="verdict" [class.worse]="change.verdict === 'worse'">{{
+                      change.verdict
+                    }}</span>
+                  }
+                }
+                @if ($first && canAsk(row)) {
+                  <button
+                    type="button"
+                    [disabled]="starting()"
+                    [attr.aria-label]="'Ask the chat why ' + row.name + ' changed'"
+                    (click)="askWhy(row)"
+                  >
+                    Why?
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

@@ -16,6 +16,7 @@ const roe: MetricSeriesDto = {
   key: 'ROE',
   names: { hu: 'ROE', en: 'Return on equity' },
   unit: '%',
+  betterWhen: 'higher',
   points: [2025, 2026].map((periodYear) => ({
     id: `${periodYear}`,
     periodYear,
@@ -80,6 +81,18 @@ describe('Home', () => {
 
     expect(title()).toBe('Net interest margin');
     expect(button.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('counts the figures that got better and worse since the previous quarter', async () => {
+    const costs = { ...roe, key: 'COST_INCOME', betterWhen: 'lower' as const };
+    const price = { ...roe, key: 'CLOSING_PRICE', betterWhen: null };
+    rulesRequest.flush([]);
+    httpTesting.expectOne(URL).flush([roe, costs, price]);
+    await fixture.whenStable();
+
+    expect(element.querySelector('.changes')!.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      'What changed in 2026 Q1: 1 better and 1 worse than in 2025 Q4',
+    );
   });
 
   it('counts the rules that are met, and shows nothing without rules', async () => {

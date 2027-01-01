@@ -23,6 +23,7 @@ export interface MetricSeriesDto {
   key: string;
   names: { hu: string; en: string };
   unit: MetricUnit;
+  betterWhen: 'higher' | 'lower' | null; // the favourable direction; null = not judged (share price)
   points: MetricPointDto[]; // oldest period first, one per period
 }
 

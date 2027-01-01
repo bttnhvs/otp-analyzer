@@ -11,6 +11,7 @@ function series(key: string, values: [number, number | null][]): MetricSeriesDto
     key,
     names: { hu: key, en: key },
     unit: '%',
+    betterWhen: 'higher',
     points: values.map(([periodQuarter, value]) => ({
       id: `${key}-${periodQuarter}`,
       periodYear: 2026,
@@ -49,6 +50,8 @@ describe('DashboardPage', () => {
     fixture.detectChanges();
     // The rules are loaded once the metrics are there.
     (await vi.waitFor(() => httpTesting.expectOne('/api/rules'))).flush([]);
+    // The chat store, used by the "Why?" buttons, loads the conversation list.
+    httpTesting.match('/api/conversations').forEach((req) => req.flush([]));
     await fixture.whenStable();
     return fixture;
   }

@@ -14,6 +14,9 @@
 </div>
 
 @if (granularity() === 'quarter') {
+  @if (metrics.hasValue()) {
+    <app-what-changed [metrics]="metrics.value()" />
+  }
   @if (valuation.error()) {
     <p class="message error" role="alert">
       Could not load the valuation.

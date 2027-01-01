@@ -6,6 +6,7 @@ function series(...points: [year: number, quarter: number, value: number | null]
     key: 'ROE',
     names: { hu: 'ROE', en: 'Return on equity' },
     unit: '%',
+    betterWhen: 'higher',
     points: points.map(([periodYear, periodQuarter, value]) => ({
       periodYear,
       periodQuarter,

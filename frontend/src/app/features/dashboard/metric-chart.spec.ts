@@ -30,6 +30,7 @@ function roe(points: MetricPointDto[]): MetricSeriesDto {
     key: 'ROE',
     names: { hu: 'ROE', en: 'Return on equity (ROE)' },
     unit: '%',
+    betterWhen: 'higher',
     points,
   };
 }

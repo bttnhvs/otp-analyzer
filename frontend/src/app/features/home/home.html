@@ -2,6 +2,13 @@
 
 <app-ask-box />
 
+@if (changes(); as changes) {
+  <p class="changes">
+    <a routerLink="/dashboard">What changed in {{ changes.quarter }}</a
+    >: {{ changes.better }} better and {{ changes.worse }} worse than in
+    {{ changes.previousQuarter }}
+  </p>
+}
 @if (rulesSummary(); as summary) {
   <p class="rules">
     <a routerLink="/dashboard">My rules</a>: {{ summary }}, with the figures of the newest report

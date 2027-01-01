@@ -29,7 +29,7 @@ It is also a portfolio project that demonstrates:
 
 ### Later (v2)
 
-- "What changed since the previous quarter?" summary when a new report is uploaded
+- "What changed?": the newest quarter compared with the quarter before and the same quarter a year earlier
 - Country / subsidiary breakdown
 - Personal notes attached to documents
 - Valuation ratios (P/E, P/BV) by quarter, calculated from the share data in the reports, and for a share price the
@@ -141,6 +141,11 @@ For annual reports the same basis applies to the full year.
   the most recent upload.
 - Hovering or clicking a data point shows the source: document, page, original text snippet.
 - The user can correct a wrongly extracted value; corrected values are marked as manually edited.
+
+- "What changed" compares the newest quarter with the quarter before and with the same quarter a year earlier (the
+  first quarter carries the year's bank taxes, so the quarter before alone can mislead). A change is called better or
+  worse for the bank by a fixed direction per metric; the share price is not judged. Values are
+  compared as first published, so a later restatement can show as a small change. "Why?" asks the chat about it.
 
 Acceptance:
 

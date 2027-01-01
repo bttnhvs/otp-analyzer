@@ -224,7 +224,7 @@ the same year. In that case the value is picked in this order:
 All values stay stored; only the response is de-duplicated (`metrics/metric-series.ts`). Response shape:
 
 ```
-[{ key, names: { hu, en }, unit,
+[{ key, names: { hu, en }, unit, betterWhen,   // 'higher', 'lower', or null = not judged (share price)
    points: [{ id, periodYear, periodQuarter, value, manuallyEdited,
               documentId, documentTitle, sourcePage, sourceSnippet }] }]
 ```
@@ -532,6 +532,10 @@ divided in the browser by the newest book value and four-quarter EPS from `GET /
 or sent to the server. The page names the quarter each figure is from, because it may not be the newest report.
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
+
+What changed (`features/dashboard/what-changed.ts`, `quarter-changes.ts`): the browser compares the newest quarter of the
+loaded series with the quarter before and the one a year earlier; no extra request. "Why?" opens a new conversation
+with a prepared question through `ChatStore.startWith`, like the question box of the home page.
 
 Rules (`features/dashboard/rules.ts`, quarterly view only): the list, the add form and delete. The price typed in the
 valuation calculator is passed on by the dashboard page, and the backend checks the rules again 300 ms after the last

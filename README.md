@@ -22,6 +22,8 @@ needed. The free server sleeps when idle, so the first request can take about a 
 - **Metrics dashboard.** Ten metrics (profit after tax, ROE, net interest margin, cost/income, risk cost rate,
   CET1, Stage 3 ratio, closing share price, earnings and book value per share) as quarterly or annual charts. Every extracted value keeps its page and the quoted text;
   a wrong value can be corrected by hand. A missing value is a gap, never a zero.
+- **What changed.** The newest quarter compared with the quarter before and a year earlier, figure by figure, with the
+  source page. *Why?* asks the chat about one change.
 - **Valuation.** P/B and P/E by quarter, calculated from the share data in the reports, and a calculator that compares
   a share price you type in with the past quarters. Facts only: it never says buy or sell. P/E uses the adjusted
   earnings of the last four quarters, so it differs slightly from the P/E OTP prints.

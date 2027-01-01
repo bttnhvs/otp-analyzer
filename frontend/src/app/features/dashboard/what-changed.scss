@@ -1,0 +1,102 @@
+section {
+  margin-bottom: 2rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.hint {
+  margin: 0.25rem 0 1rem;
+  color: var(--color-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+table {
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.75rem 1.25rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.value {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: normal;
+
+  strong {
+    margin-right: 0.375rem;
+    color: var(--color-text);
+  }
+
+  a {
+    white-space: nowrap;
+  }
+}
+
+.amount {
+  margin-right: 0.5rem;
+  white-space: nowrap;
+}
+
+// The word carries the meaning; the color only helps to scan the column.
+.verdict {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+
+  &.worse {
+    color: var(--color-highlight);
+  }
+}
+
+button {
+  margin-left: 0.75rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 48rem) {
+  th,
+  td {
+    padding: 0.625rem 0.5rem;
+    font-size: 0.875rem;
+
+    &:first-child {
+      padding-left: 1rem;
+    }
+  }
+
+  .amount,
+  .verdict {
+    display: block;
+    margin-right: 0;
+    white-space: normal;
+  }
+
+  button {
+    margin: 0.25rem 0 0;
+    padding: 0.25rem 0.75rem;
+  }
+}

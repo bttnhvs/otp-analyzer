@@ -30,6 +30,14 @@ describe('Home', () => {
   let element: HTMLElement;
 
   beforeEach(() => {
+    // jsdom has no layout, so it has no ResizeObserver either; the chart keeps its default width.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     TestBed.configureTestingModule({
       imports: [Home],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -38,17 +46,38 @@ describe('Home', () => {
     fixture = TestBed.createComponent(Home);
     element = fixture.nativeElement;
     fixture.detectChanges();
+    // The question box uses the chat store, and creating that loads the conversation list.
+    httpTesting.expectOne('/api/conversations').flush([]);
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('shows the latest value with its period, change and source page', async () => {
     httpTesting.expectOne(URL).flush([roe]);
     await fixture.whenStable();
 
-    const tile = element.querySelector('.metrics li')!;
-    expect(tile.querySelector('.value')!.textContent).toBe('12.8%');
-    expect(tile.querySelector('.change')!.textContent).toContain('-8.5 pp');
-    expect(tile.querySelector('a')!.textContent).toContain('2026 Q1');
-    expect(tile.querySelector('a')!.getAttribute('href')).toBe('/documents/doc-2026?page=2');
+    const featured = element.querySelector('.featured')!;
+    expect(featured.querySelector('.value')!.textContent).toBe('12.8%');
+    expect(featured.querySelector('.details')!.textContent).toContain('-8.5 pp');
+    const source = featured.querySelector('.details a')!;
+    expect(source.textContent).toContain('2026 Q1');
+    expect(source.getAttribute('href')).toBe('/documents/doc-2026?page=2');
+    expect(featured.querySelector('svg')!.getAttribute('aria-label')).toContain('2025 Q4: 21.3%');
+  });
+
+  it('shows the metric of the selected tile in the large chart', async () => {
+    const margin = { ...roe, key: 'NIM', names: { hu: 'NIM', en: 'Net interest margin' } };
+    httpTesting.expectOne(URL).flush([margin, roe]);
+    await fixture.whenStable();
+    const title = () => element.querySelector('.featured h2')!.textContent;
+    expect(title()).toBe('Return on equity');
+
+    const button = element.querySelector<HTMLButtonElement>('li button')!;
+    button.click();
+    await fixture.whenStable();
+
+    expect(title()).toBe('Net interest margin');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('points to the documents when there are no figures yet', async () => {

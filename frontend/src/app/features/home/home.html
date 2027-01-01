@@ -1,22 +1,7 @@
-<h1>Follow OTP Bank through its own reports</h1>
-<p class="intro">
-  Ask questions in English or Hungarian and get answers with the document, period and page they come
-  from.
-</p>
+<h1 class="visually-hidden">OTP Bank's latest figures</h1>
 
-<ul class="actions">
-  <li>
-    <a routerLink="/chat"><strong>Ask a question</strong> Answers with sources</a>
-  </li>
-  <li>
-    <a routerLink="/dashboard"><strong>See the trends</strong> Key metrics by quarter</a>
-  </li>
-  <li>
-    <a routerLink="/documents"><strong>Read the reports</strong> The original PDFs</a>
-  </li>
-</ul>
+<app-ask-box />
 
-<h2>Latest figures</h2>
 @if (metrics.error()) {
   <p class="message error" role="alert">
     Could not load the metrics.
@@ -24,32 +9,57 @@
   </p>
 } @else if (metrics.isLoading()) {
   <p class="message">Loading…</p>
-} @else if (latest().length === 0) {
+} @else if (selected(); as metric) {
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="featured-header">
+      <div>
+        <h2 id="featured-title">{{ metric.name }}</h2>
+        <p class="value">{{ formatValue(metric.point.value, metric.unit) }}</p>
+        <p class="details">
+          @if (metric.change !== null) {
+            {{ formatChange(metric.change, metric.unit) }} from the previous quarter ·
+          }
+          <a
+            [routerLink]="['/documents', metric.point.documentId]"
+            [queryParams]="{ page: metric.point.sourcePage }"
+          >
+            {{ formatPeriod(metric.point) }}
+            @if (metric.point.sourcePage !== null) {
+              · page {{ metric.point.sourcePage }}
+            }
+          </a>
+        </p>
+      </div>
+      <a routerLink="/dashboard">All metrics</a>
+    </div>
+    <app-trend-chart [name]="metric.name" [unit]="metric.unit" [slots]="metric.slots" />
+  </section>
+
+  <ul aria-label="Choose the metric in the chart">
+    @for (tile of tiles(); track tile.key) {
+      <li [class.selected]="tile.key === metric.key">
+        <!-- The button covers the whole tile (home.scss), so a click anywhere selects it. -->
+        <button
+          type="button"
+          [attr.aria-pressed]="tile.key === metric.key"
+          (click)="selectedKey.set(tile.key)"
+        >
+          {{ tile.name }}
+        </button>
+        <p class="value">{{ formatValue(tile.point.value, tile.unit) }}</p>
+        <p class="details">
+          {{ formatPeriod(tile.point) }}
+          @if (tile.change !== null) {
+            · {{ formatChange(tile.change, tile.unit) }}
+          }
+        </p>
+        <app-sparkline [slots]="tile.slots" />
+      </li>
+    }
+  </ul>
+} @else {
   <p class="message">
     No figures yet. They are read from the quarterly reports you
     <a routerLink="/documents">upload</a>.
   </p>
-} @else {
-  <ul class="metrics">
-    @for (metric of latest(); track metric.key) {
-      <li>
-        <h3>{{ metric.name }}</h3>
-        <p class="value">{{ formatValue(metric.point.value, metric.unit) }}</p>
-        @if (metric.change !== null) {
-          <p class="change">
-            {{ formatChange(metric.change, metric.unit) }} from the previous quarter
-          </p>
-        }
-        <a
-          [routerLink]="['/documents', metric.point.documentId]"
-          [queryParams]="{ page: metric.point.sourcePage }"
-        >
-          {{ formatPeriod(metric.point) }}
-          @if (metric.point.sourcePage !== null) {
-            · page {{ metric.point.sourcePage }}
-          }
-        </a>
-      </li>
-    }
-  </ul>
 }

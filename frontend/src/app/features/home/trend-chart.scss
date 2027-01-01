@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid {
+  stroke: var(--color-border);
+}
+
+.y-label,
+.x-label {
+  fill: var(--color-muted);
+  font-size: 13px;
+}
+
+.y-label {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.x-label {
+  text-anchor: middle;
+}
+
+.area {
+  fill: var(--color-accent);
+  fill-opacity: 0.12;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.dot {
+  fill: var(--color-accent);
+
+  &.latest {
+    fill: var(--color-highlight);
+  }
+}

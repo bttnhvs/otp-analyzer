@@ -1,0 +1,31 @@
+<svg [attr.viewBox]="'0 0 ' + width() + ' ' + height" role="img" [attr.aria-label]="summary()">
+  @for (tick of yTicks(); track tick) {
+    <line
+      class="grid"
+      [attr.x1]="plotLeft"
+      [attr.x2]="plotRight()"
+      [attr.y1]="y(tick)"
+      [attr.y2]="y(tick)"
+    />
+    <text class="y-label" [attr.x]="plotLeft - 12" [attr.y]="y(tick)">{{ formatTick(tick) }}</text>
+  }
+  @for (label of xLabels(); track label.label) {
+    <text class="x-label" [attr.x]="label.x" [attr.y]="axisY + 24">{{ label.label }}</text>
+  }
+  <path class="area" [attr.d]="area()" />
+  <path class="line" [attr.d]="line()" />
+  @for (dot of dots(); track dot.title) {
+    <g>
+      <title>{{ dot.title }}</title>
+      <!-- Invisible and larger than the dot, so the tooltip is easy to reach. -->
+      <circle class="hit" [attr.cx]="dot.x" [attr.cy]="dot.y" r="14" />
+      <circle
+        class="dot"
+        [class.latest]="$last"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        [attr.r]="$last ? 7 : 4.5"
+      />
+    </g>
+  }
+</svg>

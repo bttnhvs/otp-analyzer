@@ -24,6 +24,7 @@
     "test:llm": "vitest run --config ./vitest.config.llm.ts",
     "import:reports": "nest build && node dist/cli/import-reports.js",
     "extract:metrics": "nest build && node dist/cli/extract-metrics.js",
+    "extract:countries": "nest build && node dist/cli/extract-countries.js",
     "seed:demo": "nest build && node dist/cli/seed-demo.js"
   },
   "dependencies": {

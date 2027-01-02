@@ -7,6 +7,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import type { Document } from '../generated/prisma/client.js';
 import { EmbeddingProvider } from '../llm/embedding-provider.js';
+import { CountryProfitService } from '../metrics/country-profit.service.js';
 import { MetricExtractionService } from '../metrics/metric-extraction.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toVectorLiteral } from '../prisma/vector.js';
@@ -50,6 +51,7 @@ export class IngestionService
     private readonly extractor: PdfTextExtractor,
     private readonly embeddings: EmbeddingProvider,
     private readonly metrics: MetricExtractionService,
+    private readonly countryProfit: CountryProfitService,
   ) {}
 
   // Jobs live only in this process, so after a restart or crash nothing will ever finish documents
@@ -145,6 +147,8 @@ export class IngestionService
   // (ARCHITECTURE.md 5.1, step 7). The document stays READY even if this fails: its text is fine.
   private async extractMetrics(document: Document): Promise<void> {
     try {
+      // First: it needs no model, so it is done at once.
+      await this.countryProfit.extract(document);
       await this.metrics.extract(document);
     } catch (error) {
       this.logger.error(

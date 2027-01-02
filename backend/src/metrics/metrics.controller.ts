@@ -10,13 +10,17 @@ import {
 } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator.js';
 import { NoDemoGuard } from '../auth/no-demo.guard.js';
+import { CountryProfitService } from './country-profit.service.js';
 import { ListMetricsQueryDto } from './dto/list-metrics-query.dto.js';
 import { UpdateMetricDto } from './dto/update-metric.dto.js';
 import { MetricsService } from './metrics.service.js';
 
 @Controller('metrics')
 export class MetricsController {
-  constructor(private readonly metrics: MetricsService) {}
+  constructor(
+    private readonly metrics: MetricsService,
+    private readonly countryProfit: CountryProfitService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: AuthUser, @Query() query: ListMetricsQueryDto) {
@@ -26,6 +30,11 @@ export class MetricsController {
   @Get('valuation')
   valuation(@CurrentUser() user: AuthUser) {
     return this.metrics.valuation(user.id);
+  }
+
+  @Get('countries')
+  countries(@CurrentUser() user: AuthUser) {
+    return this.countryProfit.list(user.id);
   }
 
   @Patch(':id')

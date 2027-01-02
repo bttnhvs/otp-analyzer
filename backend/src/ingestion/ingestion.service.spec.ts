@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Readable } from 'node:stream';
 import type { EmbeddingProvider } from '../llm/embedding-provider.js';
+import type { CountryProfitService } from '../metrics/country-profit.service.js';
 import type { MetricExtractionService } from '../metrics/metric-extraction.service.js';
 import { FakeEmbeddingProvider } from '../llm/fake-embedding-provider.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -59,6 +60,9 @@ describe('IngestionService', () => {
       extractor as unknown as PdfTextExtractor,
       embeddings,
       metrics as unknown as MetricExtractionService,
+      {
+        extract: vi.fn().mockResolvedValue(0),
+      } as unknown as CountryProfitService,
     );
   });
 

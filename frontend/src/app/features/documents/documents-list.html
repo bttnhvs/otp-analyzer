@@ -1,9 +1,11 @@
 <div class="page-header">
-  <h1>Documents</h1>
+  <h1>{{ t('Documents') }}</h1>
   @if (authStore.isDemo()) {
-    <p class="demo-note">Uploading is not available in the demo account.</p>
+    <p class="demo-note">{{ t('Uploading is not available in the demo account.') }}</p>
   } @else {
-    <button type="button" class="primary" (click)="uploadOpen.set(true)">Upload document</button>
+    <button type="button" class="primary" (click)="uploadOpen.set(true)">
+      {{ t('Upload document') }}
+    </button>
   }
 </div>
 
@@ -13,34 +15,34 @@
 
 <div class="filters">
   <label>
-    Type
+    {{ t('Type') }}
     <select [value]="store.filters().type ?? ''" (change)="onTypeChange($any($event.target).value)">
-      <option value="">All types</option>
+      <option value="">{{ t('All types') }}</option>
       @for (option of typeOptions; track option[0]) {
-        <option [value]="option[0]">{{ option[1] }}</option>
+        <option [value]="option[0]">{{ t(option[1]) }}</option>
       }
     </select>
   </label>
 
   <label>
-    Year
+    {{ t('Year') }}
     <input
       type="number"
       min="1990"
       max="2100"
-      placeholder="Any"
+      [placeholder]="t('Any')"
       [value]="store.filters().year ?? ''"
       (change)="onYearChange($any($event.target).value)"
     />
   </label>
 
   <label>
-    Quarter
+    {{ t('Quarter') }}
     <select
       [value]="store.filters().quarter ?? ''"
       (change)="onQuarterChange($any($event.target).value)"
     >
-      <option value="">Any</option>
+      <option value="">{{ t('Any') }}</option>
       @for (quarter of [1, 2, 3, 4]; track quarter) {
         <option [value]="quarter">Q{{ quarter }}</option>
       }
@@ -48,39 +50,42 @@
   </label>
 
   @if (hasFilters()) {
-    <button type="button" (click)="store.clearFilters()">Clear filters</button>
+    <button type="button" (click)="store.clearFilters()">{{ t('Clear filters') }}</button>
   }
 </div>
 
 @let documents = store.documents;
 @if (documents.error()) {
   <p class="message error" role="alert">
-    Could not load the documents.
-    <button type="button" (click)="documents.reload()">Retry</button>
+    {{ t('Could not load the documents.') }}
+    <button type="button" (click)="documents.reload()">{{ t('Retry') }}</button>
   </p>
 } @else if (documents.isLoading() && !documents.hasValue()) {
-  <p class="message">Loading…</p>
+  <p class="message">{{ t('Loading…') }}</p>
 } @else if (documents.value()?.length === 0) {
   <p class="message">
     @if (hasFilters()) {
-      No documents match the filters.
+      {{ t('No documents match the filters.') }}
     } @else {
-      No documents yet. Upload a quarterly or annual report to ask questions about it and see its
-      metrics on the dashboard.
+      {{
+        t(
+          'No documents yet. Upload a quarterly or annual report to ask questions about it and see its metrics on the dashboard.'
+        )
+      }}
     }
   </p>
 } @else {
   <!-- Focusable, so a keyboard user can scroll the table sideways on a narrow screen. -->
-  <div class="table-scroll" role="region" aria-label="Documents" tabindex="0">
+  <div class="table-scroll" role="region" [attr.aria-label]="t('Documents')" tabindex="0">
     <table>
       <thead>
         <tr>
-          <th scope="col">Title</th>
-          <th scope="col">Type</th>
-          <th scope="col">Period</th>
-          <th scope="col">Language</th>
-          <th scope="col">Status</th>
-          <th scope="col">Uploaded</th>
+          <th scope="col">{{ t('Title') }}</th>
+          <th scope="col">{{ t('Type') }}</th>
+          <th scope="col">{{ t('Period') }}</th>
+          <th scope="col">{{ t('Language') }}</th>
+          <th scope="col">{{ t('Status') }}</th>
+          <th scope="col">{{ t('Uploaded') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -89,7 +94,7 @@
             <td>
               <a [routerLink]="document.id">{{ document.title }}</a>
             </td>
-            <td>{{ typeLabels[document.type] }}</td>
+            <td>{{ t(typeLabels[document.type]) }}</td>
             <td>{{ formatPeriod(document) }}</td>
             <td>{{ document.language.toUpperCase() }}</td>
             <td>

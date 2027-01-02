@@ -1,27 +1,34 @@
-<h1 class="visually-hidden">OTP Bank's latest figures</h1>
+<h1 class="visually-hidden">{{ t("OTP Bank's latest figures") }}</h1>
 
 <app-ask-box />
 
 @if (changes(); as changes) {
   <p class="changes">
-    <a routerLink="/dashboard">What changed in {{ changes.quarter }}</a
-    >: {{ changes.better }} better and {{ changes.worse }} worse than in
-    {{ changes.previousQuarter }}
+    <a routerLink="/dashboard">{{ t('What changed in {quarter}', { quarter: changes.quarter }) }}</a
+    >:
+    {{
+      t('{better} better and {worse} worse than in {quarter}', {
+        better: changes.better,
+        worse: changes.worse,
+        quarter: changes.previousQuarter,
+      })
+    }}
   </p>
 }
 @if (rulesSummary(); as summary) {
   <p class="rules">
-    <a routerLink="/dashboard">My rules</a>: {{ summary }}, with the figures of the newest report
+    <a routerLink="/dashboard">{{ t('My rules') }}</a
+    >: {{ t('{summary}, with the figures of the newest report', { summary }) }}
   </p>
 }
 
 @if (metrics.error()) {
   <p class="message error" role="alert">
-    Could not load the metrics.
-    <button type="button" (click)="metrics.reload()">Retry</button>
+    {{ t('Could not load the metrics.') }}
+    <button type="button" (click)="metrics.reload()">{{ t('Retry') }}</button>
   </p>
 } @else if (metrics.isLoading()) {
-  <p class="message">Loading…</p>
+  <p class="message">{{ t('Loading…') }}</p>
 } @else if (selected(); as metric) {
   <section class="featured" aria-labelledby="featured-title">
     <div class="featured-header">
@@ -30,7 +37,12 @@
         <p class="value">{{ formatValue(metric.point.value, metric.unit) }}</p>
         <p class="details">
           @if (metric.change !== null) {
-            {{ formatChange(metric.change, metric.unit) }} from the previous quarter ·
+            {{
+              t('{change} from the previous quarter', {
+                change: formatChange(metric.change, metric.unit),
+              })
+            }}
+            ·
           }
           <a
             [routerLink]="['/documents', metric.point.documentId]"
@@ -38,17 +50,17 @@
           >
             {{ formatPeriod(metric.point) }}
             @if (metric.point.sourcePage !== null) {
-              · page {{ metric.point.sourcePage }}
+              · {{ t('page {page}', { page: metric.point.sourcePage }) }}
             }
           </a>
         </p>
       </div>
-      <a routerLink="/dashboard">All metrics</a>
+      <a routerLink="/dashboard">{{ t('All metrics') }}</a>
     </div>
     <app-trend-chart [name]="metric.name" [unit]="metric.unit" [slots]="metric.slots" />
   </section>
 
-  <ul aria-label="Choose the metric in the chart">
+  <ul [attr.aria-label]="t('Choose the metric in the chart')">
     @for (tile of tiles(); track tile.key) {
       <li [class.selected]="tile.key === metric.key">
         <!-- The button covers the whole tile (home.scss), so a click anywhere selects it. -->
@@ -72,7 +84,7 @@
   </ul>
 } @else {
   <p class="message">
-    No figures yet. They are read from the quarterly reports you
-    <a routerLink="/documents">upload</a>.
+    {{ t('No figures yet. They are read from the quarterly reports.') }}
+    <a routerLink="/documents">{{ t('Upload a report') }}</a>
   </p>
 }

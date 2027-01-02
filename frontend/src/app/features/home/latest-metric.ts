@@ -1,4 +1,6 @@
 import type { MetricPointDto, MetricSeriesDto, MetricUnit } from '../../core/api/metrics';
+import { formatSigned } from '../../core/i18n/format';
+import { language, t } from '../../core/i18n/language';
 
 export interface LatestMetric {
   key: string;
@@ -19,7 +21,7 @@ export function latestMetric(series: MetricSeriesDto): LatestMetric | null {
   const previous = series.points.find((p) => quarterIndex(p) === quarterIndex(point) - 1);
   return {
     key: series.key,
-    name: series.names.en,
+    name: series.names[language()],
     unit: series.unit,
     point: { ...point, value: point.value },
     change: previous && previous.value !== null ? point.value - previous.value : null,
@@ -31,12 +33,7 @@ function quarterIndex(point: MetricPointDto): number {
   return point.periodYear * 4 + (point.periodQuarter ?? 0);
 }
 
-const changeFormat = new Intl.NumberFormat('en', {
-  maximumFractionDigits: 2,
-  signDisplay: 'exceptZero',
-});
-
 // "+1.2 pp" or "-12.5 HUF bn". The difference of two percentages is in percentage points, not in percent.
 export function formatChange(change: number, unit: MetricUnit): string {
-  return `${changeFormat.format(change)} ${unit === '%' ? 'pp' : unit}`;
+  return `${formatSigned(change)} ${unit === '%' ? t('pp') : t(unit)}`;
 }

@@ -1,22 +1,24 @@
 @if (changes(); as changes) {
   <section aria-labelledby="changes-title">
-    <h2 id="changes-title">What changed in {{ changes.quarter }}</h2>
+    <h2 id="changes-title">{{ t('What changed in {quarter}', { quarter: changes.quarter }) }}</h2>
     <p class="hint">
-      Better and worse describe the bank's figures, not the share. The first quarter of a year
-      carries the yearly bank taxes, so look at the year-earlier column too. Each value is the one
-      first published for its quarter; a later report may have corrected it slightly.
+      {{
+        t(
+          "Better and worse describe the bank's figures, not the share. The first quarter of a year carries the yearly bank taxes, so look at the year-earlier column too. Each value is the one first published for its quarter; a later report may have corrected it slightly."
+        )
+      }}
     </p>
 
     @if (failed()) {
-      <p class="error" role="alert">Could not start a conversation. Try again.</p>
+      <p class="error" role="alert">{{ t('Could not start a conversation. Try again.') }}</p>
     }
 
     <table>
       <thead>
         <tr>
-          <th scope="col">Figure</th>
-          <th scope="col">Since {{ changes.previousQuarter }}</th>
-          <th scope="col">Since {{ changes.yearBefore }}</th>
+          <th scope="col">{{ t('Figure') }}</th>
+          <th scope="col">{{ t('Since {quarter}', { quarter: changes.previousQuarter }) }}</th>
+          <th scope="col">{{ t('Since {quarter}', { quarter: changes.yearBefore }) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -32,11 +34,17 @@
                     [routerLink]="['/documents', row.point.documentId]"
                     [queryParams]="{ page: row.point.sourcePage }"
                   >
-                    {{ row.point.sourcePage === null ? 'report' : 'page ' + row.point.sourcePage }}
-                    <span class="visually-hidden">of the report with {{ row.name }}</span>
+                    {{
+                      row.point.sourcePage === null
+                        ? t('report')
+                        : t('page {page}', { page: row.point.sourcePage })
+                    }}
+                    <span class="visually-hidden">{{
+                      t('of the report with {name}', { name: row.name })
+                    }}</span>
                   </a>
                 } @else {
-                  not found
+                  {{ t('not found') }}
                 }
               </span>
             </th>
@@ -49,7 +57,7 @@
                   &ngsp;
                   @if (change.verdict !== null) {
                     <span class="verdict" [class.worse]="change.verdict === 'worse'">{{
-                      change.verdict
+                      t(change.verdict)
                     }}</span>
                   }
                 }
@@ -57,10 +65,10 @@
                   <button
                     type="button"
                     [disabled]="starting()"
-                    [attr.aria-label]="'Ask the chat why ' + row.name + ' changed'"
+                    [attr.aria-label]="t('Ask the chat why {name} changed', { name: row.name })"
                     (click)="askWhy(row)"
                   >
-                    Why?
+                    {{ t('Why?') }}
                   </button>
                 }
               </td>

@@ -19,6 +19,7 @@ import { EMBEDS_PDF } from '../../shared/pdf-renderer';
 import { DOCUMENT_TYPE_LABELS, formatPeriod } from './document-labels';
 import { DocumentsStore } from './documents-store';
 import { StatusBadge } from './status-badge';
+import { t, translateServerText } from '../../core/i18n/language';
 
 // Shows one document's PDF: in the browser's built-in viewer, or page by page on a phone. Route: /documents/:id?page=N
 @Component({
@@ -29,6 +30,8 @@ import { StatusBadge } from './status-badge';
   styleUrl: './document-viewer.scss',
 })
 export class DocumentViewer {
+  protected readonly t = t;
+
   private readonly api = inject(DocumentsApi);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly router = inject(Router);
@@ -87,8 +90,8 @@ export class DocumentViewer {
   }
 
   protected deleteDocument(): void {
-    const title = this.document.value()?.title ?? 'this document';
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) {
+    const title = this.document.value()?.title ?? t('this document');
+    if (!confirm(t('Delete "{title}"? This cannot be undone.', { title }))) {
       return;
     }
     this.deleting.set(true);
@@ -108,8 +111,8 @@ export class DocumentViewer {
           const message: unknown = err.error?.message;
           this.deleteError.set(
             err.status === 403 && typeof message === 'string'
-              ? message
-              : 'Could not delete the document. Try again.',
+              ? translateServerText(message)
+              : t('Could not delete the document. Try again.'),
           );
         },
       });

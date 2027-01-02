@@ -1,19 +1,22 @@
 @if (hasRatios()) {
   <section aria-labelledby="valuation-title">
-    <h2 id="valuation-title">Valuation</h2>
+    <h2 id="valuation-title">{{ t('Valuation') }}</h2>
     <p class="hint">
-      How the share price compares with the bank's equity and earnings, at the end of each quarter.
-      Calculated from the figures in the reports.
+      {{
+        t(
+          "How the share price compares with the bank's equity and earnings, at the end of each quarter. Calculated from the figures in the reports."
+        )
+      }}
     </p>
 
     <div class="calculator">
-      <label for="share-price">Share price today (HUF)</label>
+      <label for="share-price">{{ t('Share price today (HUF)') }}</label>
       <input
         id="share-price"
         type="number"
         min="1"
         step="any"
-        placeholder="e.g. 35000"
+        [placeholder]="t('e.g. 35000')"
         [formControl]="priceControl"
         aria-describedby="share-price-help"
         [attr.aria-invalid]="invalidPrice()"
@@ -21,8 +24,8 @@
       <p id="share-price-help" [class.error]="invalidPrice()">
         {{
           invalidPrice()
-            ? 'Enter a price above 0.'
-            : 'Type in the current price to compare it with the past quarters.'
+            ? t('Enter a price above 0.')
+            : t('Type in the current price to compare it with the past quarters.')
         }}
       </p>
     </div>
@@ -38,11 +41,17 @@
           <!-- Announced when the typed price changes the result. -->
           <p class="result" aria-live="polite">
             @if (ratio.atYourPrice !== null && ratio.divisor !== null) {
-              At your price: <strong>{{ ratio.atYourPrice }}</strong
+              {{ t('At your price') }}: <strong>{{ formatNumber(ratio.atYourPrice) }}</strong
               >.
             }
             @if (ratio.range; as range) {
-              Past {{ ratio.quarters }} quarters: {{ range.min }} to {{ range.max }}.
+              {{
+                t('Past {count} quarters: {min} to {max}.', {
+                  count: ratio.quarters,
+                  min: formatNumber(range.min),
+                  max: formatNumber(range.max),
+                })
+              }}
             }
           </p>
           @if (ratio.divisor !== null) {
@@ -55,16 +64,16 @@
     </div>
 
     <details>
-      <summary>Figures and sources</summary>
+      <summary>{{ t('Figures and sources') }}</summary>
       <!-- Focusable, so a keyboard user can scroll it sideways on a small screen. -->
-      <div class="table" tabindex="0" role="region" aria-label="Figures and sources">
+      <div class="table" tabindex="0" role="region" [attr.aria-label]="t('Figures and sources')">
         <table>
           <thead>
             <tr>
-              <th scope="col">Quarter</th>
-              <th scope="col">Closing price</th>
-              <th scope="col">Book value per share</th>
-              <th scope="col">EPS, last four quarters</th>
+              <th scope="col">{{ t('Quarter') }}</th>
+              <th scope="col">{{ t('Closing price') }}</th>
+              <th scope="col">{{ t('Book value per share') }}</th>
+              <th scope="col">{{ t('EPS, last four quarters') }}</th>
               <th scope="col">P/B</th>
               <th scope="col">P/E</th>
             </tr>
@@ -91,17 +100,21 @@
                     point.epsLastFourQuarters === null ? '–' : formatHuf(point.epsLastFourQuarters)
                   }}
                 </td>
-                <td>{{ point.priceToBook ?? '–' }}</td>
-                <td>{{ point.priceToEarnings ?? '–' }}</td>
+                <td>{{ point.priceToBook === null ? '–' : formatNumber(point.priceToBook) }}</td>
+                <td>
+                  {{ point.priceToEarnings === null ? '–' : formatNumber(point.priceToEarnings) }}
+                </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
       <p class="basis">
-        Prices and book values link to the report page they come from. P/E uses the adjusted
-        earnings of the last four quarters, so it can differ from the P/E printed in the reports. A
-        dash means a figure is missing.
+        {{
+          t(
+            'Prices and book values link to the report page they come from. P/E uses the adjusted earnings of the last four quarters, so it can differ from the P/E printed in the reports. A dash means a figure is missing.'
+          )
+        }}
       </p>
     </details>
   </section>

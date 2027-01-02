@@ -84,7 +84,7 @@ describe('ConversationThread', () => {
     await open({ ...conversation, title: 'New conversation', messages: [] });
 
     element.querySelector<HTMLButtonElement>('.examples button')!.click();
-    expect(send).toHaveBeenCalledWith('conv-1', EXAMPLE_QUESTIONS[0]);
+    expect(send).toHaveBeenCalledWith('conv-1', EXAMPLE_QUESTIONS.en[0]);
 
     stream.next({ type: 'token', text: 'It rose.' });
     stream.next({ type: 'done', messageId: 'msg-2' });
@@ -92,11 +92,11 @@ describe('ConversationThread', () => {
     fixture.detectChanges();
     httpTesting
       .expectOne('/api/conversations/conv-1')
-      .flush({ ...conversation, title: EXAMPLE_QUESTIONS[0] });
+      .flush({ ...conversation, title: EXAMPLE_QUESTIONS.en[0] });
     flushListRequest();
     await fixture.whenStable();
 
-    expect(element.querySelector('h1')!.textContent).toContain(EXAMPLE_QUESTIONS[0]);
+    expect(element.querySelector('h1')!.textContent).toContain(EXAMPLE_QUESTIONS.en[0]);
     expect(element.querySelector('.examples')).toBeNull();
   });
 
@@ -159,7 +159,7 @@ describe('ConversationThread', () => {
     await open({ ...conversation, messages: [] });
 
     expect(element.textContent).toContain('Ask something about your documents');
-    expect(element.querySelectorAll('.examples button')).toHaveLength(EXAMPLE_QUESTIONS.length);
+    expect(element.querySelectorAll('.examples button')).toHaveLength(EXAMPLE_QUESTIONS.en.length);
   });
 
   it('says so when the conversation does not exist', async () => {

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import type { MetricSeriesDto } from '../../core/api/metrics';
+import { setLanguage } from '../../core/i18n/language';
 import { ChatStore } from '../chat/chat-store';
 import { WhatChanged } from './what-changed';
 
@@ -108,5 +109,27 @@ describe('WhatChanged', () => {
     await render([]);
 
     expect(element.querySelector('section')).toBeNull();
+  });
+
+  it('is in Hungarian too, with the question', async () => {
+    setLanguage('hu');
+    try {
+      await render([series('NIM', 'higher', 22.2, 24.7)]);
+      expect(cells(1)).toEqual([
+        'NIM 24,7% 2. oldal a jelentésben: NIM',
+        '+2,5 %‑pont jobb Miért?',
+        '–',
+      ]);
+
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      element.querySelector('button')!.click();
+      httpTesting.expectOne(CREATE).flush({ id: 'conv-1', title: 'New', createdAt: '' });
+
+      expect(TestBed.inject(ChatStore).takeQuestion('conv-1')).toBe(
+        "Mi magyarázza a csoport következő mutatójának változását az előző negyedévhez képest: NIM, 22,2% → 24,7%? (In 3Q 2026, what explains the q-o-q change in the group's NIM?)",
+      );
+    } finally {
+      setLanguage('en');
+    }
   });
 });

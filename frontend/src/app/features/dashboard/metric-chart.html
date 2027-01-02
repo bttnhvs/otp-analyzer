@@ -1,19 +1,21 @@
 <figure #figure>
   <figcaption>
-    <h2>{{ series().names.en }}</h2>
+    <h2>{{ name() }}</h2>
     @if (latest(); as value) {
       <p class="latest">
         <strong>{{ value.text }}</strong>
         {{ value.periodLabel }}
       </p>
     } @else {
-      <span class="unit">{{ series().unit }}</span>
+      <span class="unit">{{ t(series().unit) }}</span>
     }
   </figcaption>
 
   @if (series().points.length > 0) {
     @if (!hasValues()) {
-      <p class="empty">No value found in the reports yet. Select a mark to fill it in.</p>
+      <p class="empty">
+        {{ t('No value found in the reports yet. Select a mark to fill it in.') }}
+      </p>
     }
     <!-- "group", not "img": an image would hide the selectable marks from screen readers. -->
     <svg
@@ -72,6 +74,6 @@
       />
     }
   } @else {
-    <p class="empty">No reports for this metric yet.</p>
+    <p class="empty">{{ t('No reports for this metric yet.') }}</p>
   }
 </figure>

@@ -11,6 +11,7 @@ import { formatChange, latestMetric } from './latest-metric';
 import { quarterSlots } from './quarter-slots';
 import { Sparkline } from './sparkline';
 import { TrendChart } from './trend-chart';
+import { t } from '../../core/i18n/language';
 
 // The first page after login: a question box, one metric in a large chart and a tile for each metric.
 @Component({
@@ -21,6 +22,8 @@ import { TrendChart } from './trend-chart';
   styleUrl: './home.scss',
 })
 export class Home {
+  protected readonly t = t;
+
   private readonly metricsApi = inject(MetricsApi);
   private readonly rulesApi = inject(RulesApi);
 
@@ -32,7 +35,10 @@ export class Home {
     const rules = this.rules.hasValue() ? this.rules.value() : [];
     return rules.length === 0
       ? null
-      : `${rules.filter((rule) => rule.met).length} of ${rules.length} met`;
+      : t('{met} of {count} met', {
+          met: rules.filter((rule) => rule.met).length,
+          count: rules.length,
+        });
   });
 
   // The metrics that have a value, each with its newest figure and its whole history.

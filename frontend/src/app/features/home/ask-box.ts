@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChatStore } from '../chat/chat-store';
 import { MAX_QUESTION_LENGTH } from '../chat/question-limit';
+import { t } from '../../core/i18n/language';
 
 // Starts a conversation with a question typed on the home page. The chat page shows the answer.
 @Component({
@@ -11,21 +12,21 @@ import { MAX_QUESTION_LENGTH } from '../chat/question-limit';
   imports: [ReactiveFormsModule],
   template: `
     <form [formGroup]="form" (ngSubmit)="ask()">
-      <label class="visually-hidden" for="home-question">Your question</label>
+      <label class="visually-hidden" for="home-question">{{ t('Your question') }}</label>
       <input
         id="home-question"
         type="text"
         autocomplete="off"
-        placeholder="Ask about the reports, in English or Hungarian"
+        [placeholder]="t('Ask about the reports, in English or Hungarian')"
         formControlName="question"
         [attr.maxlength]="maxLength"
       />
       <button type="submit" class="primary" [disabled]="starting() || form.invalid">
-        {{ starting() ? 'Starting…' : 'Ask' }}
+        {{ starting() ? t('Starting…') : t('Ask') }}
       </button>
     </form>
     @if (failed()) {
-      <p role="alert">Could not start a conversation. Try again.</p>
+      <p role="alert">{{ t('Could not start a conversation. Try again.') }}</p>
     }
   `,
   styles: `
@@ -58,6 +59,8 @@ import { MAX_QUESTION_LENGTH } from '../chat/question-limit';
   `,
 })
 export class AskBox {
+  protected readonly t = t;
+
   private readonly chatStore = inject(ChatStore);
   private readonly destroyRef = inject(DestroyRef);
 

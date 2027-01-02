@@ -20,9 +20,11 @@ import { RulesApi, type RuleCondition, type RuleDto } from '../../core/api/rules
 import { AuthStore } from '../../core/auth/auth-store';
 import { formatPeriod } from '../documents/document-labels';
 import { formatValue } from './chart-geometry';
+import { t, language, translateServerText } from '../../core/i18n/language';
+import { type Text } from '../../core/i18n/hu';
 
 // The ratios a rule can watch besides the metrics (backend/src/rules/rule-subjects.ts).
-const RATIOS: { key: string; name: string; unit: MetricUnit | null }[] = [
+const RATIOS: { key: string; name: Text; unit: MetricUnit | null }[] = [
   { key: 'PRICE_TO_BOOK', name: 'Price / book (P/B)', unit: null },
   { key: 'PRICE_TO_EARNINGS', name: 'Price / earnings (P/E)', unit: null },
 ];
@@ -43,6 +45,8 @@ const AT_MOST_TWO_DECIMALS = /^-?\d+(\.\d{1,2})?$/;
   styleUrl: './rules.scss',
 })
 export class Rules {
+  protected readonly t = t;
+
   private readonly api = inject(RulesApi);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly authStore = inject(AuthStore);
@@ -67,8 +71,8 @@ export class Rules {
   protected readonly metCount = computed(() => this.list()?.filter((rule) => rule.met).length ?? 0);
 
   protected readonly subjects = computed(() => [
-    ...RATIOS,
-    ...this.metrics().map(({ key, names, unit }) => ({ key, name: names.en, unit })),
+    ...RATIOS.map((ratio) => ({ ...ratio, name: t(ratio.name) })),
+    ...this.metrics().map(({ key, names, unit }) => ({ key, name: names[language()], unit })),
   ]);
 
   protected readonly form = new FormGroup({
@@ -95,8 +99,13 @@ export class Rules {
 
   // "Price / book (P/B) below 1.5"
   protected describe(rule: RuleDto): string {
-    const condition = rule.condition === 'BELOW' ? 'below' : 'above';
-    return `${rule.names.en} ${condition} ${formatValue(rule.threshold, rule.unit)}`;
+    const params = {
+      name: rule.names[language()],
+      value: formatValue(rule.threshold, rule.unit),
+    };
+    return rule.condition === 'BELOW'
+      ? t('{name} below {value}', params)
+      : t('{name} above {value}', params);
   }
 
   protected add(): void {
@@ -118,7 +127,7 @@ export class Rules {
         },
         error: (err: HttpErrorResponse) => {
           this.saving.set(false);
-          this.error.set(errorMessage(err, 'Could not save the rule. Please try again.'));
+          this.error.set(errorMessage(err, t('Could not save the rule. Please try again.')));
         },
       });
   }
@@ -135,7 +144,7 @@ export class Rules {
           this.rules.reload();
         },
         error: (err: HttpErrorResponse) =>
-          this.error.set(errorMessage(err, 'Could not delete the rule. Please try again.')),
+          this.error.set(errorMessage(err, t('Could not delete the rule. Please try again.'))),
       });
   }
 }
@@ -144,10 +153,10 @@ export class Rules {
 function errorMessage(err: HttpErrorResponse, fallback: string): string {
   const message: unknown = err.error?.message;
   if (err.status === 400 && Array.isArray(message)) {
-    return message.join('. ');
+    return message.map(translateServerText).join('. ');
   }
   if ((err.status === 403 || err.status === 409) && typeof message === 'string') {
-    return message;
+    return translateServerText(message);
   }
   return fallback;
 }

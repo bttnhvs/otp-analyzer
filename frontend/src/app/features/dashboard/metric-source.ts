@@ -21,6 +21,7 @@ import { RouterLink } from '@angular/router';
 import { MetricsApi, type MetricPointDto, type MetricUnit } from '../../core/api/metrics';
 import { AuthStore } from '../../core/auth/auth-store';
 import { formatValue } from './chart-geometry';
+import { t, translateServerText } from '../../core/i18n/language';
 
 // The source of one chart point (SPEC.md 5.4): document, page, the original text, and a form to correct the value.
 @Component({
@@ -31,6 +32,8 @@ import { formatValue } from './chart-geometry';
   styleUrl: './metric-source.scss',
 })
 export class MetricSource {
+  protected readonly t = t;
+
   private readonly api = inject(MetricsApi);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly authStore = inject(AuthStore);
@@ -116,14 +119,14 @@ function errorMessage(err: HttpErrorResponse): string {
   // A 400 carries the validation message, e.g. too many decimals.
   const message: unknown = err.error?.message;
   if (err.status === 400 && Array.isArray(message)) {
-    return message.join('. ');
+    return message.map(translateServerText).join('. ');
   }
   // 403: the demo account; its message is written for the user.
   if (err.status === 403 && typeof message === 'string') {
-    return message;
+    return translateServerText(message);
   }
   if (err.status === 404) {
-    return 'This value no longer exists. Reload the page.';
+    return t('This value no longer exists. Reload the page.');
   }
-  return 'Could not save the value. Please try again.';
+  return t('Could not save the value. Please try again.');
 }

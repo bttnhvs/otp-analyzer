@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { PdfRenderer } from './pdf-renderer';
+import { t } from '../core/i18n/language';
 
 // One page of a PDF, drawn by the app, with buttons to turn the page and zoom.
 // Used where the browser cannot show a PDF inside a page (see EMBEDS_PDF).
@@ -22,6 +23,8 @@ import { PdfRenderer } from './pdf-renderer';
   styleUrl: './pdf-page.scss',
 })
 export class PdfPage {
+  protected readonly t = t;
+
   private readonly renderer = inject(PdfRenderer);
 
   readonly url = input.required<string>(); // from objectUrl()

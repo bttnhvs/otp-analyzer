@@ -25,6 +25,7 @@ needed. The free server sleeps when idle, so the first request can take about a 
 - **What changed.** The newest quarter compared with the quarter before and a year earlier, figure by figure, with the
   source page. *Why?* asks the chat about one change.
 - **Profit by country.** Which countries made the group's profit, each country's share, change and history.
+- **Hungarian and English.** The whole interface, with a switch in the header.
 - **Valuation.** P/B and P/E by quarter, calculated from the share data in the reports, and a calculator that compares
   a share price you type in with the past quarters. Facts only: it never says buy or sell. P/E uses the adjusted
   earnings of the last four quarters, so it differs slightly from the P/E OTP prints.

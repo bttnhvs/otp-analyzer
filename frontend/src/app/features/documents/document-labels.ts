@@ -1,6 +1,7 @@
 import type { DocumentDto, DocumentStatus, DocumentType } from '../../core/api/documents';
+import { type Text } from '../../core/i18n/hu';
 
-export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
+export const DOCUMENT_TYPE_LABELS: Record<DocumentType, Text> = {
   QUARTERLY_REPORT: 'Quarterly report',
   ANNUAL_REPORT: 'Annual report',
   INVESTOR_PRESENTATION: 'Investor presentation',
@@ -8,7 +9,7 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   OTHER: 'Other',
 };
 
-export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, string> = {
+export const DOCUMENT_STATUS_LABELS: Record<DocumentStatus, Text> = {
   UPLOADED: 'Uploaded',
   PROCESSING: 'Processing',
   READY: 'Ready',

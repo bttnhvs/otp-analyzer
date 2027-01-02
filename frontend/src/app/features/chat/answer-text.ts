@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { CitationDto } from '../../core/api/conversations';
+import { t } from '../../core/i18n/language';
 
 // `number` is what the reader sees: the sources of an answer are numbered from 1, in the order of the list
 // under it. The marker in the text is the position in the prompt, so an only source could be "[21]".
@@ -46,7 +47,7 @@ export function splitAnswer(answer: string, citations: CitationDto[]): Segment[]
       @if ('citation' in segment) {
         <button
           type="button"
-          [attr.aria-label]="'Open source ' + segment.number"
+          [attr.aria-label]="t('Open source {number}', { number: segment.number })"
           [textContent]="'[' + segment.number + ']'"
           (click)="opened.emit(segment.citation)"
         ></button>
@@ -70,6 +71,8 @@ export function splitAnswer(answer: string, citations: CitationDto[]): Segment[]
   `,
 })
 export class AnswerText {
+  protected readonly t = t;
+
   readonly text = input.required<string>();
   readonly citations = input.required<CitationDto[]>();
   readonly opened = output<CitationDto>();

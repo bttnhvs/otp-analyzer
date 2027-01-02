@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { filter, map } from 'rxjs';
 import { AuthStore } from '../core/auth/auth-store';
+import { t } from '../core/i18n/language';
 
 // Messages about the app itself: no internet connection, or a new version is ready.
 // The service worker opens the app from the device, so it also opens without a connection,
@@ -17,11 +18,11 @@ import { AuthStore } from '../core/auth/auth-store';
   },
   template: `
     @if (!online()) {
-      <p>No internet connection. The figures, documents and chat need one.</p>
+      <p>{{ t('No internet connection. The figures, documents and chat need one.') }}</p>
     } @else if (updateReady()) {
       <p>
-        A new version of the app is ready.
-        <button type="button" (click)="reload()">Reload</button>
+        {{ t('A new version of the app is ready.') }}
+        <button type="button" (click)="reload()">{{ t('Reload') }}</button>
       </p>
     }
   `,
@@ -45,6 +46,8 @@ import { AuthStore } from '../core/auth/auth-store';
   `,
 })
 export class AppStatus {
+  protected readonly t = t;
+
   private readonly authStore = inject(AuthStore);
 
   // Knows only whether the device has a network; a sleeping server is not "offline".

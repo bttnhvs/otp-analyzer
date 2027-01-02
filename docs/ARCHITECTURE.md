@@ -559,6 +559,11 @@ or sent to the server. The page names the quarter each figure is from, because i
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
 
+Languages (`core/i18n/`): `t('English text')` looks the text up in one Hungarian dictionary (`hu.ts`). The English text
+is the key and its type, so a missing translation is a compile error. The language is a signal, so switching needs no
+reload; Angular's own i18n would build a separate app per language, and a translation library would add a dependency
+for two languages. The backend answers in English; `translateServerText` translates its known messages.
+
 Profit by country (`features/dashboard/country-profit.ts`): a table with bars; selecting a country opens its history
 in a `ratio-chart.ts` under the row.
 

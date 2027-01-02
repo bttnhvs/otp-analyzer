@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { DocumentStatus } from '../../core/api/documents';
 import { DOCUMENT_STATUS_LABELS } from './document-labels';
+import { t, translateServerText } from '../../core/i18n/language';
 
 @Component({
   selector: 'app-status-badge',
@@ -8,7 +9,7 @@ import { DOCUMENT_STATUS_LABELS } from './document-labels';
   template: `{{ label() }}`,
   host: {
     '[class]': "'badge badge--' + status().toLowerCase()",
-    '[attr.title]': 'reason()',
+    '[attr.title]': 'title()',
   },
   styles: `
     :host {
@@ -42,5 +43,9 @@ export class StatusBadge {
   // Why processing failed; shown as a tooltip.
   readonly reason = input<string | null>(null);
 
-  protected readonly label = computed(() => DOCUMENT_STATUS_LABELS[this.status()]);
+  protected readonly title = computed(() => {
+    const reason = this.reason();
+    return reason === null ? null : translateServerText(reason);
+  });
+  protected readonly label = computed(() => t(DOCUMENT_STATUS_LABELS[this.status()]));
 }

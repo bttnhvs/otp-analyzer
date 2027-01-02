@@ -15,6 +15,8 @@ import { MetricChart } from './metric-chart';
 import { Rules } from './rules';
 import { Valuation } from './valuation';
 import { WhatChanged } from './what-changed';
+import { t } from '../../core/i18n/language';
+import { type Text } from '../../core/i18n/hu';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -24,10 +26,12 @@ import { WhatChanged } from './what-changed';
   styleUrl: './dashboard-page.scss',
 })
 export class DashboardPage {
+  protected readonly t = t;
+
   private readonly api = inject(MetricsApi);
 
   protected readonly granularity = signal<Granularity>('quarter');
-  protected readonly granularityOptions: { value: Granularity; label: string }[] = [
+  protected readonly granularityOptions: { value: Granularity; label: Text }[] = [
     { value: 'quarter', label: 'Quarterly' },
     { value: 'year', label: 'Annual' },
   ];

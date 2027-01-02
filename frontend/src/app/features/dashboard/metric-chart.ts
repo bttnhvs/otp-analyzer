@@ -21,13 +21,13 @@ import {
   type Period,
 } from './chart-geometry';
 import { MetricSource } from './metric-source';
+import { formatNumber } from '../../core/i18n/format';
+import { t, language } from '../../core/i18n/language';
 
 // The drawing is in real pixels: as wide as the card, with a fixed height.
 const HEIGHT = 220;
 // right: half of the last period label has to fit next to the plot.
 const MARGIN = { top: 12, right: 28, bottom: 28, left: 54 };
-
-const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 // A line chart of one metric over the shared time axis of the dashboard.
 @Component({
@@ -38,6 +38,9 @@ const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
   styleUrl: './metric-chart.scss',
 })
 export class MetricChart {
+  protected readonly t = t;
+  protected readonly name = computed(() => this.series().names[language()]);
+
   readonly series = input.required<MetricSeriesDto>();
   // Every period of the dashboard, the same for all charts, so the charts line up.
   readonly periods = input.required<Period[]>();
@@ -100,9 +103,12 @@ export class MetricChart {
               missing: point.value === null,
               title:
                 point.value === null
-                  ? `${period.label}: not found in ${point.documentTitle}`
+                  ? t('{period}: not found in {title}', {
+                      period: period.label,
+                      title: point.documentTitle,
+                    })
                   : `${period.label}: ${formatValue(point.value, this.series().unit)}${
-                      point.manuallyEdited ? ' (manually edited)' : ''
+                      point.manuallyEdited ? ` (${t('manually edited')})` : ''
                     }`,
             },
           ],
@@ -158,12 +164,16 @@ export class MetricChart {
     const found = this.dots().filter((dot) => !dot.missing);
     const last = found.at(-1);
     return last === undefined
-      ? `${this.series().names.en}: no values`
-      : `${this.series().names.en}: ${found.length} values, latest ${last.title}`;
+      ? t('{name}: no values', { name: this.name() })
+      : t('{name}: {count} values, latest {latest}', {
+          name: this.name(),
+          count: found.length,
+          latest: last.title,
+        });
   });
 
   protected formatTick(tick: number): string {
-    return tickFormat.format(tick);
+    return formatNumber(tick);
   }
 
   // Vertical position of a value: the lowest tick at the axis, the highest at the top.

@@ -1,9 +1,9 @@
 <!-- (close) fires for every way of closing: the Cancel button, Escape, or close() after success. -->
 <dialog #dialog aria-labelledby="upload-title" (close)="closed.emit()">
   <form [formGroup]="form" (ngSubmit)="submit()">
-    <h2 id="upload-title">Upload document</h2>
+    <h2 id="upload-title">{{ t('Upload document') }}</h2>
 
-    <label for="upload-file">PDF file (max {{ maxFileMb }} MB)</label>
+    <label for="upload-file">{{ t('PDF file (max {size} MB)', { size: maxFileMb }) }}</label>
     <input
       id="upload-file"
       type="file"
@@ -17,16 +17,16 @@
     @if (file.touched && file.errors) {
       <p class="field-error" id="upload-file-error">
         @if (file.errors['required']) {
-          Choose a file.
+          {{ t('Choose a file.') }}
         } @else if (file.errors['notPdf']) {
-          Only PDF files are accepted.
+          {{ t('Only PDF files are accepted.') }}
         } @else if (file.errors['tooLarge']) {
-          The file is larger than {{ maxFileMb }} MB.
+          {{ t('The file is larger than {size} MB.', { size: maxFileMb }) }}
         }
       </p>
     }
 
-    <label for="upload-title-input">Title</label>
+    <label for="upload-title-input">{{ t('Title') }}</label>
     <input
       id="upload-title-input"
       type="text"
@@ -35,19 +35,21 @@
       [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
     />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="field-error" id="upload-title-error">Enter a title (max 200 characters).</p>
+      <p class="field-error" id="upload-title-error">
+        {{ t('Enter a title (max 200 characters).') }}
+      </p>
     }
 
-    <label for="upload-type">Type</label>
+    <label for="upload-type">{{ t('Type') }}</label>
     <select id="upload-type" formControlName="type">
       @for (option of typeOptions; track option[0]) {
-        <option [ngValue]="option[0]">{{ option[1] }}</option>
+        <option [ngValue]="option[0]">{{ t(option[1]) }}</option>
       }
     </select>
 
     <div class="row">
       <div class="field">
-        <label for="upload-year">Year</label>
+        <label for="upload-year">{{ t('Year') }}</label>
         <input
           id="upload-year"
           type="number"
@@ -57,35 +59,39 @@
         />
       </div>
       <div class="field">
-        <label for="upload-quarter">Quarter</label>
+        <label for="upload-quarter">{{ t('Quarter') }}</label>
         <select
           id="upload-quarter"
           formControlName="periodQuarter"
           aria-describedby="upload-quarter-error"
         >
-          <option [ngValue]="null">None (whole year)</option>
+          <option [ngValue]="null">{{ t('None (whole year)') }}</option>
           @for (quarter of [1, 2, 3, 4]; track quarter) {
             <option [ngValue]="quarter">Q{{ quarter }}</option>
           }
         </select>
       </div>
       <div class="field">
-        <label for="upload-language">Language</label>
+        <label for="upload-language">{{ t('Language') }}</label>
         <select id="upload-language" formControlName="language">
-          <option ngValue="en">English</option>
-          <option ngValue="hu">Hungarian</option>
+          <option ngValue="en">{{ t('English') }}</option>
+          <option ngValue="hu">{{ t('Hungarian') }}</option>
         </select>
       </div>
     </div>
     @if (form.controls.periodYear.touched && form.controls.periodYear.invalid) {
-      <p class="field-error" id="upload-year-error">Enter a year between 1990 and 2100.</p>
+      <p class="field-error" id="upload-year-error">
+        {{ t('Enter a year between 1990 and 2100.') }}
+      </p>
     }
     @if (form.touched && form.errors?.['quarterRequired']) {
-      <p class="field-error" id="upload-quarter-error">A quarterly report needs its quarter.</p>
+      <p class="field-error" id="upload-quarter-error">
+        {{ t('A quarterly report needs its quarter.') }}
+      </p>
     }
 
     @if (uploading()) {
-      <progress max="100" [value]="progress()" aria-label="Upload progress"></progress>
+      <progress max="100" [value]="progress()" [attr.aria-label]="t('Upload progress')"></progress>
       <p class="progress-text">{{ progress() }}%</p>
     }
     @if (error()) {
@@ -93,9 +99,9 @@
     }
 
     <div class="actions">
-      <button type="button" (click)="close()">Cancel</button>
+      <button type="button" (click)="close()">{{ t('Cancel') }}</button>
       <button type="submit" class="primary" [disabled]="uploading()">
-        {{ uploading() ? 'Uploading…' : 'Upload' }}
+        {{ uploading() ? t('Uploading…') : t('Upload') }}
       </button>
     </div>
   </form>

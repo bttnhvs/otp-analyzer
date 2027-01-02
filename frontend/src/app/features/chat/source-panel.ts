@@ -18,6 +18,7 @@ import { objectUrl, pdfPageUrl } from '../../shared/object-url';
 import { PdfPage } from '../../shared/pdf-page';
 import { EMBEDS_PDF } from '../../shared/pdf-renderer';
 import { formatPeriod } from '../documents/document-labels';
+import { t } from '../../core/i18n/language';
 
 // In percent. An A4 page about fills the panel. Fitting to the width (view=FitH) does not work:
 // the viewer measures the widest page, and the reports have landscape pages.
@@ -33,6 +34,8 @@ const ZOOM = 52;
   styleUrl: './source-panel.scss',
 })
 export class SourcePanel {
+  protected readonly t = t;
+
   private readonly documentsApi = inject(DocumentsApi);
   private readonly sanitizer = inject(DomSanitizer);
   protected readonly embedsPdf = inject(EMBEDS_PDF);

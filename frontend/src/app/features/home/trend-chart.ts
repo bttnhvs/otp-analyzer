@@ -16,11 +16,11 @@ import {
   periodsWithLabel,
 } from '../dashboard/chart-geometry';
 import type { QuarterSlot } from './quarter-slots';
+import { formatNumber } from '../../core/i18n/format';
+import { t } from '../../core/i18n/language';
 
 const HEIGHT = 300;
 const MARGIN = { top: 12, right: 32, bottom: 32, left: 58 };
-
-const tickFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 
 // The large chart of the home page. Display only: selecting and correcting a point is on the
 // Metrics page.
@@ -81,13 +81,13 @@ export class TrendChart {
   // What a screen reader announces instead of the drawing.
   protected readonly summary = computed(
     () =>
-      `${this.name()} by quarter. ${this.dots()
+      `${t('{name} by quarter', { name: this.name() })}. ${this.dots()
         .map((dot) => dot.title)
         .join(', ')}`,
   );
 
   protected formatTick(tick: number): string {
-    return tickFormat.format(tick);
+    return formatNumber(tick);
   }
 
   // Vertical position of a value: the lowest tick at the axis, the highest at the top.

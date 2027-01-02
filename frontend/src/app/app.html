@@ -1,7 +1,7 @@
 <header class="header">
   <a class="brand" routerLink="/">OTP Analyzer</a>
   @if (authStore.isLoggedIn()) {
-    <nav aria-label="Main">
+    <nav [attr.aria-label]="t('Main menu')">
       @for (item of navItems; track item.path) {
         <a
           [routerLink]="item.path"
@@ -10,7 +10,7 @@
           [routerLinkActiveOptions]="{ exact: item.path === '/' }"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
-          {{ item.label }}
+          {{ t(item.label) }}
         </a>
       }
     </nav>
@@ -18,11 +18,23 @@
   <div class="account">
     @if (authStore.isLoggedIn()) {
       <span>{{ authStore.user()?.email }}</span>
-      <button type="button" (click)="logout()">Log out</button>
+      <button type="button" (click)="logout()">{{ t('Log out') }}</button>
     } @else {
-      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Log in</a>
-      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+        t('Log in')
+      }}</a>
+      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+        t('Register')
+      }}</a>
     }
+    <button
+      type="button"
+      class="language"
+      [attr.lang]="language() === 'hu' ? 'en' : 'hu'"
+      (click)="switchLanguage()"
+    >
+      {{ language() === 'hu' ? 'English' : 'Magyar' }}
+    </button>
   </div>
 </header>
 

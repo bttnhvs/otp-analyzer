@@ -20,6 +20,8 @@ import {
 } from '@angular/forms';
 import { DocumentsApi, type DocumentDto, type DocumentType } from '../../core/api/documents';
 import { DOCUMENT_TYPE_LABELS } from './document-labels';
+import { t, translateServerText } from '../../core/i18n/language';
+import { type Text } from '../../core/i18n/hu';
 
 // Same limit as MAX_UPLOAD_MB on the backend; checked here too so the user does not wait for a big upload to fail.
 const MAX_FILE_MB = 50;
@@ -50,6 +52,8 @@ function quarterRequiredForQuarterly(group: AbstractControl): ValidationErrors |
   styleUrl: './upload-dialog.scss',
 })
 export class UploadDialog {
+  protected readonly t = t;
+
   private readonly api = inject(DocumentsApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -73,7 +77,7 @@ export class UploadDialog {
     { validators: quarterRequiredForQuarterly },
   );
 
-  protected readonly typeOptions = Object.entries(DOCUMENT_TYPE_LABELS) as [DocumentType, string][];
+  protected readonly typeOptions = Object.entries(DOCUMENT_TYPE_LABELS) as [DocumentType, Text][];
   protected readonly maxFileMb = MAX_FILE_MB;
   protected readonly uploading = signal(false);
   protected readonly progress = signal(0);
@@ -129,17 +133,17 @@ export class UploadDialog {
 
 function errorMessage(err: HttpErrorResponse): string {
   if (err.status === 413) {
-    return `The file is larger than ${MAX_FILE_MB} MB.`;
+    return t('The file is larger than {size} MB.', { size: MAX_FILE_MB });
   }
   // 400 (validation), 403 (demo account) and 429 (daily limit) carry a message written for the user.
   const message: unknown = err.error?.message;
   if (err.status === 400 || err.status === 403 || err.status === 429) {
     if (typeof message === 'string') {
-      return message;
+      return translateServerText(message);
     }
     if (Array.isArray(message)) {
-      return message.join('. ');
+      return message.map(translateServerText).join('. ');
     }
   }
-  return 'Upload failed. Please try again.';
+  return t('Upload failed. Please try again.');
 }

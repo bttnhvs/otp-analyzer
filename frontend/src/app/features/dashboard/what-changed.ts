@@ -14,9 +14,11 @@ import { ChatStore } from '../chat/chat-store';
 import { formatChange } from '../home/latest-metric';
 import { formatValue } from './chart-geometry';
 import { quarterChanges, type ChangeRow } from './quarter-changes';
+import { language, t } from '../../core/i18n/language';
+import { type Text } from '../../core/i18n/hu';
 
 // The reports rarely explain a ratio itself, only the figure behind it, so "Why?" asks about that too.
-const DRIVERS: Partial<Record<string, string>> = {
+const DRIVERS: Partial<Record<string, Text>> = {
   ROE: 'profit after tax',
   EPS: 'profit after tax',
   COST_INCOME: 'operating expenses',
@@ -33,6 +35,8 @@ const DRIVERS: Partial<Record<string, string>> = {
   styleUrl: './what-changed.scss',
 })
 export class WhatChanged {
+  protected readonly t = t;
+
   private readonly chatStore = inject(ChatStore);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -71,15 +75,21 @@ export class WhatChanged {
 }
 
 // Worded like the reports ("3Q 2026", "q-o-q"): the search compares meanings, and with "2026 Q2 to 2026 Q3"
-// it found tables instead of the pages that explain the change.
+// it found tables instead of the pages that explain the change. The reports are in English, so a Hungarian
+// question carries the English one too; without it those pages were often not found.
 function whyQuestion(row: ChangeRow): string | null {
   const { point, sincePrevious } = row;
   if (!sincePrevious || !point || point.value === null) {
     return null;
   }
+  const driver = DRIVERS[row.key];
   const from = formatValue(sincePrevious.from, row.unit);
   const to = formatValue(point.value, row.unit);
-  const driver = DRIVERS[row.key];
-  const subject = driver ? `${driver}, and with it the ${row.name}` : row.name;
-  return `In ${point.periodQuarter}Q ${point.periodYear}, what explains the q-o-q change in the group's ${subject}, from ${from} to ${to}?`;
+  const subject = driver ? `${driver}, and with it the ${row.reportName}` : row.reportName;
+  const question = `In ${point.periodQuarter}Q ${point.periodYear}, what explains the q-o-q change in the group's ${subject}`;
+  if (language() === 'en') {
+    return `${question}, from ${from} to ${to}?`;
+  }
+  const hungarianSubject = driver ? `${t(driver)}, és vele együtt: ${row.name}` : row.name;
+  return `Mi magyarázza a csoport következő mutatójának változását az előző negyedévhez képest: ${hungarianSubject}, ${from} → ${to}? (${question}?)`;
 }

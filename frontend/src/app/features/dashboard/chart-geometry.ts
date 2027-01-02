@@ -1,4 +1,6 @@
 import type { Granularity, MetricPointDto, MetricUnit } from '../../core/api/metrics';
+import { formatNumber } from '../../core/i18n/format';
+import { t } from '../../core/i18n/language';
 
 // One slot on the shared time axis. index counts quarters (or years) from year 0,
 // so consecutive periods differ by 1 and a missing quarter leaves a hole.
@@ -100,13 +102,11 @@ export function periodsWithLabel<T>(periods: T[], plotWidth: number): T[] {
   return periods.filter((_, i) => (periods.length - 1 - i) % every === 0);
 }
 
-const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
-
 // "18.3%", "267.93 HUF bn", or "1.82" for a ratio, which has no unit.
 export function formatValue(value: number, unit: MetricUnit | null): string {
-  const number = numberFormat.format(value);
+  const number = formatNumber(value);
   if (unit === null) {
     return number;
   }
-  return unit === '%' ? `${number}%` : `${number} ${unit}`;
+  return unit === '%' ? `${number}%` : `${number} ${t(unit)}`;
 }

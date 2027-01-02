@@ -35,6 +35,7 @@ It is also a portfolio project that demonstrates:
 - Valuation ratios (P/E, P/BV) by quarter, calculated from the share data in the reports, and for a share price the
   user types in. No market data API: showing exchange prices publicly needs a licence
 - The user's own rules on the figures (e.g. "P/B below 1.5"), checked when the page is opened; no notifications
+- Hungarian and English interface
 - Installable web app (PWA): the same site with an icon on the phone's home screen, in full screen
 
 ### Out of scope

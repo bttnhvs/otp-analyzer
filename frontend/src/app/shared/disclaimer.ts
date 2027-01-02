@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { t } from '../core/i18n/language';
 
 // The permanent notice of SPEC.md 7. Shown in the footer of every page, also before logging in.
 @Component({
@@ -6,11 +7,14 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p>
-      <strong>Not investment advice.</strong> This app presents information from OTP Bank's
-      published documents. Extracted values may contain errors; check them against the source
-      document.
+      <strong>{{ t('Not investment advice.') }}</strong>
+      {{
+        t(
+          "This app presents information from OTP Bank's published documents. Extracted values may contain errors; check them against the source document."
+        )
+      }}
     </p>
-    <p>An independent portfolio project, not affiliated with or endorsed by OTP Bank.</p>
+    <p>{{ t('An independent portfolio project, not affiliated with or endorsed by OTP Bank.') }}</p>
   `,
   styles: `
     :host {
@@ -28,4 +32,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     }
   `,
 })
-export class Disclaimer {}
+export class Disclaimer {
+  protected readonly t = t;
+}

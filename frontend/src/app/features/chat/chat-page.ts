@@ -5,6 +5,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { ConversationsApi } from '../../core/api/conversations';
 import { ChatStore } from './chat-store';
 import { SourcePanel } from './source-panel';
+import { t, translateServerText } from '../../core/i18n/language';
 
 // The chat layout: conversation list, the open conversation (child route), and the source
 // opened from an answer.
@@ -17,6 +18,9 @@ import { SourcePanel } from './source-panel';
   styleUrl: './chat-page.scss',
 })
 export class ChatPage {
+  protected readonly t = t;
+  protected readonly translateServerText = translateServerText;
+
   protected readonly store = inject(ChatStore);
   private readonly api = inject(ConversationsApi);
   private readonly router = inject(Router);
@@ -39,7 +43,7 @@ export class ChatPage {
         },
         error: () => {
           this.creating.set(false);
-          this.createError.set('Could not start a conversation. Try again.');
+          this.createError.set(t('Could not start a conversation. Try again.'));
         },
       });
   }

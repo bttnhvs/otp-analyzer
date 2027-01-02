@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { CitationDto } from '../../core/api/conversations';
 import { formatPeriod } from '../documents/document-labels';
+import { t } from '../../core/i18n/language';
 
 // The sources under an answer. Selecting one opens the cited page next to the conversation.
 @Component({
   selector: 'app-citation-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2>Sources</h2>
+    <h2>{{ t('Sources') }}</h2>
     <ol>
       @for (citation of citations(); track citation.marker) {
         <li>
@@ -18,7 +19,10 @@ import { formatPeriod } from '../documents/document-labels';
           >
             <strong>{{ $index + 1 }}</strong>
             <span class="title">{{ citation.title }}</span>
-            <span class="place">{{ formatPeriod(citation) }} · page {{ citation.pageNumber }}</span>
+            <span class="place"
+              >{{ formatPeriod(citation) }} ·
+              {{ t('page {page}', { page: citation.pageNumber }) }}</span
+            >
           </button>
         </li>
       }
@@ -77,6 +81,8 @@ import { formatPeriod } from '../documents/document-labels';
   `,
 })
 export class CitationList {
+  protected readonly t = t;
+
   readonly citations = input.required<CitationDto[]>();
   // The source that is open now, if it is one of these.
   readonly selected = input<CitationDto | null>(null);

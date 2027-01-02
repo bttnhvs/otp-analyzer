@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { App } from './app';
 import { AuthStore } from './core/auth/auth-store';
+import { setLanguage } from './core/i18n/language';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -19,6 +20,8 @@ describe('App', () => {
       ],
     }).compileComponents();
   });
+
+  afterEach(() => setLanguage('en'));
 
   it('shows login and register links when logged out', async () => {
     const fixture = TestBed.createComponent(App);
@@ -52,5 +55,24 @@ describe('App', () => {
     expect(footer.textContent).toContain('Not investment advice.');
     expect(footer.textContent).toContain('check them against the source document');
     expect(footer.textContent).toContain('not affiliated with or endorsed by OTP Bank');
+  });
+
+  it('switches to Hungarian and back', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement;
+    const button = element.querySelector<HTMLButtonElement>('.language')!;
+    expect(button.textContent.trim()).toBe('Magyar');
+
+    button.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('header')!.textContent).toContain('Bejelentkezés');
+    expect(element.querySelector('footer')!.textContent).toContain('Nem befektetési tanács.');
+    expect(button.textContent.trim()).toBe('English');
+
+    button.click();
+    await fixture.whenStable();
+    expect(element.querySelector('header')!.textContent).toContain('Log in');
   });
 });

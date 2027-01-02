@@ -128,6 +128,13 @@ app-status {
   padding: 1rem;
 }
 
+// Two buttons leave no room for the email on a phone.
+@media (max-width: 30rem) {
+  .account span {
+    display: none;
+  }
+}
+
 @media (min-width: 60rem) {
   :host(.logged-in) {
     flex-direction: row;

@@ -57,7 +57,7 @@ describe('CountryProfit', () => {
       quarter(2026, 3, { Other: 40, Slovenia: -2, Bulgaria: 62 }),
     ]);
 
-    expect(element.querySelector('h2')!.textContent).toBe('Profit by country in 2026 Q3');
+    expect(element.querySelector('h2')!.textContent.trim()).toBe('Profit by country in 2026 Q3');
     expect(table()).toEqual([
       ['Bulgaria', '62 62%', '+3', '+12'],
       ['Slovenia', '-2 -2%', '-33', '-32'],
@@ -86,7 +86,7 @@ describe('CountryProfit', () => {
   it('says so when the newest report could not be read', () => {
     render([quarter(2026, 2, { Bulgaria: 59 }), quarter(2026, 3, {})]);
 
-    expect(element.querySelector('h2')!.textContent).toBe('Profit by country in 2026 Q2');
+    expect(element.querySelector('h2')!.textContent.trim()).toBe('Profit by country in 2026 Q2');
     expect(element.querySelector('[role=status]')!.textContent).toContain('2026 Q3 report');
   });
 

@@ -1,13 +1,13 @@
 <div class="page-header">
-  <h1>Metrics</h1>
-  <div class="switch" role="group" aria-label="Period">
+  <h1>{{ t('Metrics') }}</h1>
+  <div class="switch" role="group" [attr.aria-label]="t('Period')">
     @for (option of granularityOptions; track option.value) {
       <button
         type="button"
         [attr.aria-pressed]="granularity() === option.value"
         (click)="granularity.set(option.value)"
       >
-        {{ option.label }}
+        {{ t(option.label) }}
       </button>
     }
   </div>
@@ -19,16 +19,16 @@
   }
   @if (countries.error()) {
     <p class="message error" role="alert">
-      Could not load the profit by country.
-      <button type="button" (click)="countries.reload()">Retry</button>
+      {{ t('Could not load the profit by country.') }}
+      <button type="button" (click)="countries.reload()">{{ t('Retry') }}</button>
     </p>
   } @else if (countries.hasValue()) {
     <app-country-profit [quarters]="countries.value()" />
   }
   @if (valuation.error()) {
     <p class="message error" role="alert">
-      Could not load the valuation.
-      <button type="button" (click)="valuation.reload()">Retry</button>
+      {{ t('Could not load the valuation.') }}
+      <button type="button" (click)="valuation.reload()">{{ t('Retry') }}</button>
     </p>
   } @else if (valuation.hasValue()) {
     <app-valuation [points]="valuation.value()" (priceChange)="price.set($event)" />
@@ -41,24 +41,31 @@
 <p class="hint">
   {{
     granularity() === 'quarter'
-      ? 'Values for each quarter, from quarterly reports.'
-      : 'Full-year values, from annual reports.'
+      ? t('Values for each quarter, from quarterly reports.')
+      : t('Full-year values, from annual reports.')
   }}
-  Select a point to see its source and correct it. Gaps are periods without a value in the reports.
+  {{
+    t(
+      'Select a point to see its source and correct it. Gaps are periods without a value in the reports.'
+    )
+  }}
 </p>
 
 @if (metrics.error()) {
   <p class="message error" role="alert">
-    Could not load the metrics.
-    <button type="button" (click)="metrics.reload()">Retry</button>
+    {{ t('Could not load the metrics.') }}
+    <button type="button" (click)="metrics.reload()">{{ t('Retry') }}</button>
   </p>
 } @else if (metrics.isLoading() && !metrics.hasValue()) {
-  <p class="message">Loading…</p>
+  <p class="message">{{ t('Loading…') }}</p>
 } @else if (!hasAnyPoint()) {
   <p class="message">
-    No metrics yet. They are extracted from
-    {{ granularity() === 'quarter' ? 'quarterly' : 'annual' }} reports after
-    <a routerLink="/documents">uploading</a> and processing them.
+    {{
+      granularity() === 'quarter'
+        ? t('No metrics yet. They are read from the quarterly reports.')
+        : t('No metrics yet. They are read from the annual reports.')
+    }}
+    <a routerLink="/documents">{{ t('Upload a report') }}</a>
   </p>
 } @else {
   <div class="charts">

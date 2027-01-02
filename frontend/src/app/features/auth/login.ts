@@ -11,6 +11,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthApi, type AuthResponse } from '../../core/api/auth';
 import { AuthStore } from '../../core/auth/auth-store';
+import { t } from '../../core/i18n/language';
 
 // After this long without an answer, the login explains why it is slow.
 export const SLOW_LOGIN_MS = 5000;
@@ -21,17 +22,27 @@ export const SLOW_LOGIN_MS = 5000;
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <section class="intro">
-      <h1>Ask OTP&nbsp;Bank's reports</h1>
+      <h1>{{ t("Ask OTP Bank's reports") }}</h1>
       <p>
-        An AI assistant that answers from the bank's public reports, with the page of every source.
+        {{
+          t(
+            "An AI assistant that answers from the bank's public reports, with the page of every source."
+          )
+        }}
       </p>
       <button type="button" class="primary" [disabled]="submitting()" (click)="tryDemo()">
-        Try the demo
+        {{ t('Try the demo') }}
       </button>
-      <p class="hint">No account needed: a shared, read-only library of OTP Bank reports.</p>
+      <p class="hint">
+        {{ t('No account needed: a shared, read-only library of OTP Bank reports.') }}
+      </p>
       @if (slow()) {
         <p role="status">
-          The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.
+          {{
+            t(
+              'The server is waking up. It sleeps when nobody uses it, so this can take up to a minute.'
+            )
+          }}
         </p>
       }
       @if (demoError(); as message) {
@@ -39,17 +50,25 @@ export const SLOW_LOGIN_MS = 5000;
       }
 
       <figure>
-        <figcaption>Example answer</figcaption>
-        <p class="question">What was the return on equity in the first quarter of 2026?</p>
-        <p>In the first quarter of 2026, OTP Group's return on equity was 12.8% <b>[1]</b>.</p>
-        <p class="source"><b>1</b> OTP Bank 1Q 2026 results <span>2026 Q1 · page 2</span></p>
+        <figcaption>{{ t('Example answer') }}</figcaption>
+        <p class="question">
+          {{ t('What was the return on equity in the first quarter of 2026?') }}
+        </p>
+        <p>
+          {{ t("In the first quarter of 2026, OTP Group's return on equity was 12.8%") }}
+          <b>[1]</b>.
+        </p>
+        <p class="source">
+          <b>1</b> OTP Bank 1Q 2026 results
+          <span>2026 Q1 · {{ t('page {page}', { page: 2 }) }}</span>
+        </p>
       </figure>
     </section>
 
     <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h2>Log in</h2>
+      <h2>{{ t('Log in') }}</h2>
 
-      <label for="email">Email</label>
+      <label for="email">{{ t('Email') }}</label>
       <input
         id="email"
         type="email"
@@ -59,10 +78,10 @@ export const SLOW_LOGIN_MS = 5000;
         [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
       />
       @if (form.controls.email.touched && form.controls.email.invalid) {
-        <p class="field-error" id="email-error">Enter a valid email address.</p>
+        <p class="field-error" id="email-error">{{ t('Enter a valid email address.') }}</p>
       }
 
-      <label for="password">Password</label>
+      <label for="password">{{ t('Password') }}</label>
       <input
         id="password"
         type="password"
@@ -72,7 +91,7 @@ export const SLOW_LOGIN_MS = 5000;
         [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
       />
       @if (form.controls.password.touched && form.controls.password.invalid) {
-        <p class="field-error" id="password-error">Enter your password.</p>
+        <p class="field-error" id="password-error">{{ t('Enter your password.') }}</p>
       }
 
       @if (error()) {
@@ -80,9 +99,11 @@ export const SLOW_LOGIN_MS = 5000;
       }
 
       <button type="submit" [disabled]="submitting()">
-        {{ submitting() ? 'Logging in…' : 'Log in' }}
+        {{ submitting() ? t('Logging in…') : t('Log in') }}
       </button>
-      <p>No account yet? <a routerLink="/register">Register</a></p>
+      <p>
+        {{ t('No account yet?') }} <a routerLink="/register">{{ t('Register') }}</a>
+      </p>
     </form>
   `,
   styles: `
@@ -169,6 +190,8 @@ export const SLOW_LOGIN_MS = 5000;
   `,
 })
 export class Login {
+  protected readonly t = t;
+
   private readonly authApi = inject(AuthApi);
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
@@ -191,15 +214,15 @@ export class Login {
       return;
     }
     this.start(this.authApi.login(this.form.getRawValue()), this.error, (err) =>
-      err.status === 401 ? 'Wrong email or password.' : 'Login failed. Please try again.',
+      err.status === 401 ? t('Wrong email or password.') : t('Login failed. Please try again.'),
     );
   }
 
   protected tryDemo(): void {
     this.start(this.authApi.demo(), this.demoError, (err) =>
       err.status === 404
-        ? 'The demo is not available here.'
-        : 'Could not open the demo. Please try again.',
+        ? t('The demo is not available here.')
+        : t('Could not open the demo. Please try again.'),
     );
   }
 

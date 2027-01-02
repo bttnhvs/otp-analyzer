@@ -2,15 +2,15 @@
   <div>
     <h2 #title id="source-title" tabindex="-1">{{ citation().title }}</h2>
     <p>
-      {{ formatPeriod(citation()) }} · page {{ citation().pageNumber }} ·
+      {{ formatPeriod(citation()) }} · {{ t('page {page}', { page: citation().pageNumber }) }} ·
       <a
         [routerLink]="['/documents', citation().documentId]"
         [queryParams]="{ page: citation().pageNumber }"
-        >Full view</a
+        >{{ t('Full view') }}</a
       >
     </p>
   </div>
-  <button type="button" aria-label="Close the source" (click)="close()">×</button>
+  <button type="button" [attr.aria-label]="t('Close the source')" (click)="close()">×</button>
 </header>
 
 @if (citation().snippet; as snippet) {
@@ -19,8 +19,8 @@
 
 @if (file.error()) {
   <p class="error" role="alert">
-    Could not load the PDF.
-    <button type="button" (click)="file.reload()">Retry</button>
+    {{ t('Could not load the PDF.') }}
+    <button type="button" (click)="file.reload()">{{ t('Retry') }}</button>
   </p>
 } @else if (!embedsPdf && blobUrl(); as url) {
   <app-pdf-page [url]="url" [page]="citation().pageNumber" [title]="citation().title" />
@@ -28,8 +28,11 @@
   <!-- A loop over one item: a new URL builds a new iframe. The built-in PDF viewer does not
        reliably jump when only the #page part of its address changes. -->
   @for (url of viewerUrl() ? [viewerUrl()!] : []; track url) {
-    <iframe [src]="url" [title]="citation().title + ', page ' + citation().pageNumber"></iframe>
+    <iframe
+      [src]="url"
+      [title]="citation().title + ', ' + t('page {page}', { page: citation().pageNumber })"
+    ></iframe>
   } @empty {
-    <p>Loading the PDF…</p>
+    <p>{{ t('Loading the PDF…') }}</p>
   }
 }

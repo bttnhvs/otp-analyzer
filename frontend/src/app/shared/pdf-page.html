@@ -1,25 +1,31 @@
 @if (pdf.error()) {
-  <p class="error" role="alert">This PDF cannot be shown here.</p>
+  <p class="error" role="alert">{{ t('This PDF cannot be shown here.') }}</p>
 } @else if (pageCount() === 0) {
-  <p>Loading the PDF…</p>
+  <p>{{ t('Loading the PDF…') }}</p>
 } @else {
   <div class="toolbar">
-    <button type="button" [disabled]="current() === 1" (click)="turn(-1)">Previous</button>
-    <span aria-live="polite">Page {{ current() }} of {{ pageCount() }}</span>
-    <button type="button" [disabled]="current() === pageCount()" (click)="turn(1)">Next</button>
+    <button type="button" [disabled]="current() === 1" (click)="turn(-1)">
+      {{ t('Previous') }}
+    </button>
+    <span aria-live="polite">{{
+      t('Page {page} of {count}', { page: current(), count: pageCount() })
+    }}</span>
+    <button type="button" [disabled]="current() === pageCount()" (click)="turn(1)">
+      {{ t('Next') }}
+    </button>
     <button type="button" [attr.aria-pressed]="zoomed()" (click)="zoomed.set(!zoomed())">
-      Zoom
+      {{ t('Zoom') }}
     </button>
   </div>
   @if (failed()) {
-    <p class="error" role="alert">This page cannot be shown.</p>
+    <p class="error" role="alert">{{ t('This page cannot be shown.') }}</p>
   }
   <!-- Focusable, so a keyboard user can scroll the zoomed page. -->
   <div class="page" tabindex="0" role="region" [attr.aria-label]="title()">
     <canvas
       #canvas
       role="img"
-      [attr.aria-label]="'Page ' + current()"
+      [attr.aria-label]="t('Page {page}', { page: current() })"
       [attr.aria-busy]="drawing()"
       [class.zoomed]="zoomed()"
       [class.drawing]="drawing()"

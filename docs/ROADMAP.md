@@ -170,12 +170,19 @@ Where the group's profit comes from, read from the segment table of the quarterl
 
 **Done when:** after loading a new report the user sees which countries made the profit and how that changed.
 
+## V1.7 – Hungarian interface
+
+- [x] Hungarian and English texts, numbers and page titles; a switch in the header, the browser's language by default
+- [x] Messages and country names from the backend in the chosen language
+- [x] "Why?" asks in Hungarian, with the English question added, because the reports are in English
+
+**Done when:** every page can be used in Hungarian, and the language is remembered.
+
 ## v2 backlog
 
 - Notes on documents
 - Queue-based ingestion
 - Hybrid search (keyword + vector) and reranking
-- i18n (Hungarian / English UI)
 - Second domain on the same pipeline (personal health documents, private use, local model)
 
 ## Job search, in parallel

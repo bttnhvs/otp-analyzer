@@ -1,29 +1,38 @@
 @if (newest(); as quarter) {
   <section aria-labelledby="countries-title">
-    <h2 id="countries-title">Profit by country in {{ formatPeriod(quarter) }}</h2>
+    <h2 id="countries-title">
+      {{ t('Profit by country in {quarter}', { quarter: formatPeriod(quarter) }) }}
+    </h2>
     <p class="hint">
-      Adjusted profit after tax of OTP's banks, {{ formatProfit(quarter.total) }} HUF bn together
-      with the other companies.
+      {{
+        t(
+          "Adjusted profit after tax of OTP's banks, {total} HUF bn together with the other companies.",
+          { total: formatProfit(quarter.total) }
+        )
+      }}
       <a
         [routerLink]="['/documents', quarter.documentId]"
         [queryParams]="{ page: quarter.sourcePage }"
-        >Source: page {{ quarter.sourcePage }}</a
-      >. Select a country to see its earlier quarters.
+        >{{ t('Source: page {page}', { page: quarter.sourcePage ?? '' }) }}</a
+      >. {{ t('Select a country to see its earlier quarters.') }}
     </p>
     @if (unreadable(); as report) {
       <p class="hint" role="status">
-        The table of the {{ formatPeriod(report) }} report could not be read, so that quarter is
-        missing.
+        {{
+          t('The table of the {quarter} report could not be read, so that quarter is missing.', {
+            quarter: formatPeriod(report),
+          })
+        }}
       </p>
     }
 
     <table>
       <thead>
         <tr>
-          <th scope="col">Country</th>
-          <th scope="col">HUF bn, share</th>
-          <th scope="col">Since {{ previousQuarter() }}</th>
-          <th scope="col">Since {{ yearBefore() }}</th>
+          <th scope="col">{{ t('Country') }}</th>
+          <th scope="col">{{ t('HUF bn, share') }}</th>
+          <th scope="col">{{ t('Since {quarter}', { quarter: previousQuarter() }) }}</th>
+          <th scope="col">{{ t('Since {quarter}', { quarter: yearBefore() }) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -35,7 +44,7 @@
                 [attr.aria-expanded]="selected() === row.key"
                 (click)="toggle(row.key)"
               >
-                {{ row.name }}
+                {{ translateServerText(row.name) }}
               </button>
             </th>
             <td>
@@ -51,7 +60,10 @@
           @if (selected() === row.key) {
             <tr class="history">
               <td colspan="4">
-                <app-ratio-chart [name]="row.name + ', HUF bn'" [points]="history()" />
+                <app-ratio-chart
+                  [name]="t('{name}, HUF bn', { name: translateServerText(row.name) })"
+                  [points]="history()"
+                />
               </td>
             </tr>
           }
@@ -59,8 +71,11 @@
       </tbody>
     </table>
     <p class="hint note">
-      Other and eliminations: leasing, asset management, smaller subsidiaries, and the corrections
-      for deals inside the group. One-off items can make it large.
+      {{
+        t(
+          'Other and eliminations: leasing, asset management, smaller subsidiaries, and the corrections for deals inside the group. One-off items can make it large.'
+        )
+      }}
     </p>
   </section>
 }

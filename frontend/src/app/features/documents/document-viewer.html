@@ -1,27 +1,29 @@
-<p class="back"><a routerLink="/documents">← Documents</a></p>
+<p class="back">
+  <a routerLink="/documents">← {{ t('Documents') }}</a>
+</p>
 
 @if (notFound()) {
-  <h1>Document</h1>
-  <p class="message" role="alert">This document does not exist or was deleted.</p>
+  <h1>{{ t('Document') }}</h1>
+  <p class="message" role="alert">{{ t('This document does not exist or was deleted.') }}</p>
 } @else if (document.error() || file.error()) {
-  <h1>Document</h1>
+  <h1>{{ t('Document') }}</h1>
   <p class="message error" role="alert">
-    Could not load the document.
-    <button type="button" (click)="retry()">Retry</button>
+    {{ t('Could not load the document.') }}
+    <button type="button" (click)="retry()">{{ t('Retry') }}</button>
   </p>
 } @else {
   @if (document.value(); as doc) {
     <header>
       <h1>{{ doc.title }}</h1>
       <p class="meta">
-        {{ typeLabels[doc.type] }} · {{ formatPeriod(doc) }} · {{ doc.language.toUpperCase() }}
+        {{ t(typeLabels[doc.type]) }} · {{ formatPeriod(doc) }} · {{ doc.language.toUpperCase() }}
         <app-status-badge [status]="doc.status" [reason]="doc.errorMessage" />
         @if (objectUrl(); as url) {
-          <a [href]="url" [attr.download]="doc.fileName">Download</a>
+          <a [href]="url" [attr.download]="doc.fileName">{{ t('Download') }}</a>
         }
         @if (!authStore.isDemo()) {
           <button type="button" class="danger" [disabled]="deleting()" (click)="deleteDocument()">
-            {{ deleting() ? 'Deleting…' : 'Delete' }}
+            {{ deleting() ? t('Deleting…') : t('Delete') }}
           </button>
         }
       </p>
@@ -35,11 +37,11 @@
     <app-pdf-page
       [url]="url"
       [page]="pageNumber()"
-      [title]="document.value()?.title ?? 'PDF document'"
+      [title]="document.value()?.title ?? t('PDF document')"
     />
   } @else if (viewerUrl(); as url) {
-    <iframe [src]="url" [title]="document.value()?.title ?? 'PDF document'"></iframe>
+    <iframe [src]="url" [title]="document.value()?.title ?? t('PDF document')"></iframe>
   } @else {
-    <p class="message">Loading the PDF…</p>
+    <p class="message">{{ t('Loading the PDF…') }}</p>
   }
 }

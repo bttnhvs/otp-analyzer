@@ -1,16 +1,17 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { type Text } from './core/i18n/hu';
 
 export const routes: Routes = [
   {
     path: 'login',
-    title: 'Log in – OTP Analyzer',
+    title: 'Log in' satisfies Text,
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/login').then((m) => m.Login),
   },
   {
     path: 'register',
-    title: 'Register – OTP Analyzer',
+    title: 'Register' satisfies Text,
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register').then((m) => m.Register),
   },
@@ -22,23 +23,23 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        title: 'OTP Analyzer',
+
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       {
         path: 'documents',
-        title: 'Documents – OTP Analyzer',
+        title: 'Documents' satisfies Text,
         loadChildren: () =>
           import('./features/documents/documents.routes').then((m) => m.documentsRoutes),
       },
       {
         path: 'chat',
-        title: 'Chat – OTP Analyzer',
+        title: 'Chat' satisfies Text,
         loadChildren: () => import('./features/chat/chat.routes').then((m) => m.chatRoutes),
       },
       {
         path: 'dashboard',
-        title: 'Metrics – OTP Analyzer',
+        title: 'Metrics' satisfies Text,
         loadChildren: () =>
           import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
       },

@@ -1,15 +1,15 @@
 @if (notFound()) {
-  <p class="message" role="alert">This conversation does not exist or was deleted.</p>
+  <p class="message" role="alert">{{ t('This conversation does not exist or was deleted.') }}</p>
 } @else if (conversation.error()) {
   <p class="message error" role="alert">
-    Could not load the conversation.
-    <button type="button" (click)="conversation.reload()">Retry</button>
+    {{ t('Could not load the conversation.') }}
+    <button type="button" (click)="conversation.reload()">{{ t('Retry') }}</button>
   </p>
 } @else if (conversation.value(); as current) {
   <header>
-    <h1>{{ current.title }}</h1>
+    <h1>{{ translateServerText(current.title) }}</h1>
     <button type="button" class="danger" [disabled]="deleting()" (click)="deleteConversation()">
-      {{ deleting() ? 'Deleting…' : 'Delete' }}
+      {{ deleting() ? t('Deleting…') : t('Delete') }}
     </button>
   </header>
   @if (deleteError(); as message) {
@@ -17,9 +17,9 @@
   }
 
   @if (current.messages.length === 0 && !pending()) {
-    <p class="message">Ask something about your documents, or start with an example:</p>
+    <p class="message">{{ t('Ask something about your documents, or start with an example:') }}</p>
     <ul class="examples">
-      @for (example of exampleQuestions; track example) {
+      @for (example of exampleQuestions(); track example) {
         <li>
           <button type="button" (click)="ask(example)">{{ example }}</button>
         </li>
@@ -30,7 +30,9 @@
     <ol class="messages" aria-live="polite">
       @for (message of current.messages; track message.id) {
         <li [class]="message.role === 'USER' ? 'question' : 'answer'">
-          <span class="visually-hidden">{{ message.role === 'USER' ? 'You:' : 'Assistant:' }}</span>
+          <span class="visually-hidden">{{
+            message.role === 'USER' ? t('You:') : t('Assistant:')
+          }}</span>
           <p class="text">
             <app-answer-text
               [text]="message.content"
@@ -51,12 +53,12 @@
       }
       @if (pending(); as p) {
         <li class="question">
-          <span class="visually-hidden">You:</span>
+          <span class="visually-hidden">{{ t('You:') }}</span>
           <p class="text">{{ p.question }}</p>
         </li>
         <li class="answer" aria-busy="true">
-          <span class="visually-hidden">Assistant:</span>
-          <p class="text">{{ withoutMarkers(p.answer) || 'Thinking…' }}</p>
+          <span class="visually-hidden">{{ t('Assistant:') }}</span>
+          <p class="text">{{ withoutMarkers(p.answer) || t('Thinking…') }}</p>
           @if (p.citations.length > 0) {
             <app-citation-list
               [citations]="p.citations"
@@ -70,11 +72,11 @@
   }
 
   <form class="composer" [formGroup]="form" (ngSubmit)="send()">
-    <label class="visually-hidden" for="question">Your question</label>
+    <label class="visually-hidden" for="question">{{ t('Your question') }}</label>
     <textarea
       id="question"
       rows="2"
-      placeholder="Ask about your documents…"
+      [placeholder]="t('Ask about your documents…')"
       formControlName="question"
       [attr.maxlength]="maxLength"
       (keydown.enter)="onEnter($event)"
@@ -82,13 +84,13 @@
     @if (sendError(); as failed) {
       <p class="message error" role="alert">
         {{ failed.message }}
-        <button type="button" (click)="retry()">Try again</button>
+        <button type="button" (click)="retry()">{{ t('Try again') }}</button>
       </p>
     }
     <button type="submit" class="primary" [disabled]="pending() !== null || form.invalid">
-      {{ pending() ? 'Answering…' : 'Send' }}
+      {{ pending() ? t('Answering…') : t('Send') }}
     </button>
   </form>
 } @else {
-  <p class="message">Loading…</p>
+  <p class="message">{{ t('Loading…') }}</p>
 }

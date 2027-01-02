@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { elementWidth } from '../../shared/element-width';
 import { linePath, niceTicks, periodsWithLabel } from './chart-geometry';
+import { t } from '../../core/i18n/language';
+import { formatNumber } from '../../core/i18n/format';
 
 export interface RatioPoint {
   label: string; // "2026 Q1"
@@ -18,8 +20,6 @@ export interface RatioPoint {
 const HEIGHT = 220;
 const MARGIN = { top: 12, right: 28, bottom: 28, left: 54 };
 
-const ratioFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
-
 // A calculated ratio by quarter, and optionally the ratio at the user's own share price as a dashed line.
 // Its points cannot be selected or corrected like in MetricChart: they are calculated, not extracted.
 @Component({
@@ -29,6 +29,8 @@ const ratioFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
   styleUrl: './ratio-chart.scss',
 })
 export class RatioChart {
+  protected readonly t = t;
+
   readonly name = input.required<string>();
   readonly points = input.required<RatioPoint[]>();
   readonly atYourPrice = input<number | null>(null);
@@ -73,11 +75,13 @@ export class RatioChart {
 
   // What a screen reader announces instead of the drawing.
   protected readonly summary = computed(() =>
-    [`${this.name()} by quarter`, ...this.dots().map((dot) => dot.title)].join(', '),
+    [t('{name} by quarter', { name: this.name() }), ...this.dots().map((dot) => dot.title)].join(
+      ', ',
+    ),
   );
 
   protected format(value: number): string {
-    return ratioFormat.format(value);
+    return formatNumber(value);
   }
 
   protected y(value: number): number {

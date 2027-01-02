@@ -1,21 +1,28 @@
 @let p = point();
-<section aria-label="Source of the selected value">
+<section [attr.aria-label]="t('Source of the selected value')">
   <div class="header">
     <h3>
       {{ periodLabel() }}:
-      {{ p.value === null ? 'not found' : formatValue(p.value) }}
+      {{ p.value === null ? t('not found') : formatValue(p.value) }}
       @if (p.manuallyEdited) {
-        <span class="badge">Manually edited</span>
+        <span class="badge">{{ t('Manually edited') }}</span>
       }
     </h3>
-    <button type="button" class="close" aria-label="Close source" (click)="closed.emit()">×</button>
+    <button
+      type="button"
+      class="close"
+      [attr.aria-label]="t('Close source')"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
   </div>
 
   <p class="document">
     <a [routerLink]="['/documents', p.documentId]" [queryParams]="{ page: p.sourcePage }">
       {{ p.documentTitle }}
       @if (p.sourcePage !== null) {
-        · page {{ p.sourcePage }}
+        · {{ t('page {page}', { page: p.sourcePage }) }}
       }
     </a>
   </p>
@@ -23,16 +30,18 @@
   @if (p.sourceSnippet) {
     <q>{{ p.sourceSnippet }}</q>
   } @else {
-    <p class="note">The value was not found in this document.</p>
+    <p class="note">{{ t('The value was not found in this document.') }}</p>
   }
   @if (p.manuallyEdited && p.sourceSnippet) {
-    <p class="note">The quote is what the report says; the value was corrected by hand.</p>
+    <p class="note">
+      {{ t('The quote is what the report says; the value was corrected by hand.') }}
+    </p>
   }
 
   @if (editing()) {
     <form [formGroup]="form" (ngSubmit)="save()">
       <label>
-        Correct value ({{ unit() }})
+        {{ t('Correct value ({unit})', { unit: t(unit()) }) }}
         <input
           #valueInput
           type="number"
@@ -43,23 +52,23 @@
         />
       </label>
       <button type="submit" class="primary" [disabled]="saving()">
-        {{ saving() ? 'Saving…' : 'Save' }}
+        {{ saving() ? t('Saving…') : t('Save') }}
       </button>
       <button type="button" (click)="cancel(); focusEditButton()" [disabled]="saving()">
-        Cancel
+        {{ t('Cancel') }}
       </button>
       @if (form.controls.value.touched && form.controls.value.hasError('required')) {
-        <p class="error" id="metric-value-error">Enter a number.</p>
+        <p class="error" id="metric-value-error">{{ t('Enter a number.') }}</p>
       }
       @if (error(); as message) {
         <p class="error" role="alert">{{ message }}</p>
       }
     </form>
   } @else if (authStore.isDemo()) {
-    <p class="note">Correcting values is not available in the demo account.</p>
+    <p class="note">{{ t('Correcting values is not available in the demo account.') }}</p>
   } @else {
     <button #editButton type="button" (click)="edit()">
-      {{ p.value === null ? 'Fill in value' : 'Correct value' }}
+      {{ p.value === null ? t('Fill in value') : t('Correct value') }}
     </button>
   }
 </section>

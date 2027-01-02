@@ -1,5 +1,6 @@
 import type { MetricPointDto, MetricSeriesDto, MetricUnit } from '../../core/api/metrics';
 import { periodIndex, quarterLabel } from './chart-geometry';
+import { language } from '../../core/i18n/language';
 
 export interface Change {
   from: number; // the earlier value
@@ -11,6 +12,7 @@ export interface Change {
 export interface ChangeRow {
   key: string;
   name: string;
+  reportName: string; // in English, as in the reports
   unit: MetricUnit;
   point: MetricPointDto | null; // the value of the newest quarter
   // null when one of the two quarters has no value.
@@ -45,7 +47,8 @@ export function quarterChanges(metrics: MetricSeriesDto[]): QuarterChanges | nul
       const point = at(newest);
       return {
         key: series.key,
-        name: series.names.en,
+        name: series.names[language()],
+        reportName: series.names.en,
         unit: series.unit,
         point,
         sincePrevious: change(series, at(newest - 1), point),

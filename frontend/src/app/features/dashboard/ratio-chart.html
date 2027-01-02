@@ -2,12 +2,12 @@
   <figcaption>
     <h3>{{ name() }}</h3>
     @if (atYourPrice(); as ratio) {
-      <span class="legend">at your price: {{ format(ratio) }}</span>
+      <span class="legend">{{ t('at your price: {ratio}', { ratio: format(ratio) }) }}</span>
     }
   </figcaption>
 
   @if (dots().length === 0) {
-    <p class="empty">Not enough quarters yet.</p>
+    <p class="empty">{{ t('Not enough quarters yet.') }}</p>
   } @else {
     <svg [attr.viewBox]="'0 0 ' + width() + ' ' + height" role="img" [attr.aria-label]="summary()">
       @for (tick of ticks(); track tick) {

@@ -7,6 +7,8 @@ import type { ValuationPointDto } from '../../core/api/metrics';
 import { formatPeriod } from '../documents/document-labels';
 import { formatValue } from './chart-geometry';
 import { RatioChart } from './ratio-chart';
+import { t } from '../../core/i18n/language';
+import { formatNumber } from '../../core/i18n/format';
 
 // P/B and P/E by quarter, and a calculator for a share price the user types in.
 // Shows facts only: it never says whether the share is cheap or worth buying (SPEC.md 3, out of scope).
@@ -18,6 +20,8 @@ import { RatioChart } from './ratio-chart';
   styleUrl: './valuation.scss',
 })
 export class Valuation {
+  protected readonly t = t;
+
   readonly points = input.required<ValuationPointDto[]>(); // oldest first
 
   // Not saved anywhere: it is only used for the calculations on this page.
@@ -43,14 +47,14 @@ export class Valuation {
   // Two ratios, each with its history and the newest figure the user's price is divided by.
   protected readonly ratios = computed(() => [
     this.ratio(
-      'Price / book value (P/B)',
-      'Book value per share',
+      t('Price / book value (P/B)'),
+      t('Book value per share'),
       (point) => point.priceToBook,
       (point) => point.bookValuePerShare?.value ?? null,
     ),
     this.ratio(
-      'Price / earnings (P/E)',
-      'Earnings per share, last four quarters',
+      t('Price / earnings (P/E)'),
+      t('Earnings per share, last four quarters'),
       (point) => point.priceToEarnings,
       (point) => point.epsLastFourQuarters,
     ),
@@ -59,6 +63,7 @@ export class Valuation {
   protected readonly newestFirst = computed(() => [...this.points()].reverse());
 
   protected readonly formatPeriod = formatPeriod;
+  protected readonly formatNumber = formatNumber;
 
   protected formatHuf(value: number): string {
     return formatValue(value, 'HUF');

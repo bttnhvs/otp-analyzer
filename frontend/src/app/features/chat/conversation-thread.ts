@@ -20,13 +20,21 @@ import { AnswerText, withoutMarkers } from './answer-text';
 import { ChatStore } from './chat-store';
 import { CitationList } from './citation-list';
 import { MAX_QUESTION_LENGTH } from './question-limit';
+import { t, translateServerText, language, type Language } from '../../core/i18n/language';
 
 // They work with any library of reports, and show that both languages are understood.
-export const EXAMPLE_QUESTIONS = [
-  'How has the return on equity changed quarter by quarter?',
-  'Which subsidiaries earned the most in the latest quarter?',
-  'Hogyan változott a nettó kamatmarzs negyedévről negyedévre?',
-];
+export const EXAMPLE_QUESTIONS: Record<Language, string[]> = {
+  en: [
+    'How has the return on equity changed quarter by quarter?',
+    'Which subsidiaries earned the most in the latest quarter?',
+    'Hogyan változott a nettó kamatmarzs negyedévről negyedévre?',
+  ],
+  hu: [
+    'Hogyan változott a nettó kamatmarzs negyedévről negyedévre?',
+    'Melyik leányvállalatok termelték a legtöbb nyereséget a legutóbbi negyedévben?',
+    'How has the return on equity changed quarter by quarter?',
+  ],
+};
 
 // The question being answered and what has arrived of the answer so far.
 interface PendingAnswer {
@@ -44,6 +52,9 @@ interface PendingAnswer {
   styleUrl: './conversation-thread.scss',
 })
 export class ConversationThread {
+  protected readonly t = t;
+  protected readonly translateServerText = translateServerText;
+
   private readonly api = inject(ConversationsApi);
   private readonly chatStream = inject(ChatStreamApi);
   protected readonly store = inject(ChatStore);
@@ -67,7 +78,7 @@ export class ConversationThread {
     question: ['', [Validators.required, Validators.maxLength(MAX_QUESTION_LENGTH)]],
   });
   protected readonly withoutMarkers = withoutMarkers;
-  protected readonly exampleQuestions = EXAMPLE_QUESTIONS;
+  protected readonly exampleQuestions = computed(() => EXAMPLE_QUESTIONS[language()]);
   protected readonly maxLength = MAX_QUESTION_LENGTH;
   protected readonly pending = signal<PendingAnswer | null>(null);
   // The failed question is kept with the error, so "Try again" can send it again.
@@ -143,8 +154,8 @@ export class ConversationThread {
         this.sendError.set({
           message:
             error instanceof ChatStreamError
-              ? error.message
-              : 'The answer could not be generated. Please try again.',
+              ? translateServerText(error.message)
+              : t('The answer could not be generated. Please try again.'),
           question,
         });
       },
@@ -198,8 +209,8 @@ export class ConversationThread {
   }
 
   protected deleteConversation(): void {
-    const title = this.conversation.value()?.title ?? 'this conversation';
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) {
+    const title = this.conversation.value()?.title ?? t('this conversation');
+    if (!confirm(t('Delete "{title}"? This cannot be undone.', { title }))) {
       return;
     }
     this.deleting.set(true);
@@ -214,7 +225,7 @@ export class ConversationThread {
         },
         error: () => {
           this.deleting.set(false);
-          this.deleteError.set('Could not delete the conversation. Try again.');
+          this.deleteError.set(t('Could not delete the conversation. Try again.'));
         },
       });
   }

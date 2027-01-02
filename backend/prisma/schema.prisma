@@ -138,15 +138,18 @@ model UsageEvent {
 // A piece of a document's text with its embedding: the unit of vector search (ARCHITECTURE.md 5.1).
 // No userId column: every query joins Document and filters by Document.userId.
 model Chunk {
-  id         String                      @id @default(uuid())
-  documentId String
-  pageNumber Int // 1-based page the text comes from; cited in answers
-  chunkIndex Int // order within the document, 0-based
-  content    String
+  id          String                      @id @default(uuid())
+  documentId  String
+  pageNumber  Int // 1-based page the text comes from; cited in answers
+  chunkIndex  Int // order within the document, 0-based
+  content     String
   // pgvector column. Prisma has no vector type, so it is Unsupported: rows are inserted and searched
   // with raw SQL. The size must equal EMBEDDING_DIMENSION; changing it needs a migration and re-embedding.
   // The HNSW index on it is created in the hand-edited migration add_chunk.
-  embedding  Unsupported("vector(1536)")
+  embedding   Unsupported("vector(1536)")
+  // The words of the content, for the search by words. PostgreSQL fills it in itself (a generated column,
+  // see the migration add_chunk_search_words), so no code writes it.
+  searchWords Unsupported("tsvector")?    @default(dbgenerated("to_tsvector('english'::regconfig, content)"))
 
   // Deleting a document deletes its chunks.
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)

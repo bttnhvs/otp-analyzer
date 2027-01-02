@@ -151,4 +151,46 @@ describe('RetrievalService (e2e)', () => {
     });
     expect(both.map((chunk) => chunk.documentId)).toEqual([report2024]);
   });
+
+  // With the fake embeddings a question that is no chunk's exact text has a random order by meaning,
+  // so these chunks can only come first because of their words.
+  it('finds a chunk by a rare word of the question', async () => {
+    await addDocument(annaId, [
+      'The ratio of the group improved',
+      'The MREL ratio of the group was 26.1 percent',
+      'The cost ratio of the group was 40.6 percent',
+      'The group opened new branches',
+    ]);
+
+    const [first] = await retrieval.search(annaId, 'MREL ratio of the group');
+
+    expect(first.content).toContain('MREL');
+  });
+
+  it('finds an English chunk from a Hungarian question', async () => {
+    await addDocument(annaId, [
+      'The bank opened new branches',
+      'The dividend was 300 billion',
+      'Loans grew by 2 percent',
+    ]);
+
+    const [first] = await retrieval.search(annaId, 'Mennyi volt az osztalék?');
+
+    expect(first.content).toContain('dividend');
+  });
+
+  it('prefers the report of the quarter named in the question, and keeps the others', async () => {
+    const texts = ['Operating expenses grew because of wages'];
+    await addDocument(annaId, texts, { periodYear: 2025, periodQuarter: 1 });
+    await addDocument(annaId, texts, { periodYear: 2026, periodQuarter: 3 });
+    await addDocument(annaId, texts, { periodYear: 2025, periodQuarter: 4 });
+
+    const chunks = await retrieval.search(
+      annaId,
+      'Why did operating expenses grow in 3Q 2026?',
+    );
+
+    expect(chunks).toHaveLength(3);
+    expect(chunks[0]).toMatchObject({ periodYear: 2026, periodQuarter: 3 });
+  });
 });

@@ -178,11 +178,20 @@ Where the group's profit comes from, read from the segment table of the quarterl
 
 **Done when:** every page can be used in Hungarian, and the language is remembered.
 
+## V1.8 – More precise chat search
+
+- [x] Search by words next to the search by meaning, the two lists merged
+- [x] The reports of the quarter named in the question come first
+- [x] Hungarian questions searched with the English terms of the reports
+- [x] Measured before and after on questions with known pages
+
+**Done when:** the page with the answer is found more often than with the vector search alone.
+
 ## v2 backlog
 
 - Notes on documents
 - Queue-based ingestion
-- Hybrid search (keyword + vector) and reranking
+- Reranking the chunks found by the search
 - Second domain on the same pipeline (personal health documents, private use, local model)
 
 ## Job search, in parallel

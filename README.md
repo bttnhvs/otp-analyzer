@@ -60,7 +60,7 @@ flowchart LR
 
 - **After an upload:** extract the text page by page → split into chunks that never cross a page → embed → store in
   pgvector. For quarterly and annual reports, ask the chat model for each metric and validate the answer.
-- **For a question:** embed it → find the 12 closest chunks of the user's own documents → add
+- **For a question:** embed it → find the 12 best chunks of the user's own documents, by meaning and by words → add
   the metrics already extracted from them → stream the answer → map its
   `[n]` markers back to the chunks, so only sources that were really used are listed.
 

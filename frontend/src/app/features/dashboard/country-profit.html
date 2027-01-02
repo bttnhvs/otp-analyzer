@@ -1,0 +1,66 @@
+@if (newest(); as quarter) {
+  <section aria-labelledby="countries-title">
+    <h2 id="countries-title">Profit by country in {{ formatPeriod(quarter) }}</h2>
+    <p class="hint">
+      Adjusted profit after tax of OTP's banks, {{ formatProfit(quarter.total) }} HUF bn together
+      with the other companies.
+      <a
+        [routerLink]="['/documents', quarter.documentId]"
+        [queryParams]="{ page: quarter.sourcePage }"
+        >Source: page {{ quarter.sourcePage }}</a
+      >. Select a country to see its earlier quarters.
+    </p>
+    @if (unreadable(); as report) {
+      <p class="hint" role="status">
+        The table of the {{ formatPeriod(report) }} report could not be read, so that quarter is
+        missing.
+      </p>
+    }
+
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Country</th>
+          <th scope="col">HUF bn, share</th>
+          <th scope="col">Since {{ previousQuarter() }}</th>
+          <th scope="col">Since {{ yearBefore() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.key) {
+          <tr>
+            <th scope="row">
+              <button
+                type="button"
+                [attr.aria-expanded]="selected() === row.key"
+                (click)="toggle(row.key)"
+              >
+                {{ row.name }}
+              </button>
+            </th>
+            <td>
+              <span class="value">{{ formatProfit(row.value) }}</span>
+              @if (row.share !== null) {
+                &ngsp;<span class="share">{{ row.share }}</span>
+              }
+              <span class="bar" [class.loss]="row.value < 0" [style.width.%]="row.barWidth"></span>
+            </td>
+            <td>{{ formatDifference(row.sincePrevious) }}</td>
+            <td>{{ formatDifference(row.sinceYearBefore) }}</td>
+          </tr>
+          @if (selected() === row.key) {
+            <tr class="history">
+              <td colspan="4">
+                <app-ratio-chart [name]="row.name + ', HUF bn'" [points]="history()" />
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+    <p class="hint note">
+      Other and eliminations: leasing, asset management, smaller subsidiaries, and the corrections
+      for deals inside the group. One-off items can make it large.
+    </p>
+  </section>
+}

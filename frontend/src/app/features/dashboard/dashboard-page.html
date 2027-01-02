@@ -17,6 +17,14 @@
   @if (metrics.hasValue()) {
     <app-what-changed [metrics]="metrics.value()" />
   }
+  @if (countries.error()) {
+    <p class="message error" role="alert">
+      Could not load the profit by country.
+      <button type="button" (click)="countries.reload()">Retry</button>
+    </p>
+  } @else if (countries.hasValue()) {
+    <app-country-profit [quarters]="countries.value()" />
+  }
   @if (valuation.error()) {
     <p class="message error" role="alert">
       Could not load the valuation.

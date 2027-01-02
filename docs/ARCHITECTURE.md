@@ -107,6 +107,17 @@ model Message {
   createdAt      DateTime    @default(now())
 }
 
+model CountryProfit {
+  id            String  @id @default(uuid())
+  documentId    String
+  country       String  // e.g. "BULGARIA"; "OTHER" = all companies that are not a country's bank
+  value         Decimal @db.Decimal(12, 4) // HUF bn, for the quarter alone
+  sourcePage    Int
+  sourceSnippet String
+
+  @@unique([documentId, country])
+}
+
 model MetricValue {
   id            String   @id @default(uuid())
   documentId    String
@@ -139,7 +150,7 @@ model Rule {
 
 Notes:
 
-- Deleting a `Document` cascades to its `Chunk` and `MetricValue` rows; deleting a `Conversation` cascades to its `Message` rows.
+- Deleting a `Document` cascades to its `Chunk`, `MetricValue` and `CountryProfit` rows; deleting a `Conversation` cascades to its `Message` rows.
 - Indexes: `Document(userId, periodYear, periodQuarter)`, `Chunk(documentId)`, `Conversation(userId, createdAt)`, `Message(conversationId, createdAt)`, `UsageEvent(userId, kind, createdAt)`, `Rule(userId, createdAt)`, an HNSW index on `Chunk.embedding`.
 - `MetricValue` has no period columns of its own; its period is the period of its `Document`. Queries already join
   `Document` for the `userId` filter, so a copy would only add a way for the two to disagree.
@@ -206,6 +217,7 @@ SSE event types for the message stream:
 | --- | --- | --- |
 | GET | `/metrics?granularity=quarter\|year&keys=ROE,NIM&fromYear=&toYear=` | Time series for the dashboard; `granularity` defaults to `quarter` |
 | GET | `/metrics/valuation` | P/B and P/E by quarter, calculated from the extracted share data |
+| GET | `/metrics/countries` | The group's profit by country, one entry per quarterly report |
 | PATCH | `/metrics/:id` | Manual correction: `{ value }` (a number in the metric's unit, up to 4 decimals), sets `manuallyEdited`; returns the updated point. `sourcePage` and `sourceSnippet` are kept as the report's evidence. Another user's metric is 404 |
 
 `granularity=quarter` returns only values whose document has a `periodQuarter`; `granularity=year` returns only
@@ -244,6 +256,14 @@ P/E is the closing price divided by the adjusted EPS of the last four quarters; 
 is missing or their sum is not positive. It differs from the P/E printed in OTP's reports (2026 Q1: 8.0 here, 8.7
 there). It is calculated on purpose: the same formula then works for a price the user types in, and the printed
 figures are not consistent (2024 Q2 is 6.9 in one report and 5.1 in the next).
+
+`GET /metrics/countries` returns one entry per quarter with a quarterly report, oldest first
+(`metrics/country-profit.service.ts`). `countries` is empty when the table could not be read:
+
+```
+[{ periodYear, periodQuarter, documentId, documentTitle, sourcePage, total,
+   countries: [{ key, name, value, sourceSnippet }] }]   // HUF bn
+```
 
 ### Rules
 
@@ -434,6 +454,12 @@ until K rows pass the filters, and results stay in exact distance order.
    and its reason and the answer are logged.
 4. Store as `MetricValue`. Not found or failed validation is stored with `value = null`.
 
+Profit by country is read by code, not by the model (`metrics/country-profit-table.ts`), before the metrics: the
+segment table has had the same layout since 2024, and plain code is free and repeatable. Two things make it safe. The
+last column must be the document's quarter, and the rows must add up to the group's profit (within rounding), or
+nothing is stored. An empty cell leaves no trace in the PDF text, so a row with fewer numbers than columns is skipped.
+`npm run extract:countries -- <email>` reads the table for reports uploaded earlier.
+
 Metric definitions live in one configuration file (`backend/src/metrics/metric-definitions.ts`) so they can be
 changed or replaced for another domain. Besides key, names, unit and basis, each definition has a `timing`
 (`period`: a flow such as profit, which in an annual report means the full year; `end-of-period`: a balance such as
@@ -532,6 +558,9 @@ divided in the browser by the newest book value and four-quarter EPS from `GET /
 or sent to the server. The page names the quarter each figure is from, because it may not be the newest report.
 
 Dev proxy: `frontend/proxy.conf.json` forwards `/api` to `http://localhost:3000`.
+
+Profit by country (`features/dashboard/country-profit.ts`): a table with bars; selecting a country opens its history
+in a `ratio-chart.ts` under the row.
 
 What changed (`features/dashboard/what-changed.ts`, `quarter-changes.ts`): the browser compares the newest quarter of the
 loaded series with the quarter before and the one a year earlier; no extra request. "Why?" opens a new conversation

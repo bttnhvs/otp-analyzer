@@ -161,9 +161,17 @@ The newest quarter at a glance, from the extracted metrics; no LLM call until th
 
 **Done when:** after loading a new report the user sees in one table what moved, and can ask why.
 
+## V1.6 – Profit by country
+
+Where the group's profit comes from, read from the segment table of the quarterly reports; no LLM call.
+
+- [x] Backend: table parser with a check against the group total, `CountryProfit` table, `GET /metrics/countries`
+- [x] Metrics page: the newest quarter by country, with share, changes, source page and the history of one country
+
+**Done when:** after loading a new report the user sees which countries made the profit and how that changed.
+
 ## v2 backlog
 
-- Country / subsidiary breakdown
 - Notes on documents
 - Queue-based ingestion
 - Hybrid search (keyword + vector) and reranking

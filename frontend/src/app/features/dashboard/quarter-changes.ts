@@ -1,6 +1,5 @@
 import type { MetricPointDto, MetricSeriesDto, MetricUnit } from '../../core/api/metrics';
-import { formatPeriod } from '../documents/document-labels';
-import { periodIndex } from './chart-geometry';
+import { periodIndex, quarterLabel } from './chart-geometry';
 
 export interface Change {
   from: number; // the earlier value
@@ -74,9 +73,4 @@ function verdict(betterWhen: MetricSeriesDto['betterWhen'], amount: number): Cha
     return null;
   }
   return amount > 0 === (betterWhen === 'higher') ? 'better' : 'worse';
-}
-
-// The opposite of periodIndex() for quarters.
-function quarterLabel(index: number): string {
-  return formatPeriod({ periodYear: Math.floor(index / 4), periodQuarter: (index % 4) + 1 });
 }

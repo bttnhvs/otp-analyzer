@@ -16,6 +16,11 @@ export function periodIndex(
     : point.periodYear;
 }
 
+// The opposite of periodIndex() for quarters: "2026 Q1".
+export function quarterLabel(index: number): string {
+  return `${Math.floor(index / 4)} Q${(index % 4) + 1}`;
+}
+
 // Every period from the earliest to the latest point, including the ones with no data,
 // so a missing quarter shows as a gap instead of the neighbours being drawn next to each other.
 export function periodRange(points: MetricPointDto[], granularity: Granularity): Period[] {
@@ -27,8 +32,7 @@ export function periodRange(points: MetricPointDto[], granularity: Granularity):
   const last = Math.max(...indexes);
   return Array.from({ length: last - first + 1 }, (_, i) => {
     const index = first + i;
-    const label =
-      granularity === 'quarter' ? `${Math.floor(index / 4)} Q${(index % 4) + 1}` : `${index}`;
+    const label = granularity === 'quarter' ? quarterLabel(index) : `${index}`;
     return { index, label };
   });
 }

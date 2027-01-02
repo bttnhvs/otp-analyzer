@@ -10,6 +10,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MetricsApi, type Granularity } from '../../core/api/metrics';
 import { periodRange } from './chart-geometry';
+import { CountryProfit } from './country-profit';
 import { MetricChart } from './metric-chart';
 import { Rules } from './rules';
 import { Valuation } from './valuation';
@@ -18,7 +19,7 @@ import { WhatChanged } from './what-changed';
 @Component({
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MetricChart, RouterLink, Rules, Valuation, WhatChanged],
+  imports: [CountryProfit, MetricChart, RouterLink, Rules, Valuation, WhatChanged],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })
@@ -38,6 +39,8 @@ export class DashboardPage {
   });
 
   protected readonly valuation = rxResource({ stream: () => this.api.valuation() });
+
+  protected readonly countries = rxResource({ stream: () => this.api.countries() });
 
   // The share price typed in the calculator. Cleared with the switch, because the calculator starts empty again.
   protected readonly price = linkedSignal<Granularity, number | null>({

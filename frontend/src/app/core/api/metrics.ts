@@ -38,6 +38,18 @@ export interface ValuationPointDto {
   priceToEarnings: number | null;
 }
 
+// Mirrors CountryProfitQuarter in backend/src/metrics/country-profit.service.ts.
+export interface CountryProfitQuarterDto {
+  periodYear: number;
+  periodQuarter: number;
+  documentId: string;
+  documentTitle: string;
+  sourcePage: number | null;
+  total: number; // HUF bn
+  // Empty when the report's table could not be read. "OTHER" holds the companies that are not a country's bank.
+  countries: { key: string; name: string; value: number; sourceSnippet: string }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class MetricsApi {
   private readonly http = inject(HttpClient);
@@ -50,6 +62,11 @@ export class MetricsApi {
   // P/B and P/E by quarter, oldest first.
   valuation(): Observable<ValuationPointDto[]> {
     return this.http.get<ValuationPointDto[]>('/api/metrics/valuation');
+  }
+
+  // The group's profit by country, one entry per quarterly report, oldest first.
+  countries(): Observable<CountryProfitQuarterDto[]> {
+    return this.http.get<CountryProfitQuarterDto[]>('/api/metrics/countries');
   }
 
   // Manual correction; the value is in the metric's unit. Returns the updated point.

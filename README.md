@@ -24,6 +24,7 @@ needed. The free server sleeps when idle, so the first request can take about a 
   a wrong value can be corrected by hand. A missing value is a gap, never a zero.
 - **What changed.** The newest quarter compared with the quarter before and a year earlier, figure by figure, with the
   source page. *Why?* asks the chat about one change.
+- **Profit by country.** Which countries made the group's profit, each country's share, change and history.
 - **Valuation.** P/B and P/E by quarter, calculated from the share data in the reports, and a calculator that compares
   a share price you type in with the past quarters. Facts only: it never says buy or sell. P/E uses the adjusted
   earnings of the last four quarters, so it differs slightly from the P/E OTP prints.
@@ -156,6 +157,7 @@ uploaded PDFs are stored under `backend/uploads/` (configurable with `UPLOAD_DIR
 | `npm run test:llm`                   | live LLM tests (†)                                                        | –               |
 | `npm run import:reports -- <email>`  | download and process OTP's public quarterly reports for a user (‡)        | –               |
 | `npm run extract:metrics -- <email>` | extract the metrics of a user's documents again, or only the metric keys given after the email; keeps manual corrections | –               |
+| `npm run extract:countries -- <email>` | read the profit by country from a user's quarterly reports again; no LLM call | –               |
 | `npm run seed:demo`                  | create the demo user, its example rules, and load the public reports (§)                    | –               |
 | `npm run lint`                       | oxlint                                                                    | angular-eslint  |
 | `npm run lint:types`                 | type-aware oxlint                                                         | –               |

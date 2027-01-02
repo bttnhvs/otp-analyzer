@@ -47,6 +47,7 @@ describe('DashboardPage', () => {
     expect(request.request.params.get('granularity')).toBe('quarter');
     request.flush(response);
     httpTesting.expectOne('/api/metrics/valuation').flush(valuation);
+    httpTesting.expectOne('/api/metrics/countries').flush([]);
     fixture.detectChanges();
     // The rules are loaded once the metrics are there.
     (await vi.waitFor(() => httpTesting.expectOne('/api/rules'))).flush([]);
@@ -141,6 +142,7 @@ describe('DashboardPage', () => {
       .expectOne((req) => req.url === '/api/metrics')
       .flush('', { status: 500, statusText: 'Server Error' });
     httpTesting.expectOne('/api/metrics/valuation').flush([]);
+    httpTesting.expectOne('/api/metrics/countries').flush([]);
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(

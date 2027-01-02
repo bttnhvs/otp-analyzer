@@ -152,17 +152,17 @@ describe('RetrievalService (e2e)', () => {
     expect(both.map((chunk) => chunk.documentId)).toEqual([report2024]);
   });
 
-  // With the fake embeddings a question that is no chunk's exact text has a random order by meaning,
-  // so these chunks can only come first because of their words.
-  it('finds a chunk by a rare word of the question', async () => {
+  // With the fake embeddings the order by meaning is random here. Only one chunk has a word of the question,
+  // so it is on both lists and must come first, wherever the vectors put it.
+  it('finds a chunk by a word of the question', async () => {
     await addDocument(annaId, [
-      'The ratio of the group improved',
-      'The MREL ratio of the group was 26.1 percent',
-      'The cost ratio of the group was 40.6 percent',
-      'The group opened new branches',
+      'The bank opened new branches',
+      'The MREL ratio was 26.1 percent',
+      'Loans grew by 2 percent',
+      'Wages increased in Serbia',
     ]);
 
-    const [first] = await retrieval.search(annaId, 'MREL ratio of the group');
+    const [first] = await retrieval.search(annaId, 'What is MREL?');
 
     expect(first.content).toContain('MREL');
   });

@@ -69,9 +69,18 @@ export class ChatService {
     });
     history.reverse();
 
-    // The sources of the answer: text found by similarity, then the metrics extracted from the reports.
+    // The sources of the answer: text found by the search, the main table of the group, then the metrics
+    // extracted from the reports. The search may have found the main table too; it is sent once.
+    const found = await this.retrieval.search(userId, dto.content, dto.filters);
+    const mainPages = await this.keyMetrics.findMainPages(
+      userId,
+      dto.content,
+      dto.filters,
+    );
+    const foundIds = new Set(found.map(({ id }) => id));
     const chunks = [
-      ...(await this.retrieval.search(userId, dto.content, dto.filters)),
+      ...found,
+      ...mainPages.filter(({ id }) => !foundIds.has(id)),
       ...(await this.keyMetrics.findSources(userId, dto.filters)),
     ];
     const messages = buildPrompt({ question: dto.content, chunks, history });

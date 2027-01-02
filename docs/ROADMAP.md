@@ -184,6 +184,7 @@ Where the group's profit comes from, read from the segment table of the quarterl
 - [x] The reports of the quarter named in the question come first
 - [x] Hungarian questions searched with the English terms of the reports
 - [x] Measured before and after on questions with known pages
+- [x] The group's main table is always among the sources, so its figures are found
 
 **Done when:** the page with the answer is found more often than with the vector search alone.
 

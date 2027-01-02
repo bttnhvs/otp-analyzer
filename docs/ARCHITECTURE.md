@@ -397,6 +397,12 @@ extracted in about 1.5 seconds. Known limitations, handled later if they hurt an
    The metrics already extracted from the user's newest 16 matching reports are added as further sources
    (`chat/key-metrics.service.ts`), one per document and page, so a citation still has exactly one page. A similarity
    search cannot tell the group's table from a subsidiary's, and the system prompt prefers these figures.
+   The page with the group's main table is added too, from the reports of the quarters named in the question (at most
+   4) or from the newest one; it is the page most of the extracted metrics were found on. The search often missed it,
+   and the chat said that the figure was not in the documents. Measured on 30 questions about percentage changes: 30
+   right answers instead of 23, with about 20% more prompt text.
+   Tried and dropped: writing the column name next to every table value, against mixing up "Q-o-Q" and "Y-o-Y". The
+   mix-up was too rare to measure, and the prompt became 56% longer. A short rule in the system prompt covers it.
 3. Build the prompt: system rules (see CLAUDE.md "Product rules"), retrieved chunks numbered `[1]`…`[K]` and each labelled with document title, period and page, recent conversation history, the question. The system prompt tells the model to mark every fact with the number of its source chunk, e.g. `[2]`.
    Implemented in `chat/prompt-builder.ts`. Details: the last 6 messages of history are sent, with their old `[n]`
    markers removed (they refer to an earlier source list); a full-year document is labelled `full year 2025` so it
